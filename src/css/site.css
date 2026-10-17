@@ -95,7 +95,6 @@ body.nav-open .mobile-nav{display:block}
 .srcline .chip-verify{margin-left:0; margin-top:3px}
 .fee-lines{width:100%}
 @media(max-width:420px){
-  .fee-lines th,.fee-lines td{padding-left:10px; padding-right:10px}
   .fee-lines th[style]{width:64px !important}
   .fee-lines .c-amt{font-size:13px}
   .chip-verify{font-size:10.5px; padding:2px 5px}
@@ -108,6 +107,10 @@ body.nav-open .mobile-nav{display:block}
 
 /* ---- Layout primitives ---- */
 .grid{display:grid; gap:20px}
+/* R8-fix: mobile-collapsing 2-col grid (inline 1fr 1fr styles never collapsed and
+   overflowed at 320 with fallback fonts) */
+.grid-2{grid-template-columns:1fr 1fr}
+@media(max-width:560px){ .grid-2{grid-template-columns:1fr} }
 .card{background:var(--surface); border:1px solid var(--line); border-radius:var(--r-card); box-shadow:var(--shadow-1)}
 .pad{padding:20px}
 @media(max-width:640px){ .pad{padding:16px} }
@@ -159,6 +162,13 @@ select.inp{font-family:var(--font-ui); font-size:14.5px; appearance:auto}
 .fee-lines tr.fee-total td{border-top:2px solid var(--line-strong); padding-top:12px}
 .fee-lines .fee-total-lbl{font-weight:700; font-size:13px; color:var(--fee); text-transform:uppercase; letter-spacing:.04em}
 .fee-lines .fee-total-amt{font-family:var(--font-num); font-weight:700; font-size:19px; color:var(--fee)}
+/* R8-fix: narrow-viewport table fit — placed AFTER the base .fee-lines rules above.
+   The same-specificity override used to sit before them (dead code since the mock
+   port), and fallback-font metrics pushed min-content past the 320 viewport. */
+@media(max-width:420px){
+  .fee-lines th,.fee-lines td{padding-left:8px; padding-right:8px}
+  .fee-lines .chip-verify{white-space:normal; line-height:1.5}
+}
 .net-row{display:flex; align-items:baseline; justify-content:space-between; gap:12px; flex-wrap:wrap;
   padding:14px 18px; background:var(--keep-bg); border-top:1px solid #cfe3d7; border-radius:0 0 var(--r-card) var(--r-card)}
 .net-row .lbl{font-size:13px; font-weight:700; color:var(--keep-deep); text-transform:uppercase; letter-spacing:.04em}
