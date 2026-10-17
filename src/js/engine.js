@@ -1,5 +1,5 @@
 /* SellFee Calculator — fee engine (pure, integer-cents, zero DOM)
- * Data source: data/feerates.v2026.10.1.json (R7 contract moshu-contract-v1 §3)
+ * Data source: data/feerates.v2026.10.2.json (R7 contract moshu-contract-v1 §3)
  * Canonical math (contract §3.2):
  *   order_total  = price + handling + buyer shipping + sales tax
  *   net_proceeds = price + buyer shipping − seller fees (tax is pass-through)

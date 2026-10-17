@@ -12,7 +12,7 @@ const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 await import(path.join(ROOT, 'src/js/engine.js'));
 const FeeEngine = globalThis.FeeEngine;
 assert.ok(FeeEngine && FeeEngine.calc, 'FeeEngine loaded');
-const FEES = JSON.parse(readFileSync(path.join(ROOT, 'data/feerates.v2026.10.1.json'), 'utf8'));
+const FEES = JSON.parse(readFileSync(path.join(ROOT, 'data/feerates.v2026.10.2.json'), 'utf8'));
 
 const calc = (platform, inputs) => FeeEngine.calc(platform, FEES, inputs);
 const $ = (d) => Math.round(d * 100); // dollars → cents
