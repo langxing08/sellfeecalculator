@@ -1,0 +1,4 @@
+node_modules/
+dist/
+.last-build.json
+.wrangler/

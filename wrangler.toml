@@ -1,0 +1,28 @@
+name = "sellfeecalculator-app"
+main = "worker/worker.js"
+compatibility_date = "2026-09-01"
+
+# 域名 sellfeecalculator.com 待接入（R11 由老板/墨枢定夺）；R8 阶段仅 workers.dev 预览
+workers_dev = true
+preview_urls = true
+
+[assets]
+binding = "ASSETS"
+directory = "./dist"
+not_found_handling = "404-page"
+html_handling = "auto-trailing-slash"
+# 无此项则静态资源直连、Worker 不跑：www 301 / 尾斜杠 / 预览 noindex 头都会变成死代码
+run_worker_first = true
+
+# D1 / KV 由部署时创建后回填 database_id / id（当前占位，deploy 前必须替换）
+[[d1_databases]]
+binding = "DB"
+database_name = "ebay-fee-db"
+database_id = "PLACEHOLDER_CREATE_WITH_wrangler_d1_create"
+
+[[kv_namespaces]]
+binding = "RATELIMIT"
+id = "PLACEHOLDER_CREATE_WITH_wrangler_kv_namespace_create"
+
+[vars]
+BASE_URL = "https://sellfeecalculator.com"

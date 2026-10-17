@@ -1,0 +1,14 @@
+{
+  "name": "sellfeecalculator",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SellFee Calculator \u2014 accuracy-first marketplace fee calculators (static SSG + client-side fee engine)",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/validate-feerates.mjs && node scripts/build.mjs",
+    "build:strict": "node scripts/validate-feerates.mjs --strict && node scripts/build.mjs --strict",
+    "test": "node --test tests/",
+    "deploy:preview": "npm run build && wrangler deploy",
+    "cf:typegen": "wrangler types"
+  }
+}

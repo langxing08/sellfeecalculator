@@ -1,0 +1,106 @@
+// worker.js — P0: static assets + POST /api/waitlist (唯一服务端写入点)
+// Contract: moshu-contract-v1 §5 (R7). DDL: worker/schema.sql (§5.6).
+// www→apex 301 + trailing-slash canonical handled before static assets (PRD §5.9).
+
+const JSON_HEADERS = { 'Content-Type': 'application/json; charset=utf-8' };
+const SOURCE_WHITELIST = new Set([
+  '/', '/ebay-fee-calculator/', '/ebay-profit-calculator/', '/etsy-fee-calculator/',
+  '/poshmark-fee-calculator/', '/mercari-fee-calculator/', '/ebay-paypal-fee-calculator/',
+  '/ebay-1099-k/', '/compare/', '/ebay-spreadsheet-template/', '/methodology/', '/changelog/',
+]);
+const FEATURE_WHITELIST = new Set(['fee-alert', 'template-download']); // §5.2 — exactly two
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const MAX_BODY = 8 * 1024;
+
+async function sha256Hex(s) {
+  const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
+  return [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+const j = (obj, status, extraHeaders) => new Response(JSON.stringify(obj), {
+  status, headers: Object.assign({}, JSON_HEADERS, extraHeaders || {}),
+});
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+
+    const isWorkersDev = url.hostname.endsWith('.workers.dev');
+    const headers = new Headers();
+    if (isWorkersDev) headers.set('X-Robots-Tag', 'noindex');
+
+    if (url.pathname === '/api/waitlist') {
+      if (request.method !== 'POST') return j({ ok: false, error: 'method_not_allowed' }, 405, { Allow: 'POST' });
+      return handleWaitlist(request, env);
+    }
+    if (url.pathname.startsWith('/api/')) {
+      return j({ error: 'not_found' }, 404);
+    }
+
+    // trailing slash 301 → canonical form carries the slash
+    if (url.pathname !== '/' && !url.pathname.endsWith('/') && !url.pathname.includes('.')) {
+      return Response.redirect(url.origin + url.pathname + '/' + url.search, 301);
+    }
+    // www → apex 301
+    if (url.hostname.startsWith('www.')) {
+      return Response.redirect('https://' + url.hostname.slice(4) + url.pathname + url.search, 301);
+    }
+
+    const res = await env.ASSETS.fetch(new Request(request));
+    if (res && headers.has('X-Robots-Tag')) {
+      const out = new Response(res.body, res);
+      out.headers.set('X-Robots-Tag', headers.get('X-Robots-Tag'));
+      return out;
+    }
+    return res;
+  },
+};
+
+async function handleWaitlist(request, env) {
+  // body size cap (§5.1)
+  const len = parseInt(request.headers.get('Content-Length') || '0', 10);
+  if (len > MAX_BODY) return j({ ok: false, error: 'invalid_payload' }, 400);
+
+  let body;
+  try { body = await request.json(); } catch { return j({ ok: false, error: 'invalid_payload' }, 400); }
+
+  const email = String(body.email || '').trim().toLowerCase();
+  if (!EMAIL_RE.test(email) || email.length > 254 || /[\x00-\x1f]/.test(email)) {
+    return j({ ok: false, error: 'invalid_email' }, 400);
+  }
+  const feature = String(body.feature || '').trim();
+  if (!FEATURE_WHITELIST.has(feature)) return j({ ok: false, error: 'invalid_feature' }, 400);
+  let source = String(body.source_page || body.source || '');
+  if (!SOURCE_WHITELIST.has(source)) source = 'other';
+  const honeypot = String(body.website || '');
+
+  // honeypot: silent drop — same 200 as success, no DB write
+  if (honeypot) return j({ ok: true }, 200);
+
+  // KV rate limit: 5/h per raw IP (§5.7 — key wl:{ip}, TTL = remaining window)
+  const ip = request.headers.get('CF-Connecting-IP') || '0.0.0.0';
+  const rlKey = 'wl:' + ip;
+  let count = 0, ttl = 3600;
+  const prev = await env.RATELIMIT.getWithMetadata(rlKey);
+  if (prev && prev.value) {
+    count = parseInt(prev.value, 10) || 0;
+    if (prev.metadata && prev.metadata.exp) ttl = Math.max(1, Math.min(3600, Math.ceil((prev.metadata.exp - Date.now()) / 1000)));
+  }
+  if (count >= 5) return j({ ok: false, error: 'rate_limited', retry_after_sec: ttl }, 429, { 'Retry-After': String(ttl) });
+  await env.RATELIMIT.put(rlKey, String(count + 1), { expirationTtl: ttl, metadata: { exp: Date.now() + ttl * 1000 } });
+
+  try {
+    // C1: first record wins for first_feature; new feature appends to interests.
+    // Response is identical for insert / duplicate / append — anti-enumeration.
+    await env.DB.prepare(
+      `INSERT INTO waitlist (email, first_feature, interests, source_page)
+       VALUES (?1, ?2, json_array(?2), ?3)
+       ON CONFLICT(email) DO UPDATE SET
+         interests  = CASE WHEN json_position(waitlist.interests, json(?4)) IS NULL
+                      THEN json_insert(waitlist.interests, '$[#]', ?4) ELSE interests END,
+         updated_at = datetime('now')`
+    ).bind(email, feature, source, feature).run();
+  } catch (e) {
+    return j({ ok: false, error: 'internal' }, 500);
+  }
+  return j({ ok: true }, 200);
+}

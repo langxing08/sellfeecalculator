@@ -1,0 +1,29 @@
+=== BUILD LOG — sellfeecalculator.com R8 ===
+2026-10-17T23:36:26+08:00
+
+--- npm run build ---
+
+validate-feerates OK — feerates.v2026.10.1.json v2026.10.1 · 8 platforms · ~59 source anchors · data_hash ccb79364f354 · pending 7
+BUILD OK — 12 pages + 404 + affiliate-disclosure
+  fees: feerates.v2026.10.1.json → /data/fees.448d23e473.json (version v2026.10.1)
+  verifiedAt: 2026-10-17 · pendingVerify entries: 4
+  sitemap: 12 URLs · robots.txt written
+
+--- npm test ---
+ℹ tests 39
+ℹ pass 39
+ℹ fail 0
+
+--- validate strict (expected FAIL: pending items) ---
+VALIDATE FAIL: --strict: 7 pending_verification entries (must be cleared before production)
+VALIDATE FAIL: --strict: 4 pending_verify:true rules
+validate-feerates: 2 failure(s)
+
+--- wrangler deploy --dry-run ---
+✨ Read 42 files from the assets directory /root/projects/sellfeecalculator/dist
+Total Upload: 4.17 KiB / gzip: 1.72 KiB
+env.RATELIMIT (PLACEHOLDER_CREATE_WITH_wrangler_kv_namespace_create)      KV Namespace              
+env.DB (ebay-fee-db)                                                      D1 Database               
+env.ASSETS                                                                Assets                    
+env.BASE_URL ("https://sellfeecalculator.com")                            Environment Variable      
+--dry-run: exiting now.

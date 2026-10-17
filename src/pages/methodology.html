@@ -1,0 +1,32 @@
+<div class="crumbs"><a href="/">Home</a> › Resources › Methodology</div>
+  <h1>How We Calculate Fees</h1>
+  <p class="hero-sub">This is an independent calculator project. Every number on the site comes from a platform's own fee page — never from another calculator.</p>
+  <div style="margin:10px 0 18px"><span class="page-badge">✓ Rates verified Oct 17, 2026 · v2026.10.1</span></div>
+
+  <h2 style="margin-top:.6em">Official sources only</h2>
+  <p>Each rate rule stores the URL of the official page it was read from and the date it was verified. On the site, that becomes the <span class="chip-verify">Verified 2026-10-17 ↗</span> chip next to the number — click it and land on the source. We never copy figures from other calculators, aggregators, or AI summaries, and we don't use redirect pages: one line, one link, straight to the platform.</p>
+
+  <h2>Category-level precision</h2>
+  <p>Most fee calculators apply a single percentage to everything. Real platforms don't work that way. We model:</p>
+  <div class="tbl-wrap"><table class="data num">
+    <thead><tr><th>Case</th><th>Modeled behavior</th></tr></thead>
+    <tbody>
+      <tr><td>eBay women's handbags</td><td>15% up to $2,000 → 9% above</td></tr>
+      <tr><td>eBay jewelry / watches</td><td>tier switches above $5,000 / $1,000</td></tr>
+      <tr><td>eBay per-order fee</td><td>$0.30 ≤ $10 · $0.40 &gt; $10 (both tiers)</td></tr>
+      <tr><td>Etsy Offsite Ads</td><td>15% / 12% by annual volume · capped $100/sale</td></tr>
+      <tr><td>StockX payment</td><td>3% with $5 minimum — modeled on low-price items</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">A real fix: older calculators bill trading cards at the 13.6% general rate; the official rate is 13.25% up to $7,500 — on a $2,400 card that is an $8.40 error per sale, and those add up over a year.</p>
+
+  <h2>What we don't model</h2>
+  <p>Honesty about boundaries: we do not model one-off platform promotions beyond flagged limited-time terms, negotiated enterprise rates, currency conversion spread (marked where our source is pending), or tax outcomes. When something is unverified it ships labeled, never silently guessed.</p>
+
+  <h2>Regression tests</h2>
+  <p>Every rate release is checked against hand-worked examples at known boundaries — <span class="num">$10, $150, $1,000, $2,000, $5,000, $7,500, $15,000</span> — plus tax-base rules (buyer shipping and sales tax in the fee base), Whatnot's $1,500 promo line and 4-week tiers, StockX's $5 minimum, and Depop's US 0% row. The suite runs at build time and in the engine's unit tests; a mismatch blocks the release.</p>
+
+  <h2>Update cadence</h2>
+  <p>Quarterly re-crawls of every source URL, plus immediate version bumps when a platform announces a change. Every change lands in the <a href="/changelog/">fee changes log</a> with a version number — the rates you saw last month are retrievable, not overwritten.</p>
+
+  <p class="notax">Methodology describes fee calculation only; nothing here is tax, legal, or financial advice.</p>

@@ -1,0 +1,232 @@
+/* SellFee Calculator — fee engine (pure, integer-cents, zero DOM)
+ * Data source: data/feerates.v2026.10.1.json (R7 contract moshu-contract-v1 §3)
+ * Canonical math (contract §3.2):
+ *   order_total  = price + handling + buyer shipping + sales tax
+ *   net_proceeds = price + buyer shipping − seller fees (tax is pass-through)
+ *   rounding     = integer cents, half-up PER FEE LINE, lines summed
+ *   tiers        = marginal: up_to inclusive on cumulative amount, last tier open
+ * UMD: browser (window.FeeEngine) + node:test (module.exports)
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.FeeEngine = factory();
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+
+  const toCents = (d) => Math.round(Number(d) * 100 + Number.EPSILON);
+  const fmt = (cents) => (cents < 0 ? '-$' : '$') + (Math.abs(cents) / 100).toFixed(2);
+  const pct = (x) => (x * 100).toFixed(x * 100 % 1 ? 2 : 1).replace(/\.0$/, '').replace(/(\.\d)0$/, '$1') + '%';
+  // half-up rounding on a positive cents value
+  const hu = (c) => Math.floor(c + 0.5);
+
+  function src(rule, label) {
+    const s = (rule && rule.source) || {};
+    return { url: s.official_url || '', label: label || 'official source', verifiedAt: s.verified_date || '' };
+  }
+
+  /* marginal tier fee: tiers [{up_to, rate}] — percentage applies to the portion
+     inside each tier; up_to inclusive; last tier without up_to is the remainder */
+  function tieredFeeCents(amountCents, tiers) {
+    let prev = 0, fee = 0;
+    for (const t of tiers) {
+      const cap = t.up_to !== undefined ? toCents(t.up_to) : Infinity;
+      const portion = Math.max(0, Math.min(amountCents, cap) - prev);
+      fee += hu(portion * t.rate);
+      prev = cap;
+      if (amountCents <= cap) break;
+    }
+    return fee;
+  }
+  function tierRate(tiers, amountCents) {
+    for (const t of tiers) {
+      if (t.up_to === undefined || amountCents <= toCents(t.up_to)) return t.rate;
+    }
+    return tiers[tiers.length - 1].rate;
+  }
+
+  const calculators = {};
+
+  /* ===================== eBay ===================== */
+  calculators.ebay = function (P, inp) {
+    const price = toCents(inp.price || 0), shipping = toCents(inp.shipping || 0), tax = toCents(inp.tax || 0);
+    const orderTotal = price + shipping + tax; // + handling (not in UI)
+    const cat = P.categories[inp.category] ? inp.category : 'most';
+    const C = P.categories[cat];
+    const lines = [];
+    const S = src(C, P.name + ': selling fees (official)');
+
+    let perOrderWaived = false;
+    if (C.special_dual_tier) {
+      const d = C.special_dual_tier;
+      if (orderTotal >= toCents(d.threshold)) {
+        lines.push({ label: 'Final value fee — ' + pct(d.at_or_above.rate) + ' (order ≥ ' + fmt(toCents(d.threshold)) + ')', amount: hu(orderTotal * d.at_or_above.rate), source: S });
+        perOrderWaived = !!d.at_or_above.per_order_fee_waived;
+      } else {
+        lines.push({ label: 'Final value fee — ' + pct(d.below.rate) + ' (order < ' + fmt(toCents(d.threshold)) + ')', amount: hu(orderTotal * d.below.rate), source: S });
+      }
+    } else {
+      const r = tierRate(C.fvf_tiers, orderTotal);
+      lines.push({ label: 'Final value fee — ' + C.label.split(' (')[0].toLowerCase() + ' ' + pct(r) + (C.fvf_tiers.length > 1 ? tierNote(C.fvf_tiers, orderTotal) : ''), amount: tieredFeeCents(orderTotal, C.fvf_tiers), source: S });
+    }
+
+    // per-order fee: dual tier on order total; judged BEFORE tier, waived only by athletic-shoes ≥ branch
+    if (!perOrderWaived) {
+      const po = P.per_order_fee;
+      const f = orderTotal <= toCents(po.tiers[0].up_to) ? po.tiers[0].fee : po.tiers[1].fee;
+      lines.push({ label: 'Per-order fee (order ' + (orderTotal <= toCents(po.tiers[0].up_to) ? '≤' : '>') + ' ' + fmt(toCents(po.tiers[0].up_to)) + ')', amount: toCents(f), source: src(po) });
+    }
+
+    // insertion fee (only when user opts in: beyond free allotment)
+    if (inp.insertionBeyondFree) {
+      const per = C.insertion_fee_per_listing !== undefined ? C.insertion_fee_per_listing : P.insertion_fee.per_listing;
+      const free = C.insertion_fee_free ? 0 : P.insertion_fee.free_per_month;
+      lines.push({ label: 'Insertion fee', amount: toCents(per), note: free ? 'beyond ' + free + ' free listings/month' : 'no free allotment in this category', source: src(P.insertion_fee) });
+    } else if (!C.insertion_fee_free && !C.insertion_fee_per_listing) {
+      lines.push({ label: 'Insertion fee', amount: 0, note: P.insertion_fee.free_per_month + ' free listings/month, then ' + fmt(toCents(P.insertion_fee.per_listing)), source: src(P.insertion_fee) });
+    }
+
+    // optional surcharges — each its own line, only when checked
+    for (const sId of (inp.surcharges || [])) {
+      const s = (P.surcharges || []).find(x => x.id === sId);
+      if (s) lines.push({ label: s.label + ' (' + pct(s.rate) + ')', amount: hu(orderTotal * s.rate), source: src(s) });
+    }
+
+    const feesTotal = lines.reduce((a, l) => a + l.amount, 0);
+    return { lines, feesTotal, orderTotal, netProceeds: price + shipping - feesTotal };
+  };
+  function tierNote(tiers, amount) {
+    const t = tiers.find(x => x.up_to !== undefined && amount <= toCents(x.up_to));
+    return t ? ' (≤ ' + fmt(toCents(t.up_to)) + ' tier)' : '';
+  }
+
+  /* ===================== Etsy ===================== */
+  calculators.etsy = function (P, inp) {
+    const price = toCents(inp.price || 0), shipping = toCents(inp.shipping || 0), tax = toCents(inp.tax || 0);
+    const lines = [];
+    lines.push({ label: 'Listing fee', amount: toCents(P.listing_fee.fee), source: src(P.listing_fee) });
+    const txnBase = price + shipping; // US: no sales tax in txn base
+    lines.push({ label: 'Transaction fee ' + pct(P.transaction_fee.rate), amount: hu(txnBase * P.transaction_fee.rate), note: 'base: item + shipping', source: src(P.transaction_fee) });
+    const pp = P.payment_processing;
+    const procBase = price + shipping + tax;
+    lines.push({ label: 'Payment processing ' + pct(pp.rate) + ' + ' + fmt(toCents(pp.fixed)), amount: hu(procBase * pp.rate) + toCents(pp.fixed), note: 'base: order total incl. tax', source: src(pp) });
+    if (inp.offsiteAds) {
+      const oa = P.offsite_ads;
+      const rate = inp.offsiteAdsRate === '12' ? oa.tiers[1].rate : oa.tiers[0].rate;
+      const raw = hu((price + shipping) * rate);
+      const capped = Math.min(raw, toCents(oa.cap_per_order));
+      lines.push({ label: 'Offsite Ads ' + pct(rate) + (capped < raw ? ' (capped at ' + fmt(toCents(oa.cap_per_order)) + '/sale)' : ''), amount: capped, source: src(oa) });
+    }
+    const feesTotal = lines.reduce((a, l) => a + l.amount, 0);
+    const orderTotal = price + shipping + tax;
+    return { lines, feesTotal, orderTotal, netProceeds: price + shipping - feesTotal };
+  };
+
+  /* ===================== Poshmark ===================== */
+  calculators.poshmark = function (P, inp) {
+    const price = toCents(inp.price || 0);
+    const d = P.commission.flat_dual_tier;
+    const lines = [];
+    if (price < toCents(d.threshold)) {
+      lines.push({ label: 'Commission — flat (sale < ' + fmt(toCents(d.threshold)) + ')', amount: toCents(d.below.fee), source: src(P.commission) });
+    } else {
+      lines.push({ label: 'Commission ' + pct(d.at_or_above.rate) + ' (sale ≥ ' + fmt(toCents(d.threshold)) + ')', amount: hu(price * d.at_or_above.rate), source: src(P.commission) });
+    }
+    const feesTotal = lines.reduce((a, l) => a + l.amount, 0);
+    return { lines, feesTotal, orderTotal: price, netProceeds: price - feesTotal };
+  };
+
+  /* ===================== Mercari ===================== */
+  calculators.mercari = function (P, inp) {
+    const price = toCents(inp.price || 0), shipping = toCents(inp.shipping || 0);
+    const base = price + shipping;
+    const lines = [{ label: 'Selling fee ' + pct(P.selling_fee.rate) + ' (new 2025 structure)', amount: hu(base * P.selling_fee.rate), note: 'base: price + buyer-paid shipping', source: src(P.selling_fee) }];
+    const buyerLines = [];
+    if (P.buyer_protection_fee) {
+      buyerLines.push({ label: 'Buyer protection fee ' + pct(P.buyer_protection_fee.rate) + ' — buyer side, not deducted from you', amount: hu(base * P.buyer_protection_fee.rate) });
+    }
+    const feesTotal = lines.reduce((a, l) => a + l.amount, 0);
+    return { lines, feesTotal, orderTotal: base, netProceeds: base - feesTotal, buyerLines };
+  };
+
+  /* ===================== PayPal ===================== */
+  calculators.paypal = function (P, inp) {
+    const amount = toCents((inp.price || 0) + (inp.shipping || 0));
+    const f = P.fees.find(x => x.id === (inp.method || 'goods_services')) || P.fees[0];
+    const lines = [{ label: f.label.split('(')[0].trim() + ' ' + pct(f.rate) + (f.fixed ? ' + ' + fmt(toCents(f.fixed)) : '') + ' — no hidden extras', amount: hu(amount * f.rate) + toCents(f.fixed || 0), source: src(f) }];
+    if (inp.international) {
+      const cb = P.cross_border_surcharge;
+      lines.push({ label: 'Cross-border surcharge ' + pct(cb.rate), amount: hu(amount * cb.rate), source: src(cb) });
+    }
+    const feesTotal = lines.reduce((a, l) => a + l.amount, 0);
+    return { lines, feesTotal, orderTotal: amount, netProceeds: amount - feesTotal };
+  };
+
+  /* ===================== Whatnot ===================== */
+  // promo eligibility: commission-category slugs the high-value promo covers
+  // (contract use cases: tcg/coins eligible, fashion NOT — WN-03 vs WN-04)
+  const WN_PROMO_CATS = { tcg: 1, coins: 1 };
+  calculators.whatnot = function (P, inp) {
+    const price = toCents(inp.price || 0), shipping = toCents(inp.shipping || 0), tax = toCents(inp.tax || 0);
+    const cat = inp.category || P.commission.default_category;
+    const tierIdx = Math.max(0, P.commission.tier_axis.findIndex(t => t.id === (inp.tier || 'standard')));
+    const rate = P.commission.categories[cat] ? P.commission.categories[cat][tierIdx] : P.commission.categories[P.commission.default_category][tierIdx];
+    const lines = [];
+    const promo = P.high_value_promo && P.high_value_promo.promo && WN_PROMO_CATS[cat] && price > toCents(P.high_value_promo.threshold);
+    if (promo) {
+      const th = toCents(P.high_value_promo.threshold);
+      lines.push({ label: 'Commission ' + pct(rate) + ' on first ' + fmt(th) + ' — high-value promo', amount: hu(th * rate), note: 'promotional terms, limited-time: 0% on the portion above ' + fmt(th), source: src(P.high_value_promo) });
+    } else {
+      lines.push({ label: 'Commission ' + pct(rate) + ' (' + P.commission.tier_axis[tierIdx].label.split(' ')[0] + ' tier)', amount: hu(price * rate), note: 'base: GMV (item price only)', source: src(P.commission) });
+    }
+    const pp = P.payment_processing;
+    const buyerTotal = price + shipping + tax;
+    lines.push({ label: 'Payment processing ' + pct(pp.rate) + ' + ' + fmt(toCents(pp.fixed)), amount: hu(buyerTotal * pp.rate) + toCents(pp.fixed), note: 'base: buyer total (item + shipping + tax)', source: src(pp) });
+    const feesTotal = lines.reduce((a, l) => a + l.amount, 0);
+    return {
+      lines, feesTotal, orderTotal: buyerTotal, netProceeds: price + shipping - feesTotal,
+      baseNote: 'Dual base: commission on GMV (item price) · processing on buyer\'s total payment',
+    };
+  };
+
+  /* ===================== StockX ===================== */
+  calculators.stockx = function (P, inp) {
+    const price = toCents(inp.price || 0);
+    const lvl = (P.transaction_fee.levels.find(l => l.id === (inp.level || 'l1')) || P.transaction_fee.levels[0]);
+    let txn = hu(price * lvl.rate);
+    const minFee = toCents(P.minimum_seller_fee.fee);
+    let minApplied = false;
+    if (txn < minFee) { txn = minFee; minApplied = true; }
+    const lines = [{ label: 'Transaction fee ' + pct(lvl.rate) + ' (' + lvl.label + ')' + (minApplied ? ' — minimum ' + fmt(minFee) + ' applied' : ''), amount: txn, source: src(P.transaction_fee) }];
+    lines.push({ label: 'Payment processing ' + pct(P.payment_processing.rate), amount: hu(price * P.payment_processing.rate), source: src(P.payment_processing) });
+    const flex = !!inp.flex;
+    if (!flex) lines.push({ label: 'Shipping (US, seller-paid label)', amount: toCents(P.shipping_fee.fee), source: src(P.shipping_fee) });
+    const feesTotal = lines.reduce((a, l) => a + l.amount, 0);
+    return { lines, feesTotal, orderTotal: price, netProceeds: price - feesTotal };
+  };
+
+  /* ===================== Depop ===================== */
+  calculators.depop = function (P, inp) {
+    const m = P.markets[inp.market] ? inp.market : P.default_market;
+    const M = P.markets[m];
+    const price = toCents(inp.price || 0), shipping = toCents(inp.shipping || 0), tax = toCents(inp.tax || 0);
+    const lines = [];
+    const sf = M.selling_fee;
+    if (sf.rate > 0) lines.push({ label: 'Selling fee ' + pct(sf.rate) + ' (' + m.toUpperCase() + ' market)', amount: hu((price + shipping) * sf.rate), source: src(sf) });
+    else lines.push({ label: 'Marketplace commission (' + m.toUpperCase() + ') 0%', amount: 0, note: 'buyer-side marketplace fee affects close rate, not payout', source: src(sf) });
+    const pp = M.payment_processing;
+    lines.push({ label: 'Payment processing ' + pct(pp.rate) + ' + ' + fmt(toCents(pp.fixed)), amount: hu((price + shipping + tax) * pp.rate) + toCents(pp.fixed), source: src(pp) });
+    const feesTotal = lines.reduce((a, l) => a + l.amount, 0);
+    return { lines, feesTotal, orderTotal: price + shipping + tax, netProceeds: price + shipping - feesTotal, currency: M.currency };
+  };
+
+  /* ===================== public API ===================== */
+  function calc(platform, FEES, inputs) {
+    const P = FEES.platforms[platform];
+    if (!P) throw new Error('unknown platform: ' + platform);
+    const r = calculators[platform](P, inputs || {});
+    r.fmt = { fees: fmt(r.feesTotal), net: fmt(r.netProceeds), total: fmt(r.orderTotal) };
+    return r;
+  }
+
+  return { calc, calculators, toCents, fmt, pct, tierRate, tieredFeeCents };
+});

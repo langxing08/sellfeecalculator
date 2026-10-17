@@ -1,0 +1,104 @@
+<div class="crumbs"><a href="/">Home</a> › Tools › eBay Profit Calculator</div>
+  <h1>eBay Profit Calculator</h1>
+  <p class="hero-sub">Fee calculators stop at fees. This one goes one step further: enter what you paid for the item, and see actual profit after eBay's final value fee, per-order fee and your cost of goods.</p>
+  <div style="margin:10px 0 18px"><span class="page-badge">✓ Rates verified Oct 17, 2026 · v2026.10.1 — <a href="/methodology/">how we verify</a></span></div>
+
+  <section class="card calc-card" aria-label="Calculator" data-calculator="ebay" data-category="most" data-profit="1">
+    <div class="calc-grid">
+      <div class="field">
+        <label for="pr-sale">Sale price (item)</label>
+        <input class="inp" id="pr-sale" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="100.00" data-in="price">
+      </div>
+      <div class="field">
+        <label for="pr-ship">Shipping charged to buyer <span class="hint">included in fee base</span></label>
+        <input class="inp" id="pr-ship" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="0.00" data-in="shipping">
+      </div>
+      <div class="field">
+        <label for="pr-cost">Your item cost <span class="hint">what you paid for the goods</span></label>
+        <input class="inp" id="pr-cost" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="0.00" data-in="cost">
+      </div>
+      <div class="field">
+        <label for="pr-cat">Category</label>
+        <select class="inp" id="pr-cat" data-in="category">
+          <option value="most" selected>Most categories — 13.6% (≤ $7,500)</option>
+          <option value="collectible_cards">Trading cards &amp; collectible cards — 13.25% (≤ $7,500)</option>
+          <option value="coins">Coins &amp; paper money (excl. bullion) — 13.25%</option>
+          <option value="bullion">Coins &amp; paper money &gt; bullion — 13.6% / 7% above</option>
+          <option value="books_media">Books, movies &amp; music — 15.3%</option>
+          <option value="womens_bags">Women's handbags — 15% ≤ $2,000 / 9% above</option>
+          <option value="jewelry">Jewelry — 15% ≤ $5,000 / 9% above</option>
+          <option value="watches_pa">Watches, parts &amp; accessories — tiered above $1,000</option>
+          <option value="nft">NFT categories — 5%</option>
+          <option value="guitars">Guitars &amp; basses — 6.7%</option>
+          <option value="athletic_shoes">Athletic shoes — special tier at $150</option>
+          <option value="heavy_equipment">Heavy equipment / commercial printers — 3% ≤ $15,000</option>
+        </select>
+      </div>
+    </div>
+    <div class="result-card">
+      <div class="result-head">
+        <strong style="font-size:14px" data-result-head>Results</strong>
+        <span class="chip-verify">Verified 2026-10-17 ↗</span>
+      </div>
+      <table class="fee-lines">
+        <thead><tr><th>Fee line</th><th style="width:110px">Amount</th></tr></thead>
+        <tbody>
+          <tr><td class="c-name">Final value fee <span class="srcline">— <a href="https://www.ebay.com/help/selling/fees/fees?id=4822" target="_blank" rel="noopener">eBay: selling fees (official)</a><span class="chip-verify">Verified 2026-10-17 ↗</span></span></td><td class="c-amt fee-amt">−$13.60</td></tr>
+          <tr><td class="c-name">Per-order fee (order &gt; $10) <span class="srcline">— <a href="https://www.ebay.com/help/selling/fees/fees?id=4822" target="_blank" rel="noopener">eBay: selling fees (official)</a><span class="chip-verify">Verified 2026-10-17 ↗</span></span></td><td class="c-amt fee-amt">−$0.40</td></tr>
+          <tr><td class="c-name">Insertion fee <span class="note">250 free listings/month, then $0.35</span></td><td class="c-amt">−$0.00</td></tr>
+        </tbody>
+                <tr class="fee-total"><td class="c-name fee-total-lbl">Fees total</td><td class="c-amt fee-total-amt">−$14.00</td></tr>
+      </table>
+      <div class="net-row"><span class="lbl">You keep</span><span class="val">$86.00 <small>of $100.00 · profit after item cost: $86.00</small></span></div>
+    </div>
+    <div class="cta-compare">
+      <div><div class="t">Would this item profit more elsewhere?</div>
+      <div class="d">One input, 8 platforms, ranked by true payout.</div></div>
+      <a class="btn" href="/compare/">Compare platforms →</a>
+    </div>
+    <p class="errline">Found an error? <a href="mailto:errors@sellfeecalculator.com">Report it</a></p>
+  </section>
+
+  <div class="geo-answer">
+    <span class="k">Quick answer</span>
+    On a $100 eBay sale in most categories you keep $86.00 after the 13.6% final value fee and $0.40 per-order fee; subtract what you paid for the item to get true profit — per eBay's official selling fees page, verified Oct 17, 2026. <a href="https://www.ebay.com/help/selling/fees/fees?id=4822" target="_blank" rel="noopener">eBay: selling fees (official) ↗</a>
+  </div>
+
+  <h2>From fee to profit</h2>
+  <p>&ldquo;You keep&rdquo; is what eBay pays out. Profit is what's left after the money you spent on the goods — and, if you track it separately, shipping labels you buy, packaging and the prorated cost of returns. This calculator subtracts item cost; everything else stays yours to add in the <a href="/ebay-spreadsheet-template/">spreadsheet template</a>.</p>
+  <div class="tbl-wrap"><table class="data">
+    <thead><tr><th>Step</th><th>Example ($100 sale, $40 cost)</th><th>Source</th></tr></thead>
+    <tbody>
+      <tr><td>Order total</td><td class="num">$100.00</td><td>item + buyer shipping + tax</td></tr>
+      <tr><td>− eBay fees</td><td class="num fee-amt">−$14.00</td><td><a href="https://www.ebay.com/help/selling/fees/fees?id=4822" target="_blank" rel="noopener">official ↗</a> <span class="chip-verify">Verified 2026-10-17 ↗</span></td></tr>
+      <tr><td>= Payout</td><td class="num keep-amt">$86.00</td><td>what lands in your bank</td></tr>
+      <tr><td>− Item cost</td><td class="num">−$40.00</td><td>your input</td></tr>
+      <tr><td>= Profit</td><td class="num keep-amt">$46.00</td><td>46% margin on sale price</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Fee basics, in one table</h2>
+  <p>Full category tiers and edge cases live on the <a href="/ebay-fee-calculator/">eBay fee calculator</a> page. The short version:</p>
+  <div class="tbl-wrap"><table class="data num">
+    <thead><tr><th>Component</th><th>Rule</th><th>Verified</th></tr></thead>
+    <tbody>
+      <tr><td>Final value fee</td><td>13.6% most categories · category tiers apply</td><td><span class="chip-verify">2026-10-17 ↗</span></td></tr>
+      <tr><td>Per-order fee</td><td>$0.30 orders ≤ $10 · $0.40 orders &gt; $10</td><td><span class="chip-verify">2026-10-17 ↗</span></td></tr>
+      <tr><td>Insertion fee</td><td>250 free listings/month · $0.35 after</td><td><span class="chip-verify">2026-10-17 ↗</span></td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Don't forget the tax side</h2>
+  <p>Profit is also what the IRS cares about. The 2026 federal 1099-K threshold is &gt;$20,000 and &gt;200 transactions — but you owe income tax on profit whether or not a form shows up. <a href="/ebay-1099-k/">eBay 1099-K rules explained →</a></p>
+
+  <div class="ad-slot" data-slot="after-content"></div>
+
+  <h2>FAQ</h2>
+  <section class="faq">
+    <details open><summary>How is profit different from payout?</summary><p>Payout is the sale minus eBay fees. Profit subtracts what you paid for the item (and any other costs you track). This calculator shows both.</p></details>
+    <details><summary>Does this include shipping label costs?</summary><p>eBay labels you buy are deducted from your payout separately; model them by raising the item cost, or track them in the <a href="/ebay-spreadsheet-template/">spreadsheet template</a>.</p></details>
+    <details><summary>Are the fee rates current?</summary><p>Yes — verified against eBay's official selling fees page, versioned v2026.10.1, verified Oct 17, 2026. Every fee line links to its source.</p></details>
+    <details><summary>Is this calculator free?</summary><p>Yes — free, no account, runs entirely in your browser.</p></details>
+  </section>
+
+  <p class="errline">Found an error? <a href="mailto:errors@sellfeecalculator.com">Report it</a></p>

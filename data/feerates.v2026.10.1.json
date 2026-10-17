@@ -1,0 +1,570 @@
+{
+  "schema_version": "v2026.10.1",
+  "generated_at": "2026-10-17",
+  "currency_default": "USD",
+  "conventions": {
+    "rates": "decimal fractions, e.g. 0.136 = 13.6%",
+    "money": "plain numbers in the currency of the enclosing rule (2 decimal places)",
+    "rounding": "integer-cents half-up per fee line, lines then summed",
+    "order_total": "item price + handling + buyer-charged shipping + sales tax",
+    "net_proceeds": "price + shipping collected from buyer - seller fees (sales tax is pass-through, never seller revenue)",
+    "tier_semantics": "up_to is inclusive on the cumulative amount; the last tier without up_to is the open-ended remainder; tier percentage applies to the portion of the amount inside that tier",
+    "source_inheritance": "every rate rule carries source.official_url + source.verified_date; no inheritance"
+  },
+  "changelog": [
+    {
+      "date": "2026-10-17",
+      "version": "v2026.10.0",
+      "changes": "Initial library: eBay full category tier table (incl. per-order dual tier, three threshold corrections), Etsy full fee stack (Offsite Ads $100 cap), Poshmark, Mercari, PayPal merchant fees, 1099-K baseline."
+    },
+    {
+      "date": "2026-10-17",
+      "version": "v2026.10.1",
+      "changes": "Added Whatnot (2026-09-21 tiered commission full table), StockX (Seller Level 1-5 + 2026-03-01 Flex/shipping changes), Depop (US 0% selling fee correction) with compare-field mappings. Cleared 4 old pending items: eBay international fee 1.65%, Books/Media over-tier 2.35%, performance surcharge escalation, Seller currency conversion 3.25%. PayPal fixed fee $0.49 pinned from official PDF. Added 3 new pending items (Whatnot Electronics placement, high-value 0% promo duration, StockX Flex storage fee)."
+    }
+  ],
+  "platforms": {
+    "ebay": {
+      "name": "eBay",
+      "country": "US",
+      "official_url": "https://www.ebay.com/help/selling/fees-credits-invoices/selling-fees?id=4822",
+      "verified_date": "2026-10-17",
+      "fvf_base": "order_total",
+      "per_order_fee": {
+        "tiers": [
+          { "up_to": 10.00, "fee": 0.30 },
+          { "fee": 0.40 }
+        ],
+        "note": "Dual tier on order total; <=10.00 inclusive takes $0.30. Most competitors model only one tier.",
+        "source": { "official_url": "https://www.ebay.com/help/selling/fees-credits-invoices/selling-fees?id=4822", "verified_date": "2026-10-17" }
+      },
+      "insertion_fee": {
+        "free_per_month": 250,
+        "per_listing": 0.35,
+        "note": "Per listing x category; second category on a listing charged separately; relisted auctions each count.",
+        "source": { "official_url": "https://www.ebay.com/help/selling/fees-credits-invoices/selling-fees?id=4822", "verified_date": "2026-10-17" }
+      },
+      "categories": {
+        "most": {
+          "label": "Most categories (incl. Motors Parts & Accessories, tools, security)",
+          "default": true,
+          "fvf_tiers": [
+            { "up_to": 7500, "rate": 0.136 },
+            { "rate": 0.0235 }
+          ],
+          "source": { "official_url": "https://www.ebay.com/help/selling/fees-credits-invoices/selling-fees?id=4822", "verified_date": "2026-10-17" }
+        },
+        "books_media": {
+          "label": "Books & Magazines / Movies & TV / Music (except vinyl & NFTs)",
+          "fvf_tiers": [
+            { "up_to": 7500, "rate": 0.153 },
+            { "rate": 0.0235 }
+          ],
+          "source": { "official_url": "https://www.ebay.com/help/selling/fees-credits-invoices/selling-fees?id=4822", "verified_date": "2026-10-17" }
+        },
+        "coins": {
+          "label": "Coins & Paper Money (except Bullion); incl. trading cards same tier",
+          "fvf_tiers": [
+            { "up_to": 7500, "rate": 0.1325 },
+            { "rate": 0.0235 }
+          ],
+          "source": { "official_url": "https://www.ebay.com/help/selling/fees-credits-invoices/selling-fees?id=4822", "verified_date": "2026-10-17" }
+        },
+        "collectible_cards": {
+          "label": "Comic Books & Memorabilia / Non-Sport / Sports Trading Cards / CCG",
+          "fvf_tiers": [
+            { "up_to": 7500, "rate": 0.1325 },
+            { "rate": 0.0235 }
+          ],
+          "source": { "official_url": "https://www.ebay.com/help/selling/fees-credits-invoices/selling-fees?id=4822", "verified_date": "2026-10-17" }
+        },
+        "bullion": {
+          "label": "Coins & Paper Money > Bullion",
+          "fvf_tiers": [
+            { "up_to": 7500, "rate": 0.136 },
+            { "rate": 0.07 }
+          ],
+          "source": { "official_url": "https://www.ebay.com/help/selling/fees-credits-invoices/selling-fees?id=4822", "verified_date": "2026-10-17" }
+        },
+        "womens_bags": {
+          "label": "Women's Bags & Handbags",
+          "fvf_tiers": [
+            { "up_to": 2000, "rate": 0.15 },
+            { "rate": 0.09 }
+          ],
+          "note": "Threshold is $2,000, not $7,500 (correction vs. competitor tables).",
+          "source": { "official_url": "https://www.ebay.com/help/selling/fees-credits-invoices/selling-fees?id=4822", "verified_date": "2026-10-17" }
+        },
+        "jewelry": {
+          "label": "Jewelry & Watches (except Watches, Parts & Accessories)",
+          "fvf_tiers": [
+            { "up_to": 5000, "rate": 0.15 },
+            { "rate": 0.09 }
+          ],
+          "note": "Threshold is $5,000, not $7,500.",
+          "source": { "official_url": "https://www.ebay.com/help/selling/fees-credits-invoices/selling-fees?id=4822", "verified_date": "2026-10-17" }
+        },
+        "watches_pa": {
+          "label": "Watches, Parts & Accessories",
+          "fvf_tiers": [
+            { "up_to": 1000, "rate": 0.15 },
+            { "up_to": 7500, "rate": 0.065 },
+            { "rate": 0.03 }
+          ],
+          "note": "Three-segment tier.",
+          "source": { "official_url": "https://www.ebay.com/help/selling/fees-credits-invoices/selling-fees?id=4822", "verified_date": "2026-10-17" }
+        },
+        "nft": {
+          "label": "NFT categories",
+          "fvf_tiers": [
+            { "rate": 0.05 }
+          ],
+          "note": "Flat, no segments.",
+          "source": { "official_url": "https://www.ebay.com/help/selling/fees-credits-invoices/selling-fees?id=4822", "verified_date": "2026-10-17" }
+        },
+        "guitars": {
+          "label": "Guitars & Basses",
+          "fvf_tiers": [
+            { "up_to": 7500, "rate": 0.067 },
+            { "rate": 0.0235 }
+          ],
+          "insertion_fee_free": true,
+          "source": { "official_url": "https://www.ebay.com/help/selling/fees-credits-invoices/selling-fees?id=4822", "verified_date": "2026-10-17" }
+        },
+        "athletic_shoes": {
+          "label": "Athletic Shoes (men's/women's)",
+          "special_dual_tier": {
+            "threshold": 150,
+            "at_or_above": { "rate": 0.08, "per_order_fee_waived": true },
+            "below": { "rate": 0.136 }
+          },
+          "note": "Total order value >= $150 takes 8% and waives the per-order fee; below $150 takes the most-categories rate plus per-order fee. Boundary at exactly $150 belongs to the 8% branch.",
+          "source": { "official_url": "https://www.ebay.com/help/selling/fees-credits-invoices/selling-fees?id=4822", "verified_date": "2026-10-17" }
+        },
+        "heavy_equipment": {
+          "label": "Heavy Equipment / commercial printing presses / Food Trucks, Trailers & Carts",
+          "fvf_tiers": [
+            { "up_to": 15000, "rate": 0.03 },
+            { "rate": 0.005 }
+          ],
+          "insertion_fee_per_listing": 20.00,
+          "source": { "official_url": "https://www.ebay.com/help/selling/fees-credits-invoices/selling-fees?id=4822", "verified_date": "2026-10-17" }
+        }
+      },
+      "surcharges": [
+        {
+          "id": "below_standard",
+          "label": "Below Standard seller surcharge",
+          "rate": 0.06,
+          "base": "order_total",
+          "condition": "Below Standard rating at 20-day evaluation, applies next month's sales",
+          "source": { "official_url": "https://www.ebay.com/help/selling/fees-credits-invoices/selling-fees?id=4822", "verified_date": "2026-10-17" }
+        },
+        {
+          "id": "below_standard_escalated",
+          "label": "Below Standard 4+ consecutive months",
+          "rate": 0.07,
+          "base": "order_total",
+          "condition": "Below Standard for 4 or more consecutive months",
+          "source": { "official_url": "https://www.ebay.com/help/selling/fees-credits-invoices/selling-fees?id=4822", "verified_date": "2026-10-17" }
+        },
+        {
+          "id": "very_high_inad",
+          "label": "Very High INAD surcharge",
+          "rate": 0.05,
+          "base": "order_total",
+          "note": "Official page shows 5% across two scrapes; competitor claim of 6% judged outdated.",
+          "source": { "official_url": "https://www.ebay.com/help/selling/fees-credits-invoices/selling-fees?id=4822", "verified_date": "2026-10-17" }
+        },
+        {
+          "id": "international",
+          "label": "International fee",
+          "rate": 0.0165,
+          "base": "order_total",
+          "condition": "US-registered seller, buyer outside US, listing not on eBay International Shipping",
+          "source": { "official_url": "https://www.ebay.com/help/selling/fees-credits-invoices/selling-fees?id=4822", "verified_date": "2026-10-17" }
+        },
+        {
+          "id": "seller_currency_conversion",
+          "label": "Seller currency conversion charge",
+          "rate": 0.0325,
+          "condition": "US-registered seller, payout currency differs from listing currency",
+          "source": { "official_url": "https://www.ebay.com/help/selling/fees-credits-invoices/selling-fees?id=4822", "verified_date": "2026-10-17" }
+        }
+      ],
+      "dispute_fee": {
+        "fee": 20.00,
+        "condition": "Per dispute, excludes sales tax",
+        "source": { "official_url": "https://www.ebay.com/help/selling/fees-credits-invoices/selling-fees?id=4822", "verified_date": "2026-10-17" }
+      },
+      "notes": [
+        "Single FVF already includes payment processing; no third-party processing fee.",
+        "Motors vehicle deposits and Real Estate have separate fee pages and are NOT modeled in this engine (out of MVP scope)."
+      ]
+    },
+    "etsy": {
+      "name": "Etsy",
+      "country": "US",
+      "official_url": "https://www.etsy.com/legal/fees",
+      "verified_date": "2026-10-17",
+      "listing_fee": {
+        "fee": 0.20,
+        "condition": "Charged at listing; auto-renews $0.20 per quantity sold; private listings charged only on sale",
+        "source": { "official_url": "https://www.etsy.com/legal/fees", "verified_date": "2026-10-17" }
+      },
+      "transaction_fee": {
+        "rate": 0.065,
+        "base": "price + shipping + gift wrap (US sellers: no sales tax in base)",
+        "source": { "official_url": "https://www.etsy.com/legal/fees", "verified_date": "2026-10-17" }
+      },
+      "payment_processing": {
+        "rate": 0.03,
+        "fixed": 0.25,
+        "currency": "USD",
+        "base": "order total incl. tax and shipping",
+        "note": "US anchor; full per-country table at etsy.com/legal/etsy-payments not yet captured (PV-2).",
+        "source": { "official_url": "https://www.etsy.com/legal/fees", "verified_date": "2026-10-17" }
+      },
+      "offsite_ads": {
+        "tiers": [
+          { "id": "below_10k", "rate": 0.15, "condition": "trailing 365-day sales < $10,000; seller can opt out" },
+          { "id": "at_or_above_10k", "rate": 0.12, "condition": ">= $10,000 lifetime, mandatory, never reverts" }
+        ],
+        "cap_per_order": 100.00,
+        "base": "attributed order total (US: no sales tax)",
+        "source": { "official_url": "https://www.etsy.com/legal/fees", "verified_date": "2026-10-17" }
+      },
+      "etsy_plus": {
+        "fee_per_month": 10.00,
+        "note": "15 listing credits + $5 Etsy Ads credit, use-it-or-lose-it",
+        "source": { "official_url": "https://www.etsy.com/legal/fees", "verified_date": "2026-10-17" }
+      },
+      "square_offline": {
+        "note": "No Etsy 6.5% or processing fee on Square in-person sales; Square fees apply instead."
+      }
+    },
+    "poshmark": {
+      "name": "Poshmark",
+      "country": "US",
+      "official_url": "https://support.poshmark.com/",
+      "verified_date": "2026-10-17",
+      "commission": {
+        "flat_dual_tier": {
+          "threshold": 15,
+          "below": { "fee": 2.95 },
+          "at_or_above": { "rate": 0.20 }
+        },
+        "base": "order total",
+        "note": "Buyer pays shipping & tax with prepaid label. Source anchored to support.poshmark.com FAQ fee-structure page (2026-10-17); exact article slug to be pinned by moce before page copy ships — do not fabricate.",
+        "source": { "official_url": "https://support.poshmark.com/", "verified_date": "2026-10-17" }
+      }
+    },
+    "mercari": {
+      "name": "Mercari",
+      "country": "US",
+      "official_url": "https://www.mercari.com/us/help_center/article/169",
+      "verified_date": "2026-10-17",
+      "selling_fee": {
+        "rate": 0.10,
+        "base": "sale price + buyer-paid shipping",
+        "note": "Applies to listings created/updated since 2026-01-06 fee restructure.",
+        "source": { "official_url": "https://www.mercari.com/us/help_center/article/169", "verified_date": "2026-10-17" }
+      },
+      "buyer_protection_fee": {
+        "rate": 0.036,
+        "base": "sale price + buyer-paid shipping",
+        "payer": "buyer",
+        "note": "Display-only line: affects total checkout price, NOT deducted from seller payout.",
+        "source": { "official_url": "https://www.mercari.com/us/help_center/article/169", "verified_date": "2026-10-17" }
+      },
+      "payment_processing": {
+        "fee": 0,
+        "note": "None under new structure (old 2.9%+$0.50 abolished); ACH withdrawal fee also removed 2025-01-06.",
+        "source": { "official_url": "https://www.mercari.com/us/help_center/article/2517", "verified_date": "2026-10-17" }
+      }
+    },
+    "paypal": {
+      "name": "PayPal",
+      "country": "US",
+      "official_url": "https://www.paypal.com/us/business/paypal-business-fees",
+      "verified_date": "2026-10-17",
+      "official_pdf": "https://www.paypalobjects.com/marketing/ua/pdf/US/us-merchant-fees-14-may-2026.pdf",
+      "fees": [
+        {
+          "id": "goods_services",
+          "label": "Send/Receive Money for Goods & Services",
+          "rate": 0.0299,
+          "fixed": 0,
+          "condition": "US domestic commercial receipt",
+          "note": "No fixed fee — differentiator vs. calculators still using 3.49%+$0.49. International G&S treatment pending (PV-1).",
+          "source": { "official_url": "https://www.paypal.com/us/business/paypal-business-fees", "verified_date": "2026-10-17" }
+        },
+        {
+          "id": "checkout",
+          "label": "PayPal Checkout / Guest Checkout / Venmo / All Other Commercial",
+          "rate": 0.0349,
+          "fixed": 0.49,
+          "condition": "US domestic",
+          "source": { "official_url": "https://www.paypalobjects.com/marketing/ua/pdf/US/us-merchant-fees-14-may-2026.pdf", "verified_date": "2026-10-17" }
+        },
+        {
+          "id": "standard_card",
+          "label": "Standard Credit/Debit Card Payments",
+          "rate": 0.0299,
+          "fixed": 0.49,
+          "condition": "US domestic",
+          "source": { "official_url": "https://www.paypalobjects.com/marketing/ua/pdf/US/us-merchant-fees-14-may-2026.pdf", "verified_date": "2026-10-17" }
+        },
+        {
+          "id": "qr_code",
+          "label": "QR code transactions",
+          "rate": 0.0229,
+          "fixed": 0.49,
+          "condition": "US domestic; third-party integration 2.29%+$0.09",
+          "source": { "official_url": "https://www.paypalobjects.com/marketing/ua/pdf/US/us-merchant-fees-14-may-2026.pdf", "verified_date": "2026-10-17" }
+        },
+        {
+          "id": "pay_later",
+          "label": "Pay Later",
+          "rate": 0.0499,
+          "fixed": 0.49,
+          "source": { "official_url": "https://www.paypal.com/us/business/paypal-business-fees", "verified_date": "2026-10-17" }
+        },
+        {
+          "id": "micropayments",
+          "label": "Micropayments (application required)",
+          "rate": 0.0499,
+          "fixed": 0.09,
+          "note": "Breaks even vs. standard card at ~$26.67.",
+          "source": { "official_url": "https://www.paypalobjects.com/marketing/ua/pdf/US/us-merchant-fees-14-may-2026.pdf", "verified_date": "2026-10-17" }
+        }
+      ],
+      "cross_border_surcharge": {
+        "rate": 0.015,
+        "condition": "International transactions, Card Payment Services terms; add to the domestic card rate",
+        "source": { "official_url": "https://www.paypal.com/us/business/paypal-business-fees", "verified_date": "2026-10-17" }
+      },
+      "currency_conversion": {
+        "rate_payments": 0.04,
+        "rate_other": 0.03,
+        "pending_verify": true,
+        "note": "Fee-page figures, two third-party sources concur; corresponding official PDF paragraph not yet captured (PV-1).",
+        "source": { "official_url": "https://www.paypal.com/us/business/paypal-business-fees", "verified_date": "2026-10-17" }
+      }
+    },
+    "whatnot": {
+      "name": "Whatnot",
+      "country": "US",
+      "official_url": "https://help.whatnot.com/hc/en-us/articles/4847069165965-Whatnot-seller-fees",
+      "verified_date": "2026-10-17",
+      "commission": {
+        "base": "gmv_item_price_only",
+        "base_note": "Commission base = GMV (item price only), excludes buyer shipping and tax — different from eBay order-total base.",
+        "tier_axis_label": "Total all-category sales in trailing 4-week (28-day) rolling window; rate locks for the period; resets at period end",
+        "tier_axis": [
+          { "id": "standard", "label": "Standard $0-14,999", "min": 0 },
+          { "id": "t1", "label": "T1 $15k-34,999", "min": 15000 },
+          { "id": "t2", "label": "T2 $35k-49,999", "min": 35000 },
+          { "id": "t3", "label": "T3 $50k-99,999", "min": 50000 },
+          { "id": "t4", "label": "T4 $100k-249,999", "min": 100000 },
+          { "id": "t5", "label": "T5 $250k-499,999", "min": 250000 },
+          { "id": "t6", "label": "T6 $500k+", "min": 500000 }
+        ],
+        "categories": {
+          "sports":       [0.08, 0.0775, 0.075, 0.0725, 0.07, 0.0675, 0.065],
+          "tcg":          [0.08, 0.0775, 0.075, 0.0725, 0.07, 0.0675, 0.065],
+          "fashion":      [0.08, 0.07, 0.065, 0.055, 0.05, 0.045, 0.045],
+          "other_collectibles": [0.08, 0.0725, 0.065, 0.06, 0.05, 0.05, 0.05],
+          "coins":        [0.04, 0.039, 0.038, 0.037, 0.036, 0.0355, 0.035],
+          "other":        [0.08, 0.07, 0.065, 0.055, 0.04, 0.04, 0.04]
+        },
+        "default_category": "sports",
+        "note": "Live sales rate by show category, marketplace by item category. 3% is privately negotiated for top-volume sellers, not a card tier. Legacy Electronics 5% has no row on the new card (PV-5).",
+        "source": { "official_url": "https://help.whatnot.com/hc/en-us/articles/4847069165965-Whatnot-seller-fees", "verified_date": "2026-10-17" }
+      },
+      "payment_processing": {
+        "rate": 0.029,
+        "fixed": 0.30,
+        "base": "buyer_total (item + buyer-paid shipping + tax)",
+        "note": "US/CA/AU; EU/UK 2.42% + local fixed + VAT.",
+        "source": { "official_url": "https://help.whatnot.com/hc/en-us/articles/4847069165965-Whatnot-seller-fees", "verified_date": "2026-10-17" }
+      },
+      "high_value_promo": {
+        "promo": true,
+        "promo_note": "Limited-time promotion (official label), effective 2026-01-14: 0% commission on the portion of the order above $1,500 for eligible categories; first $1,500 at normal tier rate; payment processing still charged on the full buyer total. Re-verify status at launch and every quarterly audit.",
+        "threshold": 1500,
+        "eligible_categories": [
+          "comics_anime", "toys_hobbies", "coins_money", "tcg",
+          "entertainment_cards", "sports_singles", "bags_accessories", "jewelry_watches"
+        ],
+        "excluded": ["sports_breaks", "surprise_products"],
+        "pending_verify": true,
+        "source": { "official_url": "https://help.whatnot.com/hc/en-us/articles/27912945518733-Reduced-Commission-on-High-Value-Orders", "verified_date": "2026-10-17" }
+      },
+      "premier_shop": {
+        "note": "Extra 10% off commission removed after 2026-10-31 (transitional clause); do not model."
+      },
+      "shipping": {
+        "note": "Buyer shipping fee passes to seller; seller buys own label (cost = user input, default TBD by R8 UI). No seller shipping fee line from Whatnot."
+      }
+    },
+    "stockx": {
+      "name": "StockX",
+      "country": "US",
+      "official_url": "https://stockx.com/help/articles/What-are-StockXs-fees-for-sellers",
+      "verified_date": "2026-10-17",
+      "transaction_fee": {
+        "base": "final sale price",
+        "levels": [
+          { "id": "l1", "label": "Level 1", "rate": 0.09, "unlock": "default, no threshold" },
+          { "id": "l2", "label": "Level 2", "rate": 0.085, "unlock": "12 sales or $1,500 per calendar quarter" },
+          { "id": "l3", "label": "Level 3", "rate": 0.08, "unlock": "40 sales or $5,000" },
+          { "id": "l4", "label": "Level 4", "rate": 0.075, "unlock": "200 sales or $25,000" },
+          { "id": "l5", "label": "Level 5", "rate": 0.07, "unlock": "800 sales or $100,000" }
+        ],
+        "default_level": "l1",
+        "note": "Calendar-quarter recompute (unlike Whatnot's rolling 4 weeks); unlock applies current + next quarter.",
+        "source": { "official_url": "https://stockx.com/help/articles/What-are-StockXs-fees-for-sellers", "verified_date": "2026-10-17" }
+      },
+      "payment_processing": {
+        "rate": 0.03,
+        "base": "final sale price",
+        "source": { "official_url": "https://stockx.com/help/articles/What-are-StockXs-fees-for-sellers", "verified_date": "2026-10-17" }
+      },
+      "minimum_seller_fee": {
+        "fee": 5.00,
+        "currency": "USD",
+        "applies_to": "transaction_fee",
+        "note": "Applied to the transaction fee line (binds when sale price < $55.56 at L1). Regional minimums: CA $7.00 / EU EUR 5.00 / UK GBP 4.50 / AU $7.50 / JP JPY 800.",
+        "source": { "official_url": "https://stockx.com/help/articles/What-are-StockXs-fees-for-sellers", "verified_date": "2026-10-17" }
+      },
+      "shipping_fee": {
+        "fee": 5.00,
+        "condition": "US seller, standard (non-Flex) flow; raised from $4 effective 2026-03-01",
+        "source": { "official_url": "https://stockx.com/news/updates-to-the-stockx-seller-program", "verified_date": "2026-10-17" }
+      },
+      "flex": {
+        "enabled_by_default": false,
+        "rates_same_as_levels": true,
+        "fulfillment_fee": 0,
+        "shipping_fee": 0,
+        "note": "2026-03-01 Flex restructure: $5 fulfillment fee and 1% Quick Sale Discount removed. Flex storage fee on a separate FAQ page not yet captured (PV-6).",
+        "pending_verify": true,
+        "source": { "official_url": "https://stockx.com/news/updates-to-the-stockx-seller-program", "verified_date": "2026-10-17" }
+      },
+      "footnotes": [
+        "Listings Marketplace (invite-only sellers) and StockX Live: $0 seller fee during launch period — footnote only, not in compare rows.",
+        "L3-5 sellers with monthly non-shipment rate >= 5% face per-order penalties next month (separate page)."
+      ]
+    },
+    "depop": {
+      "name": "Depop",
+      "country": "US",
+      "official_url": "https://www.depop.com/help/seller-fees-and-charges",
+      "verified_date": "2026-10-17",
+      "default_market": "us",
+      "markets": {
+        "us": {
+          "currency": "USD",
+          "selling_fee": {
+            "rate": 0,
+            "note": "10% selling fee removed for US sellers July 2024 (local-currency USD trades); monetization shifted to buyer-side marketplace fee (<=5% + <=$1), which affects conversion, not seller payout.",
+            "source": { "official_url": "https://www.depop.com/help/seller-fees-and-charges", "verified_date": "2026-10-17" }
+          },
+          "payment_processing": {
+            "rate": 0.033,
+            "fixed": 0.45,
+            "base": "item price + shipping + applicable tax (Depop Payments via Stripe)",
+            "source": { "official_url": "https://www.depop.com/help/seller-fees-and-charges", "verified_date": "2026-10-17" }
+          }
+        },
+        "uk": {
+          "currency": "GBP",
+          "selling_fee": {
+            "rate": 0,
+            "note": "Removed for UK sellers March 2024 (GBP trades).",
+            "source": { "official_url": "https://www.depop.com/help/seller-fees-and-charges", "verified_date": "2026-10-17" }
+          },
+          "payment_processing": {
+            "rate": 0.029,
+            "fixed": 0.30,
+            "base": "item price + shipping + applicable tax",
+            "source": { "official_url": "https://www.depop.com/help/seller-fees-and-charges", "verified_date": "2026-10-17" }
+          }
+        },
+        "row": {
+          "currency": "USD",
+          "selling_fee": {
+            "rate": 0.10,
+            "base": "item price (excl. tax) + shipping when not using a Depop Shipping label",
+            "condition": "Sellers outside UK/US/AUS settling in non-GBP/USD/AUD",
+            "source": { "official_url": "https://www.depop.com/help/seller-fees-and-charges", "verified_date": "2026-10-17" }
+          },
+          "payment_processing": {
+            "rate": 0.0349,
+            "fixed": 0.49,
+            "base": "item price + shipping + applicable tax",
+            "pending_verify": true,
+            "note": "Official blog says 'around 3.49%+$0.49' via PayPal; exact per-region value pending (PV-7).",
+            "source": { "official_url": "https://www.depop.com/help/seller-fees-and-charges", "verified_date": "2026-10-17" }
+          }
+        }
+      },
+      "notes": [
+        "Category-agnostic (fashion platform, no category tiers) — simplest compare row.",
+        "All fees deducted before payout under Depop Payments."
+      ]
+    }
+  },
+  "pending_verification": [
+    {
+      "id": "PV-1",
+      "scope": "engine-data",
+      "json_path": "platforms.paypal.currency_conversion",
+      "item": "PayPal international G&S scope + currency conversion spread 3%/4%: official PDF paragraph not yet captured (fee-page figures only).",
+      "clearing_path": "Re-download paypalobjects US merchant-fees PDF, capture the currency-conversion table verbatim; update values in fees source; remove pending_verify flag; bump schema_version."
+    },
+    {
+      "id": "PV-2",
+      "scope": "scope-decision",
+      "json_path": null,
+      "item": "Etsy Payments processing per-country full table (US 3%+$0.25 already anchored).",
+      "clearing_path": "Either scrape etsy.com/legal/etsy-payments region table, or close by scope decision: site is US-first, non-US Etsy rows declared out of MVP and documented in methodology. Recommended: scope decision (no new data risk)."
+    },
+    {
+      "id": "PV-3",
+      "scope": "scope-decision",
+      "json_path": null,
+      "item": "eBay Motors deposit processing fee 2.8% (third-party evidence only).",
+      "clearing_path": "Motors vehicles are not modeled in the engine (separate fee page). Close by scope decision: declare Motors out of calculator MVP; verify the 2.8% only if a Motors page is ever built."
+    },
+    {
+      "id": "PV-4",
+      "scope": "competitive",
+      "json_path": null,
+      "item": "Competitor items: cardflipcalc Pro pricing; freeetsyfeescalculator.com classification.",
+      "clearing_path": "Record findings in the competitor research file (moce A-件). Not site data; does not block --strict once the research note is filed and this item is removed from the list with owner-visible rationale."
+    },
+    {
+      "id": "PV-5",
+      "scope": "engine-data",
+      "json_path": "platforms.whatnot.high_value_promo",
+      "item": "Whatnot: Electronics category placement on new rate card (legacy 5%, no new row); high-value 0% promotion duration (officially limited-time); label subsidy/consolidation policy.",
+      "clearing_path": "Quarterly audit of help.whatnot.com fee article: (a) confirm Electronics maps to 'Other' or is restored as its own tier; (b) confirm the >$1,500 promo still listed — if pulled, remove the promo object, bump version, note in changelog; (c) capture shipping label policy article. Promo flag in JSON stays pending_verify until launch-time confirmation."
+    },
+    {
+      "id": "PV-6",
+      "scope": "engine-data",
+      "json_path": "platforms.stockx.flex",
+      "item": "StockX Flex storage fee (separate FAQ page); Listings Marketplace $0-fee open scope.",
+      "clearing_path": "Capture the Flex storage FAQ; add storage line to flex object (or document 'storage fee applies, see official FAQ' as a display note); confirm Listings Marketplace whitelist status. Flex is an advanced toggle — if storage data is not retrievable, alternative closure is to ship Flex as beta with explicit caveat copy approved by owner."
+    },
+    {
+      "id": "PV-7",
+      "scope": "engine-data",
+      "json_path": "platforms.depop.markets.row.payment_processing",
+      "item": "Depop non-US/UK/AU payment processing exact value (official blog: 'around 3.49%+$0.49').",
+      "clearing_path": "Check Depop per-region help pages; either pin exact value or mark the ROW row in UI as approximate with disclaimer. US row (the default) is fully anchored and unaffected."
+    }
+  ]
+}

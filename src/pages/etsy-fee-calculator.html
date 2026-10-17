@@ -1,0 +1,91 @@
+<div class="crumbs"><a href="/">Home</a> › Tools › Etsy Fee Calculator</div>
+  <h1>Etsy Fee Calculator</h1>
+  <p class="hero-sub">Listing fee, transaction fee, payment processing and Offsite Ads — the full Etsy stack in one breakdown, each line linked to Etsy's official fee page.</p>
+  <div style="margin:10px 0 18px"><span class="page-badge">✓ Rates verified Oct 17, 2026 · v2026.10.1 — <a href="/methodology/">how we verify</a></span></div>
+
+  <section class="card calc-card" aria-label="Calculator" data-calculator="etsy">
+    <div class="calc-grid">
+      <div class="field"><label for="e-sale">Sale price (item)</label>
+        <input class="inp" id="e-sale" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="48.00" data-in="price"></div>
+      <div class="field"><label for="e-ship">Shipping charged to buyer</label>
+        <input class="inp" id="e-ship" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="0.00" data-in="shipping">
+        <span class="note">digital product — no shipping base</span></div>
+      <div class="field span2">
+        <label for="e-type">Product type</label>
+        <select class="inp" id="e-type" data-in="category"><option value="digital" selected>Digital product</option><option value="physical">Physical item</option></select>
+      </div>
+      
+      <div class="field span2" style="display:flex; align-items:center; gap:10px; flex-wrap:wrap">
+        <input type="checkbox" id="e-oa" data-check="offsite-ads" style="width:18px;height:18px;accent-color:var(--keep)">
+        <label for="e-oa" style="margin:0; font-size:13.5px">Offsite Ads fee applies <span class="hint">capped at $100/sale</span></label>
+        <select class="inp" id="e-oa-rate" data-offsite-rate style="width:auto; min-width:220px">
+          <option value="15" selected>15% — under $10k/yr sales</option>
+          <option value="12">12% — $10k/yr and above</option>
+        </select>
+      </div>
+    </div>
+    <div class="result-card">
+      <div class="result-head">
+        <strong style="font-size:14px" data-result-head>Results</strong>
+        <span class="chip-verify">Verified 2026-10-17 ↗</span>
+      </div>
+      <table class="fee-lines">
+        <thead><tr><th>Fee line</th><th style="width:110px">Amount</th></tr></thead>
+        <tbody>
+          <tr><td class="c-name">Listing fee <span class="srcline">— <a href="https://www.etsy.com/legal/fees/" target="_blank" rel="noopener">Etsy: fees (official)</a><span class="chip-verify">Verified 2026-10-17 ↗</span></span></td><td class="c-amt fee-amt">−$0.20</td></tr>
+          <tr><td class="c-name">Transaction fee 6.5% <span class="srcline">— <a href="https://www.etsy.com/legal/fees/" target="_blank" rel="noopener">Etsy: fees (official)</a><span class="chip-verify">Verified 2026-10-17 ↗</span></span></td><td class="c-amt fee-amt">−$3.12</td></tr>
+          <tr><td class="c-name">Payment processing 3% + $0.25 <span class="srcline">— <a href="https://www.etsy.com/legal/fees/" target="_blank" rel="noopener">Etsy: fees (official)</a><span class="chip-verify">Verified 2026-10-17 ↗</span></span></td><td class="c-amt fee-amt">−$1.69</td></tr>
+          <tr><td class="c-name">Offsite Ads <span class="note">off in this example</span></td><td class="c-amt">−$0.00</td></tr>
+        </tbody>
+      </table>
+      <div class="net-row"><span class="lbl">You keep</span><span class="val">$42.99 <small>of $48.00</small></span></div>
+    </div>
+    <div class="cta-compare">
+      <div><div class="t">Same handmade item on another platform?</div>
+      <div class="d">One input, 8 platforms, ranked by true payout.</div></div>
+      <a class="btn" href="/compare/">Compare platforms →</a>
+    </div>
+    <p class="errline">Found an error? <a href="mailto:errors@sellfeecalculator.com">Report it</a></p>
+  </section>
+
+  <div class="geo-answer">
+    <span class="k">Quick answer</span>
+    Etsy charges a $0.20 listing fee, a 6.5% transaction fee, and payment processing of 3% + $0.25 (US), plus an Offsite Ads fee of 15% (or 12% above $10k/yr) capped at $100 per sale — per Etsy's official fee policy, verified Oct 17, 2026. <a href="https://www.etsy.com/legal/fees/" target="_blank" rel="noopener">Etsy: fees (official) ↗</a>
+  </div>
+
+  <h2>The full Etsy fee stack</h2>
+  <div class="tbl-wrap"><table class="data num">
+    <thead><tr><th>Fee</th><th>Rate</th><th>Notes</th><th>Verified</th></tr></thead>
+    <tbody>
+      <tr><td>Listing fee</td><td>$0.20</td><td>per listing, 4 months</td><td><span class="chip-verify">2026-10-17 ↗</span></td></tr>
+      <tr><td>Transaction fee</td><td>6.5%</td><td>item + shipping</td><td><span class="chip-verify">2026-10-17 ↗</span></td></tr>
+      <tr><td>Payment processing (US)</td><td>3% + $0.25</td><td>varies by country</td><td><span class="chip-verify">2026-10-17 ↗</span></td></tr>
+      <tr><td>Offsite Ads</td><td>15% / 12%</td><td>&lt;$10k/yr optional · ≥$10k mandatory · ≤$100/sale</td><td><span class="chip-verify">2026-10-17 ↗</span></td></tr>
+    </tbody>
+  </table></div>
+
+  <h2 id="digital-products">Digital products on Etsy</h2>
+  <p>Digital listings skip shipping entirely — no shipping base in the fee calculation — but the listing fee, transaction fee and payment processing all still apply. Toggle "Digital product" above and the shipping field drops out of the math.</p>
+
+  <h2>Offsite Ads explained</h2>
+  <p>If Etsy advertises your item off-site and it sells, an Offsite Ads fee applies: <span class="num">15%</span> if your yearly revenue is under $10k (you can opt out), <span class="num">12%</span> at $10k or more (mandatory) — capped at <span class="num">$100</span> per sale. Most calculators hardcode 15% with no cap; we model both tiers and the cap.</p>
+
+  <h2>Etsy vs other platforms</h2>
+  <p>See how Etsy's stack compares for your exact price: <a href="/compare/">8-platform comparison →</a> or jump to <a href="/ebay-profit-calculator/">Poshmark</a> / <a href="/ebay-profit-calculator/">Mercari</a>.</p>
+
+  
+  <div class="ad-slot" data-slot="after-content"></div>
+
+  <h2>FAQ</h2>
+  <section class="faq">
+    <details open><summary>How much does Etsy take per sale?</summary><p>On a typical US sale: $0.20 listing + 6.5% transaction + 3% + $0.25 processing, plus Offsite Ads if applicable — about 11% all-in on a $50 item before shipping.</p></details>
+    <details><summary>Does this calculator handle digital products?</summary><p>Yes — the #digital-products mode removes the shipping base and keeps listing, transaction and processing fees.</p></details>
+    <details><summary>What are Etsy's fees in 2026?</summary><p>The current set, verified Oct 17, 2026 against Etsy's official fee policy: $0.20 / 6.5% / 3% + $0.25 (US) / Offsite Ads 15%–12% capped at $100.</p></details>
+    <details><summary>Is it free to use?</summary><p>Yes — no account, no signup, no limits.</p></details>
+  </section>
+
+  <div class="cta-compare" style="background:var(--surface); border-color:var(--line-strong)">
+    <div><div class="t" style="color:var(--ink)">Track Etsy fees in a spreadsheet</div>
+    <div class="d">Free template with the same sourced formulas — fees, profit, inventory.</div></div>
+    <a class="btn btn-ghost" href="/ebay-spreadsheet-template/">Get the template →</a>
+  </div>

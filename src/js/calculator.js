@@ -1,0 +1,109 @@
+/* SellFee Calculator — calculator page bootstrap
+ * Usage: <div data-calculator="ebay"> with inputs marked data-in="price|shipping|cost|category..."
+ * Renders result card via FeeEngine; debounced calc_completed analytics on first render.
+ */
+(function () {
+  'use strict';
+  if (typeof window.FeeEngine === 'undefined') return;
+  const root = document.querySelector('[data-calculator]');
+  if (!root) return;
+  const FEES = window.__FEES__;
+  const platform = root.getAttribute('data-calculator');
+  const opts = {
+    category: root.getAttribute('data-category') || 'most',
+    method: root.getAttribute('data-method') || 'goods-services',
+    market: root.getAttribute('data-market') || 'US',
+    tier: root.getAttribute('data-tier') || 'standard',
+    level: root.getAttribute('data-level') || 'L1',
+  };
+  const tbody = root.querySelector('.fee-lines tbody');
+  const headLabel = root.querySelector('[data-result-head]');
+  const netVal = root.querySelector('.net-row .val');
+  const netSub = netVal ? netVal.querySelector('small') : null;
+  const buyerBox = root.querySelector('[data-buyer-lines]');
+
+  const inputs = {};
+  Array.from(root.querySelectorAll('[data-in]')).forEach(function (el) {
+    const key = el.getAttribute('data-in');
+    if (el.tagName === 'SELECT') {
+      inputs[key] = { el: el, get: function () { return el.value; } };
+      el.addEventListener('change', recalc);
+    } else {
+      const m = window.sfcMoney(el, recalc);
+      inputs[key] = { el: el, get: function () { return m.value; } };
+    }
+  });
+  // optional checkbox toggles (offsite ads, surcharges, flex, insertion beyond free…)
+  const checks = {};
+  Array.from(root.querySelectorAll('[data-check]')).forEach(function (el) {
+    checks[el.getAttribute('data-check')] = el;
+    el.addEventListener('change', recalc);
+  });
+
+  function currentInputs() {
+    const v = {
+      price: num('price'), shipping: num('shipping'), cost: num('cost'),
+      category: sel('category') || opts.category,
+      method: sel('method') || opts.method,
+      market: sel('market') || opts.market,
+      tier: sel('tier') || opts.tier,
+      level: sel('level') || opts.level,
+      surcharges: [],
+    };
+    if (checks['offsite-ads'] && checks['offsite-ads'].checked) {
+      v.offsiteAds = true;
+      v.offsiteAdsRate = root.querySelector('[data-offsite-rate]') ? root.querySelector('[data-offsite-rate]').value : '15';
+    }
+    if (checks['international'] && checks['international'].checked) v.international = true;
+    if (checks['flex'] && checks['flex'].checked) v.flex = true;
+    if (checks['insertion'] && checks['insertion'].checked) v.insertionBeyondFree = true;
+    for (const id of ['below-standard', 'very-high-inad', 'international-fee']) {
+      const c = root.querySelector('[data-surcharge="' + id + '"]');
+      if (c && c.checked) v.surcharges.push(id === 'international-fee' ? 'international' : id);
+    }
+    return v;
+  }
+  function num(k) { return inputs[k] ? inputs[k].get() : 0; }
+  function sel(k) { return inputs[k] ? inputs[k].get() : null; }
+
+  let debounceT = null, firstRender = true;
+  function recalc() {
+    clearTimeout(debounceT);
+    debounceT = setTimeout(function () {
+      let result;
+      try { result = FeeEngine.calc(platform, FEES, currentInputs()); }
+      catch (e) { console.error('[calc]', e); return; }
+      window.sfcRenderFeeLines(tbody, result);
+      if (headLabel) {
+        const catLabel = FEES.platforms[platform] && FEES.platforms[platform].categories && FEES.platforms[platform].categories[v_cat()]
+          ? FEES.platforms[platform].categories[v_cat()].label : '';
+        headLabel.textContent = 'Results — ' + (catLabel ? catLabel.split(' (')[0].toLowerCase() : platform) + ', ' + FeeEngine.fmt(result.orderTotal);
+      }
+      if (netVal) {
+        netVal.innerHTML = FeeEngine.fmt(result.netProceeds);
+        const small = document.createElement('small');
+        small.textContent = ' of ' + FeeEngine.fmt(result.orderTotal);
+        if (root.dataset.profit === '1') {
+          const cost = FeeEngine.toCents(num('cost'));
+          small.textContent += ' · profit after item cost: ' + FeeEngine.fmt(result.netProceeds - cost);
+        }
+        netVal.appendChild(small);
+      }
+      if (buyerBox) {
+        buyerBox.innerHTML = (result.buyerLines || []).map(function (b) {
+          return '<div class="line-item buyer-line"><span class="li-l">' + window.sfcEsc(b.label) + '</span><span class="li-a">+' + window.sfcFmtCents(b.amount) + '</span></div>';
+        }).join('');
+      }
+      root.dataset.lastResult = JSON.stringify({ feesTotal: result.feesTotal, netProceeds: result.netProceeds, orderTotal: result.orderTotal });
+      if (firstRender && result.orderTotal > 0) {
+        firstRender = false;
+        if (window.sfcTrack) window.sfcTrack('calc_completed', { calculator: document.body.dataset.calc || platform, category: String(currentInputs().category) });
+      }
+      // history save button state
+      const saveBtn = root.querySelector('[data-save-history]');
+      if (saveBtn) saveBtn.disabled = !(result.orderTotal > 0);
+    }, 120);
+  }
+  function v_cat() { return sel('category') || opts.category; }
+  recalc();
+})();

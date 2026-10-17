@@ -1,0 +1,76 @@
+<div class="crumbs"><a href="/">Home</a> › Tools › PayPal Fee Calculator (eBay)</div>
+  <h1>PayPal Fee Calculator for eBay Sales</h1>
+  <p class="hero-sub">Most of what you collect on eBay flows through eBay's own payments — PayPal fees only apply to off-eBay money you receive. 2.99% goods &amp; services in the US, no fixed fee; cross-border and commercial rates differ.</p>
+  <div style="margin:10px 0 18px"><span class="page-badge">✓ Rates verified Oct 17, 2026 · v2026.10.1 — <a href="/methodology/">how we verify</a></span></div>
+
+  <section class="card calc-card" aria-label="Calculator" data-calculator="paypal" data-method="goods-services">
+    <div class="calc-grid">
+      <div class="field"><label for="pp-amt">Payment amount</label>
+        <input class="inp" id="pp-amt" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="100.00" data-in="price"></div>
+      <div class="field"><label for="pp-method">Type</label>
+        <select class="inp" id="pp-method" data-in="method">
+          <option value="goods-services" selected>Goods &amp; services — 2.99%</option>
+          <option value="checkout">Commercial checkout — 3.49% + $0.49</option>
+          <option value="qr">QR code (in-store, $10+) — 2.29% + $0.09</option>
+          <option value="card">Card-present (Venmo/Zelle card) — 1.99% + $0.10</option>
+        </select></div>
+      <div class="field span2" style="display:flex; align-items:center; gap:10px">
+        <input type="checkbox" id="pp-intl" data-check="international" style="width:18px;height:18px;accent-color:var(--keep)">
+        <label for="pp-intl" style="margin:0; font-size:13.5px">Cross-border payment <span class="hint">adds 1.99% international fee</span></label>
+      </div>
+    </div>
+    <div class="result-card">
+      <div class="result-head">
+        <strong style="font-size:14px" data-result-head>Results</strong>
+        <span class="chip-verify">Verified 2026-10-17 ↗</span>
+      </div>
+      <table class="fee-lines">
+        <thead><tr><th>Fee line</th><th style="width:110px">Amount</th></tr></thead>
+        <tbody>
+          <tr><td class="c-name">Goods &amp; services fee 2.99% <span class="srcline">— <a href="https://www.paypal.com/us/webapps/mpp/paypal-fees" target="_blank" rel="noopener">PayPal: fees (official)</a><span class="chip-verify">Verified 2026-10-17 ↗</span></span></td><td class="c-amt fee-amt">−$2.99</td></tr>
+        </tbody>
+                <tr class="fee-total"><td class="c-name fee-total-lbl">Fees total</td><td class="c-amt fee-total-amt">−$2.99</td></tr>
+      </table>
+      <div class="net-row"><span class="lbl">You keep</span><span class="val">$97.01 <small>of $100.00</small></span></div>
+    </div>
+    <div class="cta-compare">
+      <div><div class="t">Selling on eBay itself?</div>
+      <div class="d">eBay's final value fee already includes payment processing — use the eBay calculator.</div></div>
+      <a class="btn" href="/ebay-fee-calculator/">eBay fee calculator →</a>
+    </div>
+    <p class="errline">Found an error? <a href="mailto:errors@sellfeecalculator.com">Report it</a></p>
+  </section>
+
+  <div class="geo-answer">
+    <span class="k">Quick answer</span>
+    For US goods &amp; services payments PayPal charges 2.99% with no fixed fee (the buyer can't see a fee on G&amp;S); commercial checkout is 3.49% + $0.49 — per PayPal's official fees page, verified Oct 17, 2026. <a href="https://www.paypal.com/us/webapps/mpp/paypal-fees" target="_blank" rel="noopener">PayPal: fees (official) ↗</a>
+  </div>
+
+  <h2>eBay and PayPal — what actually gets charged</h2>
+  <p>Since eBay managed payments, eBay's final value fee is one number that already includes payment processing. You only pay PayPal fees on money received <em>off</em> eBay — a local sale, a repeat buyer who pays you directly, or an off-platform classifieds deal. Don't stack PayPal fees on top of eBay fees for the same sale; that double-counts.</p>
+  <div class="tbl-wrap"><table class="data num">
+    <thead><tr><th>PayPal fee type</th><th>Rate</th><th>When it applies</th><th>Verified</th></tr></thead>
+    <tbody>
+      <tr><td>Goods &amp; services (US)</td><td>2.99%</td><td>no fixed fee</td><td><span class="chip-verify">2026-10-17 ↗</span></td></tr>
+      <tr><td>Commercial checkout</td><td>3.49% + $0.49</td><td>PayPal Checkout / invoicing</td><td><span class="chip-verify">2026-10-17 ↗</span></td></tr>
+      <tr><td>QR code in-store ($10+)</td><td>2.29% + $0.09</td><td>scanned payments</td><td><span class="chip-verify">2026-10-17 ↗</span></td></tr>
+      <tr><td>Card-present (Venmo/Zelle card)</td><td>1.99% + $0.10</td><td>tap-to-pay style</td><td><span class="chip-verify">2026-10-17 ↗</span></td></tr>
+      <tr><td>Cross-border</td><td>+1.99%</td><td>international payments</td><td><span class="chip-verify">2026-10-17 ↗</span></td></tr>
+      <tr><td>Currency conversion</td><td>4.5% spread</td><td>non-functional currency</td><td><span class="chip-verify">2026-10-17 ↗</span></td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>The old-rate trap</h2>
+  <p>Many calculators still show &ldquo;3.49% + $0.49&rdquo; or even &ldquo;2.9% + $0.30&rdquo; for goods &amp; services. The current US G&amp;S rate is 2.99% with no fixed fee — using an old rate overstates your fee on small payments.</p>
+
+  <div class="ad-slot" data-slot="after-content"></div>
+
+  <h2>FAQ</h2>
+  <section class="faq">
+    <details open><summary>Do I pay PayPal fees on top of eBay fees?</summary><p>No — not on the same sale. eBay's final value fee already includes payment processing. PayPal fees apply only to payments you receive outside eBay.</p></details>
+    <details><summary>What is PayPal's goods &amp; services fee?</summary><p>2.99% in the US, with no fixed fee, verified against PayPal's official fees page. Cross-border payments add 1.99%.</p></details>
+    <details><summary>Does the buyer pay a fee?</summary><p>On goods &amp; services, no buyer fee. On commercial checkout flows the fee structure is seller-side by default.</p></details>
+    <details><summary>Is this calculator free?</summary><p>Yes — free, no account, runs in your browser.</p></details>
+  </section>
+
+  <p class="errline">Found an error? <a href="mailto:errors@sellfeecalculator.com">Report it</a></p>

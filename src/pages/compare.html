@@ -1,0 +1,99 @@
+<div class="crumbs"><a href="/">Home</a> › Compare › Marketplace Fee Comparison</div>
+  <h1>Compare Marketplace Fees (8 Platforms)</h1>
+  <p class="hero-sub">Enter one price. See what each platform actually deducts — line by line, each line sourced — ranked by what you keep.</p>
+  <div style="margin:10px 0 18px"><span class="page-badge">✓ Rates verified Oct 17, 2026 · v2026.10.1 — <a href="/methodology/">how we verify</a></span></div>
+
+  
+  <section class="card calc-card" aria-label="Compare input" data-compare>
+    <div class="calc-grid">
+      <div class="field"><label for="k-price">Sale price</label>
+        <input class="inp" id="k-price" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="240.00" data-in="price"></div>
+      <div class="field"><label for="k-ship">Shipping charged to buyer</label>
+        <input class="inp" id="k-ship" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="0.00" data-in="shipping"></div>
+      <div class="field"><label for="k-cost">Your item cost <span class="hint">optional — shows margin</span></label>
+        <input class="inp" id="k-cost" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="100.00" data-in="cost"></div>
+      <div class="field"><label for="k-cat">Category <span class="hint">affects eBay / Whatnot rows</span></label>
+        <select class="inp" id="k-cat" data-in="category">
+          <option value="most" selected>Most categories</option>
+          <option value="collectible_cards">Trading cards</option>
+          <option value="books_media">Books, movies &amp; music</option>
+          <option value="womens_bags">Women's handbags</option>
+          <option value="jewelry">Jewelry</option>
+          <option value="watches_pa">Watches</option>
+          <option value="athletic_shoes">Athletic shoes</option>
+          <option value="coins">Coins</option>
+        </select></div>
+    </div>
+    <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-top:4px">
+      <strong style="font-size:14px">Same item — 8 platforms, 8 different payouts</strong>
+      <span class="seg" role="group" aria-label="Sort">
+        <button class="on" data-sort="payout">Sort: Net payout ↓</button>
+        <button data-sort="fees">Sort: Total fees ↑</button>
+      </span>
+    </div>
+    <div class="check-row" style="margin-top:10px"><input type="checkbox" id="k-adv" data-toggle="adv" style="width:18px;height:18px;accent-color:var(--keep)"><label for="k-adv" style="margin:0;font-size:13.5px">Advanced — Whatnot tier, StockX level, Depop market</label></div>
+    <div class="adv-panel" data-toggle-target="adv" style="display:none">
+      <div class="field"><label for="k-wn-tier">Whatnot 4-week sales tier</label>
+        <select class="inp" id="k-wn-tier" data-in="whatnot-tier"><option value="standard" selected>Standard ($0–14,999 / 4wk)</option><option value="t1">T1 ($15k+)</option><option value="t2">T2 ($35k+)</option><option value="t3">T3 ($50k+)</option><option value="t4">T4 ($100k+)</option><option value="t5">T5 ($250k+)</option><option value="t6">T6 ($500k+)</option></select></div>
+      <div class="field"><label for="k-sx-level">StockX seller level</label>
+        <select class="inp" id="k-sx-level" data-in="stockx-level"><option value="l1" selected>L1</option><option value="l2">L2</option><option value="l3">L3</option><option value="l4">L4</option><option value="l5">L5</option></select></div>
+      <div class="field"><label for="k-depop-mkt">Depop market</label>
+        <select class="inp" id="k-depop-mkt" data-in="depop-market"><option value="us" selected>US</option><option value="uk">UK</option><option value="row">Rest of world</option></select></div>
+    </div>
+    <div data-compare-list style="margin-top:14px"></div>
+    <p class="note" style="margin-top:6px">Margin after item cost shown per row (payout − cost). All figures from the versioned fees dataset — nothing hardcoded.</p>
+
+    <div class="cta-compare" style="background:var(--surface); border-color:var(--line-strong)">
+      <div><div class="t" style="color:var(--ink)" data-spread-line>Same price, different payouts</div>
+      <div class="d">Take the math offline: free spreadsheet with the same sourced formulas.</div></div>
+      <a class="btn btn-ghost" href="/ebay-spreadsheet-template/">Get the template →</a>
+    </div>
+  </section>
+
+  <div class="geo-answer">
+    <span class="k">Quick answer</span>
+    On a $240 sale, seller fees range from $7.18 (PayPal G&amp;S off-platform) to $48.00 (Poshmark 20%); eBay trading cards take $32.20, StockX L1 $33.80 including shipping — every line sourced from official fee pages, verified Oct 17, 2026.
+  </div>
+
+  <h2>Fee comparison table</h2>
+    <div class="tbl-wrap"><table class="data num">
+    <thead><tr><th>Platform</th><th>Seller fee</th><th>Payment / extra</th><th>Verified</th></tr></thead>
+    <tbody>
+      <tr><td>eBay (most)</td><td>13.6% FVF</td><td>$0.30/$0.40 per order</td><td><span class="chip-verify">2026-10-17 ↗</span></td></tr>
+      <tr><td>Etsy</td><td>$0.20 + 6.5%</td><td>3% + $0.25 · Offsite Ads 15%/12%</td><td><span class="chip-verify">2026-10-17 ↗</span></td></tr>
+      <tr><td>Poshmark</td><td>$2.95 &lt; $15 / 20% ≥ $15</td><td>buyer flat shipping</td><td><span class="chip-verify">2026-10-17 ↗</span></td></tr>
+      <tr><td>Mercari</td><td>10%</td><td>buyer 3.6% protection fee</td><td><span class="chip-verify">2026-10-17 ↗</span></td></tr>
+      <tr><td>PayPal G&amp;S</td><td>2.99%</td><td>no fixed fee</td><td><span class="chip-verify">2026-10-17 ↗</span></td></tr>
+      <tr><td>Whatnot</td><td>8% Sports/TCG</td><td>2.9% + $0.30 · high-value promo</td><td><span class="chip-verify">2026-10-17 ↗</span></td></tr>
+      <tr><td>StockX</td><td>9% (L1)</td><td>3% min $5 · $5 US ship</td><td><span class="chip-verify">2026-10-17 ↗</span></td></tr>
+      <tr><td>Depop US</td><td>0%</td><td>3.3% + $0.45</td><td><span class="chip-verify">2026-10-17 ↗</span></td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Platform-by-platform breakdown</h2>
+  <div class="matrix">
+    <a class="plat-card" href="/ebay-fee-calculator/"><b>eBay</b><div class="pc-rate">category tiers + per-order</div></a>
+    <a class="plat-card" href="/etsy-fee-calculator/"><b>Etsy</b><div class="pc-rate">Offsite Ads modeled</div></a>
+    <a class="plat-card" href="/poshmark-fee-calculator/"><b>Poshmark</b><div class="pc-rate">$15 threshold switch</div></a>
+    <a class="plat-card" href="/mercari-fee-calculator/"><b>Mercari</b><div class="pc-rate">new 2025 structure</div></a>
+    <a class="plat-card" href="/ebay-paypal-fee-calculator/"><b>PayPal</b><div class="pc-rate">G&amp;S 2.99% current</div></a>
+    <a class="plat-card" href="/compare/"><b>Whatnot</b><div class="pc-rate">tier matrix + promos</div></a>
+    <a class="plat-card" href="/compare/"><b>StockX</b><div class="pc-rate">levels + min fees</div></a>
+    <a class="plat-card" href="/compare/"><b>Depop</b><div class="pc-rate">market switch US/UK/ROW</div></a>
+  </div>
+
+  <h2>Which platform leaves you the most?</h2>
+  <p>It depends on price band and category, not a single "winner": under $15, Poshmark's $2.95 flat can beat its own 20%; above $1,500 in eligible categories Whatnot's promo cuts commission to 0% on the excess; StockX's $5 payment minimum stings on cheap items. Run your number above — the ranking re-sorts instantly.</p>
+
+  
+  <div class="ad-slot" data-slot="after-content"></div>
+
+  <h2>FAQ</h2>
+  <section class="faq">
+    <details open><summary>Which selling platform has the lowest fees?</summary><p>There's no single answer — it depends on your price, category, and shipping. This tool ranks all 8 by your actual payout for the number you enter.</p></details>
+    <details><summary>Is this fee comparison free?</summary><p>Yes — no account, no limits. It runs entirely in your browser.</p></details>
+    <details><summary>Are these rates verified?</summary><p>Every fee line links to the official fee page it came from, stamped with a verification date. Current set: Oct 17, 2026 · v2026.10.1.</p></details>
+    <details><summary>Which is better for high-value items?</summary><p>For items above $1,500, Whatnot's limited-time 0% promo (8 eligible categories) and eBay's category tiers (e.g. handbags 9% above $2,000) matter most — compare both rows above with your real price.</p></details>
+  </section>
+
+  <p class="errline">Found an error? <a href="mailto:errors@sellfeecalculator.com">Report it</a></p>

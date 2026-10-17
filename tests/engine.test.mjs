@@ -1,0 +1,249 @@
+/* Engine tests — contract §10 hand-worked use cases (all 38).
+ * "全绿才准报 DONE" (R8 task item 3). Integer-cents half-up per line.
+ * Run: npm test */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
+// engine.js is UMD; under "type":"module" it attaches to globalThis instead of exporting
+await import(path.join(ROOT, 'src/js/engine.js'));
+const FeeEngine = globalThis.FeeEngine;
+assert.ok(FeeEngine && FeeEngine.calc, 'FeeEngine loaded');
+const FEES = JSON.parse(readFileSync(path.join(ROOT, 'data/feerates.v2026.10.1.json'), 'utf8'));
+
+const calc = (platform, inputs) => FeeEngine.calc(platform, FEES, inputs);
+const $ = (d) => Math.round(d * 100); // dollars → cents
+
+/* ---------- A · eBay (EB-01…13) ---------- */
+test('EB-01 most $100 order_total → fees $14.00, net $81.00', () => {
+  const r = calc('ebay', { price: 85, shipping: 10, tax: 5, category: 'most' });
+  assert.equal(r.feesTotal, $(14.00));
+  assert.equal(r.netProceeds, $(81.00));
+});
+test('EB-02 most order_total exactly $10 → per-order $0.30 branch (inclusive)', () => {
+  const r = calc('ebay', { price: 8, shipping: 2, category: 'most' });
+  assert.equal(r.feesTotal, $(1.66));
+  assert.equal(r.netProceeds, $(8.34));
+});
+test('EB-03 most $10.50 → half-up FVF $1.43 + $0.40', () => {
+  const r = calc('ebay', { price: 10.5, category: 'most' });
+  assert.equal(r.feesTotal, $(1.83));
+  assert.equal(r.netProceeds, $(8.67));
+});
+test('EB-04 books_media $3,000 → $459.40', () => {
+  const r = calc('ebay', { price: 3000, category: 'books_media' });
+  assert.equal(r.feesTotal, $(459.40));
+  assert.equal(r.netProceeds, $(2540.60));
+});
+test('EB-05 books_media $8,000 → marginal tier above $7,500 at 2.35%', () => {
+  const r = calc('ebay', { price: 8000, category: 'books_media' });
+  assert.equal(r.feesTotal, $(1159.65));
+  assert.equal(r.netProceeds, $(6840.35));
+});
+test('EB-06 womens_bags $2,500 → $2,000 threshold then 9%', () => {
+  const r = calc('ebay', { price: 2500, category: 'womens_bags' });
+  assert.equal(r.feesTotal, $(345.40));
+  assert.equal(r.netProceeds, $(2154.60));
+});
+test('EB-07 jewelry $6,000 → $5,000 threshold then 9%', () => {
+  const r = calc('ebay', { price: 6000, category: 'jewelry' });
+  assert.equal(r.feesTotal, $(840.40));
+  assert.equal(r.netProceeds, $(5159.60));
+});
+test('EB-08 watches_pa $9,000 → three-segment tier', () => {
+  const r = calc('ebay', { price: 9000, category: 'watches_pa' });
+  assert.equal(r.feesTotal, $(617.90));
+  assert.equal(r.netProceeds, $(8382.10));
+});
+test('EB-09 athletic_shoes order_total exactly $150 → 8% + per-order waived', () => {
+  const r = calc('ebay', { price: 140, shipping: 10, category: 'athletic_shoes' });
+  assert.equal(r.feesTotal, $(12.00));
+  assert.equal(r.netProceeds, $(138.00));
+});
+test('EB-10 athletic_shoes $149.99 → 13.6% + $0.40', () => {
+  const r = calc('ebay', { price: 149.99, category: 'athletic_shoes' });
+  assert.equal(r.feesTotal, $(20.80));
+  assert.equal(r.netProceeds, $(129.19));
+});
+test('EB-11 collectible_cards $2,400 → $318.40', () => {
+  const r = calc('ebay', { price: 2400, category: 'collectible_cards' });
+  assert.equal(r.feesTotal, $(318.40));
+  assert.equal(r.netProceeds, $(2081.60));
+});
+test('EB-12 most order_total $100 + international surcharge → $15.65 (net = 85+10−fees)', () => {
+  const r = calc('ebay', { price: 85, shipping: 10, tax: 5, category: 'most', surcharges: ['international'] });
+  assert.equal(r.feesTotal, $(15.65));
+  assert.equal(r.netProceeds, $(79.35));
+});
+test('EB-13 251st listing insertion fee $0.35 (own line)', () => {
+  const r = calc('ebay', { price: 20, category: 'most', insertionBeyondFree: true });
+  const ins = r.lines.find(l => l.label === 'Insertion fee');
+  assert.ok(ins, 'insertion line present');
+  assert.equal(ins.amount, $(0.35));
+});
+
+/* ---------- B · Etsy (ET-01…03) ---------- */
+test('ET-01 price50+ship4+tax2 → $5.64 (txn base excludes tax)', () => {
+  const r = calc('etsy', { price: 50, shipping: 4, tax: 2 });
+  assert.equal(r.feesTotal, $(5.64));
+  assert.equal(r.netProceeds, $(48.36));
+});
+test('ET-02 $1,180+$20 offsite 12% → cap $100 hits, total $214.45', () => {
+  const r = calc('etsy', { price: 1180, shipping: 20, offsiteAds: true, offsiteAdsRate: '12' });
+  assert.equal(r.feesTotal, $(214.45));
+  assert.equal(r.netProceeds, $(985.55));
+});
+test('ET-03 $480+$20 offsite 15% → no cap, total $122.95', () => {
+  const r = calc('etsy', { price: 480, shipping: 20, offsiteAds: true, offsiteAdsRate: '15' });
+  assert.equal(r.feesTotal, $(122.95));
+  assert.equal(r.netProceeds, $(377.05));
+});
+
+/* ---------- C · Poshmark (PM-01…03) ---------- */
+test('PM-01 $12 → flat $2.95', () => {
+  const r = calc('poshmark', { price: 12 });
+  assert.equal(r.feesTotal, $(2.95));
+  assert.equal(r.netProceeds, $(9.05));
+});
+test('PM-02 exactly $15 → 20% inclusive branch $3.00', () => {
+  const r = calc('poshmark', { price: 15 });
+  assert.equal(r.feesTotal, $(3.00));
+  assert.equal(r.netProceeds, $(12.00));
+});
+test('PM-03 $100 → $20.00', () => {
+  const r = calc('poshmark', { price: 100 });
+  assert.equal(r.feesTotal, $(20.00));
+  assert.equal(r.netProceeds, $(80.00));
+});
+
+/* ---------- D · Mercari (MC-01…02) ---------- */
+test('MC-01 price80+ship8 → seller $8.80, buyer line $3.17 display-only', () => {
+  const r = calc('mercari', { price: 80, shipping: 8 });
+  assert.equal(r.feesTotal, $(8.80));
+  assert.equal(r.netProceeds, $(79.20));
+  assert.equal(r.buyerLines[0].amount, $(3.17));
+});
+test('MC-02 price30+ship6.49 → $3.65', () => {
+  const r = calc('mercari', { price: 30, shipping: 6.49 });
+  assert.equal(r.feesTotal, $(3.65));
+  assert.equal(r.netProceeds, $(32.84));
+});
+
+/* ---------- E · PayPal (PP-01…04) ---------- */
+test('PP-01 G&S $200 domestic → $5.98 no fixed fee', () => {
+  const r = calc('paypal', { price: 200, method: 'goods_services' });
+  assert.equal(r.feesTotal, $(5.98));
+  assert.equal(r.netProceeds, $(194.02));
+});
+test('PP-02 checkout $200 → 3.49% + $0.49 = $7.47', () => {
+  const r = calc('paypal', { price: 200, method: 'checkout' });
+  assert.equal(r.feesTotal, $(7.47));
+  assert.equal(r.netProceeds, $(192.53));
+});
+test('PP-03 $25 micropayments $1.34 vs standard_card $1.24', () => {
+  assert.equal(calc('paypal', { price: 25, method: 'micropayments' }).feesTotal, $(1.34));
+  assert.equal(calc('paypal', { price: 25, method: 'standard_card' }).feesTotal, $(1.24));
+});
+test('PP-04 cross-border checkout $200 → 4.99% + $0.49 = $10.47', () => {
+  const r = calc('paypal', { price: 200, method: 'checkout', international: true });
+  assert.equal(r.feesTotal, $(10.47));
+  assert.equal(r.netProceeds, $(189.53));
+});
+
+/* ---------- F · Whatnot (WN-01…04) ---------- */
+test('WN-01 sports standard 200+10ship+3tax → $22.48 dual base', () => {
+  const r = calc('whatnot', { price: 200, shipping: 10, tax: 3, category: 'sports', tier: 'standard' });
+  assert.equal(r.feesTotal, $(22.48));
+  assert.equal(r.netProceeds, $(187.52));
+});
+test('WN-02 fashion t2 $400 no ship/tax → $37.90', () => {
+  const r = calc('whatnot', { price: 400, category: 'fashion', tier: 't2' });
+  assert.equal(r.feesTotal, $(37.90));
+  assert.equal(r.netProceeds, $(362.10));
+});
+test('WN-03 tcg standard $2,000 promo → $178.30', () => {
+  const r = calc('whatnot', { price: 2000, category: 'tcg', tier: 'standard' });
+  assert.equal(r.feesTotal, $(178.30));
+  assert.equal(r.netProceeds, $(1821.70));
+  assert.ok(r.lines[0].note.includes('promotional terms, limited-time'));
+});
+test('WN-04 fashion $2,000 NOT promo-eligible → $218.30', () => {
+  const r = calc('whatnot', { price: 2000, category: 'fashion', tier: 'standard' });
+  assert.equal(r.feesTotal, $(218.30));
+  assert.equal(r.netProceeds, $(1781.70));
+});
+
+/* ---------- G · StockX (SX-01…04) ---------- */
+test('SX-01 L1 $100 → $17.00, payout $83.00', () => {
+  const r = calc('stockx', { price: 100, level: 'l1' });
+  assert.equal(r.feesTotal, $(17.00));
+  assert.equal(r.netProceeds, $(83.00));
+});
+test('SX-02 L1 $30 minimum bites → $10.90, payout $19.10', () => {
+  const r = calc('stockx', { price: 30, level: 'l1' });
+  assert.equal(r.feesTotal, $(10.90));
+  assert.equal(r.netProceeds, $(19.10));
+});
+test('SX-03 L3 $1,000 → $115.00', () => {
+  const r = calc('stockx', { price: 1000, level: 'l3' });
+  assert.equal(r.feesTotal, $(115.00));
+  assert.equal(r.netProceeds, $(885.00));
+});
+test('SX-04 Flex L1 $100 → no shipping line, $12.00', () => {
+  const r = calc('stockx', { price: 100, level: 'l1', flex: true });
+  assert.equal(r.feesTotal, $(12.00));
+  assert.equal(r.netProceeds, $(88.00));
+});
+
+/* ---------- H · Depop (DP-01…03) ---------- */
+test('DP-01 US 60+5 → $2.60 half-up on 2.145', () => {
+  const r = calc('depop', { price: 60, shipping: 5, market: 'us' });
+  assert.equal(r.feesTotal, $(2.60));
+  assert.equal(r.netProceeds, $(62.40));
+});
+test('DP-02 ROW 60+5 → $9.26 (processing pending_verify value)', () => {
+  const r = calc('depop', { price: 60, shipping: 5, market: 'row' });
+  assert.equal(r.feesTotal, $(9.26));
+  assert.equal(r.netProceeds, $(55.74));
+});
+test('DP-03 UK £60+£5 → £2.19', () => {
+  const r = calc('depop', { price: 60, shipping: 5, market: 'uk' });
+  assert.equal(r.feesTotal, $(2.19));
+  assert.equal(r.netProceeds, $(62.81));
+  assert.equal(r.currency, 'GBP');
+});
+
+/* ---------- I · Cross-platform (XP-01…02) ---------- */
+test('XP-01 collectible cards $2,400 ranking: Whatnot > StockX > eBay > Poshmark', () => {
+  const wn = calc('whatnot', { price: 2400, category: 'tcg', tier: 'standard' });
+  const sx = calc('stockx', { price: 2400, level: 'l1' });
+  const eb = calc('ebay', { price: 2400, category: 'collectible_cards' });
+  const pm = calc('poshmark', { price: 2400 });
+  assert.equal(wn.feesTotal, $(189.90));
+  assert.equal(sx.feesTotal, $(293.00));
+  assert.equal(eb.feesTotal, $(318.40));
+  assert.equal(pm.feesTotal, $(480.00));
+  assert.ok(wn.netProceeds > sx.netProceeds && sx.netProceeds > eb.netProceeds && eb.netProceeds > pm.netProceeds);
+});
+test('XP-02 $12 low ticket: Depop $0.85 > Mercari $1.20 > eBay $2.03 > Poshmark $2.95', () => {
+  assert.equal(calc('depop', { price: 12, market: 'us' }).feesTotal, $(0.85));
+  assert.equal(calc('mercari', { price: 12 }).feesTotal, $(1.20));
+  assert.equal(calc('ebay', { price: 12, category: 'most' }).feesTotal, $(2.03));
+  assert.equal(calc('poshmark', { price: 12 }).feesTotal, $(2.95));
+});
+
+/* ---------- structural: source anchors on every line ---------- */
+test('every engine line carries a source url + verifiedAt', () => {
+  const platforms = ['ebay', 'etsy', 'poshmark', 'mercari', 'paypal', 'whatnot', 'stockx', 'depop'];
+  for (const p of platforms) {
+    const r = calc(p, { price: 100, shipping: 5, category: p === 'whatnot' ? 'sports' : 'most', offsiteAds: p === 'etsy' });
+    assert.ok(r.lines.length >= 1, p + ' has lines');
+    for (const l of r.lines) {
+      assert.ok(l.source && l.source.url, p + ' line "' + l.label + '" missing source url');
+      assert.match(l.source.verifiedAt, /^\d{4}-\d{2}-\d{2}$/, p + ' line missing verifiedAt');
+    }
+  }
+});
