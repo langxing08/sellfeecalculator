@@ -9,14 +9,12 @@
   const sortBtns = Array.from(root.querySelectorAll('.seg [data-sort]'));
   let sortBy = 'payout'; // payout desc (default) | fees asc
 
-  const eBayCatMap = {
-    'most': 'most', 'collectible-cards': 'collectible_cards', 'books-media': 'books_media',
-    'womens-bags': 'womens_bags', 'jewelry': 'jewelry', 'watches-pa': 'watches_pa', 'athletic-shoes': 'athletic_shoes', 'coins': 'coins',
-  };
   const whatnotCatFor = {
-    'collectible-cards': 'tcg', 'coins': 'coins',
-    'womens-bags': 'fashion', 'jewelry': 'fashion', 'athletic-shoes': 'fashion',
+    'collectible_cards': 'tcg', 'coins': 'coins',
+    'womens_bags': 'fashion', 'jewelry': 'fashion', 'athletic_shoes': 'fashion',
   };
+  const SYM = { USD: '$', GBP: '\u00A3' };
+  const fmtCur = function (cents, currency) { return (SYM[currency] || '$') + (cents / 100).toFixed(2); };
 
   function inputs() {
     const g = function (sel) { const el = root.querySelector('[data-in="' + sel + '"]'); return el ? (el.__money ? el.__money.value : parseFloat(el.value) || 0) : 0; };
@@ -28,7 +26,7 @@
       whatnotTier: gs('whatnot-tier') || 'standard',
       stockxLevel: gs('stockx-level') || 'L1',
       depopMarket: gs('depop-market') || 'US',
-      paypalMethod: 'goods-services',
+      paypalMethod: 'goods_services',
     };
   }
   Array.from(root.querySelectorAll('[data-in]')).forEach(function (el) {
@@ -77,11 +75,13 @@
       const rows = computeAll(inp);
       rows.sort(function (a, b) { return sortBy === 'payout' ? b.payout - a.payout : a.result.feesTotal - b.result.feesTotal; });
       list.innerHTML = rows.map(function (r, i) {
+        const cur = r.result.currency || 'USD';
+        const fm = function (cents) { return fmtCur(cents, cur); };
         const lines = r.result.lines.map(function (l) {
-          return '<div class="line-item"><span class="li-l">' + window.sfcEsc(l.label) + window.sfcSourceLine(l) + '</span><span class="li-a">' + (l.amount !== 0 ? '-' + window.sfcFmtCents(Math.abs(l.amount)) : '$0.00') + '</span></div>';
+          return '<div class="line-item"><span class="li-l">' + window.sfcEsc(l.label) + window.sfcSourceLine(l) + '</span><span class="li-a">' + (l.amount !== 0 ? '-' + fm(Math.abs(l.amount)) : '$0.00') + '</span></div>';
         }).join('');
         const buyer = (r.result.buyerLines || []).map(function (b) {
-          return '<div class="line-item buyer-line"><span class="li-l">' + window.sfcEsc(b.label) + '</span><span class="li-a">+' + window.sfcFmtCents(b.amount) + '</span></div>';
+          return '<div class="line-item buyer-line"><span class="li-l">' + window.sfcEsc(b.label) + '</span><span class="li-a">+' + fm(b.amount) + '</span></div>';
         }).join('');
         const promo = r.extra.promoNote ? '<div class="base-note">' + window.sfcEsc(r.extra.promoNote) + '</div>' : '';
         const note = r.result.baseNote ? '<div class="base-note">' + window.sfcEsc(r.result.baseNote) + '</div>' : '';
@@ -89,10 +89,10 @@
           '<div class="plat-main"><div class="plat-rank' + (i === 0 ? ' top' : '') + '">' + (i + 1) + '</div>' +
           '<div><div class="plat-name">' + r.platform + (i === 0 ? ' <span class="promo-tag" style="color:var(--keep-deep);background:var(--keep-bg);border-color:#c6dfd0">best payout</span>' : '') + '</div>' +
           '<div class="plat-sub">' + window.sfcEsc(r.sub) + ' · <a href="' + r.extra.link + '">details</a></div></div>' +
-          '<div class="plat-nums"><div class="payout">' + window.sfcFmtCents(r.payout) + '</div><div class="fees">fees −' + window.sfcFmtCents(r.result.feesTotal) + '</div></div></div>' +
+          '<div class="plat-nums"><div class="payout">' + fm(r.payout) + '</div><div class="fees">fees −' + fm(r.result.feesTotal) + '</div></div></div>' +
           '<details class="plat-detail" data-platform="' + r.platform.toLowerCase() + '"><summary><span class="chev">›</span> Fee breakdown</summary>' +
           '<div class="inner">' + note + promo + lines + buyer +
-          '<div class="line-item" style="border-top:1px solid var(--line);margin-top:4px;padding-top:8px"><span class="li-l" style="color:var(--ink);font-weight:600">You keep</span><span class="li-a" style="color:var(--keep-deep)">' + window.sfcFmtCents(r.result.netProceeds) + '</span></div>' +
+          '<div class="line-item" style="border-top:1px solid var(--line);margin-top:4px;padding-top:8px"><span class="li-l" style="color:var(--ink);font-weight:600">You keep</span><span class="li-a" style="color:var(--keep-deep)">' + fm(r.result.netProceeds) + '</span></div>' +
           '</div></details></div>';
       }).join('');
       Array.from(list.querySelectorAll('details.plat-detail')).forEach(function (d) {

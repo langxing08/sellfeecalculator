@@ -151,7 +151,9 @@
   /* ===================== PayPal ===================== */
   calculators.paypal = function (P, inp) {
     const amount = toCents((inp.price || 0) + (inp.shipping || 0));
-    const f = P.fees.find(x => x.id === (inp.method || 'goods_services')) || P.fees[0];
+    const _f = P.fees.find(x => x.id === (inp.method || 'goods_services'));
+    if (!_f) console.warn('[sfc] paypal: unknown fee id "' + (inp.method || 'goods_services') + '" — falling back to "' + P.fees[0].id + '"');
+    const f = _f || P.fees[0];
     const lines = [{ label: f.label.split('(')[0].trim() + ' ' + pct(f.rate) + (f.fixed ? ' + ' + fmt(toCents(f.fixed)) : '') + ' — no hidden extras', amount: hu(amount * f.rate) + toCents(f.fixed || 0), source: src(f) }];
     if (inp.international) {
       const cb = P.cross_border_surcharge;
