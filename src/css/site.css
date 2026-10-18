@@ -74,7 +74,7 @@ hr{border:0; border-top:1px solid var(--line); margin:2em 0}
 .mobile-nav a{display:block; padding:10px 4px; font-size:15px; font-weight:600; color:var(--ink);
   text-decoration:none; border-bottom:1px solid var(--line)}
 body.nav-open .mobile-nav{display:block}
-@media(max-width:880px){
+@media(max-width:1120px){
   .main-nav{display:none}
   .nav-toggle{display:inline-flex}
 }

@@ -105,7 +105,7 @@
         const promo = r.extra.promoNote ? '<div class="base-note">' + window.sfcEsc(r.extra.promoNote) + '</div>' : '';
         const note = r.result.baseNote ? '<div class="base-note">' + window.sfcEsc(r.result.baseNote) + '</div>' : '';
         const nameHtml = r.extra.ownStore
-          ? '<a href="/shopify-fee-calculator/">' + r.platform + '</a>'
+          ? '<a href="/ebay-fees-vs-own-website/">' + r.platform + '</a>'
           : r.platform;
         const subHtml = r.extra.ownStore
           ? 'Shopify Basic · rates as of Oct 18, 2026 · <a href="https://www.shopify.com/pricing" target="_blank" rel="noopener">source: shopify.com/pricing ↗</a> · <a href="/shopify-fee-calculator/">calculator</a>'
