@@ -42,3 +42,5 @@ R14c 2026-10-18 22:1x CST — own-store bridge: hub page + compare row 9, NOT de
   * overflow 320/390/1280 on /, /compare/, hub: zero horizontal overflow
   * zero external requests on 127.0.0.1 (analytics prod-host guard intact)
 - inbound links to hub: compare row 9 hint + ebay-fee-calculator Related + ebay-profit-calculator "Where these fees could go instead" (≥3 per outline §6)
+
+R14e 2026-10-18 22:24 CST — commit 7a54553 deployed (Worker Version 21a81a74). Nav coverage: desktop nav + mobile nav + footer Resources + home matrix card + compare row9 name -> /ebay-fees-vs-own-website/. Hamburger breakpoint 880->1120 (nav needs 1087px; verified no wrap/overflow at 320/390/768/1024/1121/1280/1440). build:strict OK, 51/51 tests, sitemap 15 URLs. IndexNow api.indexnow.org 200 + bing 200 (15 URLs).
