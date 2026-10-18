@@ -95,8 +95,8 @@ async function handleWaitlist(request, env) {
       `INSERT INTO waitlist (email, first_feature, interests, source_page)
        VALUES (?1, ?2, json_array(?2), ?3)
        ON CONFLICT(email) DO UPDATE SET
-         interests  = CASE WHEN json_position(waitlist.interests, json(?4)) IS NULL
-                      THEN json_insert(waitlist.interests, '$[#]', ?4) ELSE interests END,
+         interests  = CASE WHEN EXISTS (SELECT 1 FROM json_each(waitlist.interests) WHERE value = ?4)
+                      THEN interests ELSE json_insert(waitlist.interests, '$[#]', ?4) END,
          updated_at = datetime('now')`
     ).bind(email, feature, source, feature).run();
   } catch (e) {

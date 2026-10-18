@@ -3,8 +3,13 @@ main = "worker/worker.js"
 compatibility_date = "2026-09-01"
 
 # 域名 sellfeecalculator.com 待接入（R11 由老板/墨枢定夺）；R8 阶段仅 workers.dev 预览
-workers_dev = true
-preview_urls = true
+workers_dev = false
+preview_urls = false
+
+routes = [
+  { pattern = "sellfeecalculator.com/*", zone_name = "sellfeecalculator.com" },
+  { pattern = "www.sellfeecalculator.com/*", zone_name = "sellfeecalculator.com" }
+]
 
 [assets]
 binding = "ASSETS"
@@ -18,11 +23,11 @@ run_worker_first = true
 [[d1_databases]]
 binding = "DB"
 database_name = "ebay-fee-db"
-database_id = "PLACEHOLDER_CREATE_WITH_wrangler_d1_create"
+database_id = "81c868f7-6872-42e2-9691-4ba171b40b88"
 
 [[kv_namespaces]]
 binding = "RATELIMIT"
-id = "PLACEHOLDER_CREATE_WITH_wrangler_kv_namespace_create"
+id = "92d53ce481644bbea37cf57636f7b0b7"
 
 [vars]
 BASE_URL = "https://sellfeecalculator.com"
