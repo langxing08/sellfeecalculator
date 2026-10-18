@@ -1,98 +1,139 @@
-<!-- R14c skeleton built from moyin-bridge-outline-v1 §1 (approved decisions #14).
-     Final editorial copy = mob-hub-content-v1.md (墨笔, pending) — swap prose here when it lands;
-     all NUMBERS below are library-derived (feerates v2026.10.3) and must not change in the copy pass. -->
+<!-- R14d final copy = mob-hub-content-v1.md (墨笔, boss-approved decisions #14; 墨帅 verified).
+     All numbers cross-checked against feerates v2026.10.3 (scripts/validate-feerates.mjs gate) — nothing hand-copied.
+     Placeholder routes /shopify-fee-calculator/ /ebay-fees-vs-shopify/ /etsy-fees-vs-shopify/ go live in R15; NOT deployed until then. -->
 <div class="crumbs"><a href="/">Home</a> › Resources › eBay Fees vs Your Own Website</div>
   <h1>eBay Fees vs Your Own Website: What You Actually Keep</h1>
-  <p class="hero-sub">Most categories pay eBay 13.6% + $0.40 per order. A Shopify Basic store pays 2.9% + $0.30 per order plus a subscription. Here is the line-by-line math, the break-even order count, and an honest decision tree.</p>
   <div style="margin:10px 0 18px"><span class="page-badge">✓ Rates verified Oct 18, 2026 · v2026.10.3 — <a href="/methodology/">how we verify</a></span></div>
 
   <div class="geo-answer">
     <span class="k">Quick answer</span>
-    On most categories eBay takes 13.6% + $0.40 per order (<span class="num">v2026.10.3</span>, official page verified 2026-10-17); the same order on a Shopify Basic store costs 2.9% + $0.30 in card fees plus the $39/mo subscription (official pricing page verified 2026-10-18). Roughly $350–$365 of monthly sales — about 4 to 14 orders depending on item price — covers the monthly plan; on annual billing ($29/mo) it's $260–$270. But marketplace fees buy you traffic: your own store has to source its own. See the <a href="#break-even">break-even math</a> and the <a href="#decision">decision tree</a>.
+    For most categories eBay takes 13.6% + $0.40 per order (eBay's official page, verified Oct 17, 2026). The same sale on Shopify Basic costs 2.9% + $0.30 in card fees plus a $39 monthly plan (shopify.com/pricing, verified Oct 18, 2026). About $350 in monthly sales covers the plan — but you buy your own traffic. See the <a href="#decision">decision tree</a>.
   </div>
 
   <h2 id="ebay-takes">What eBay actually takes per sale</h2>
-  <p>eBay's final value fee (FVF) already includes payment processing, and it varies by category and price tier. Most categories pay <strong>13.6%</strong> on the first $7,500 of the order, plus a <strong>per-order fee of $0.30 (order ≤ $10) or $0.40 (order &gt; $10)</strong>. You also get 250 free listings per month, then $0.35 each. Full engine, every category: <a href="/ebay-fee-calculator/">eBay Fee Calculator</a>.</p>
+  <p>Every rate on this page comes from eBay's official selling fees page and was verified on Oct 17, 2026. We don't round, and we don't average categories.</p>
+  <h3>The default stack (most categories)</h3>
   <div class="tbl-wrap"><table class="data num">
-    <thead><tr><th>Category</th><th>Final value fee</th><th>Per-order fee</th><th>Verified</th></tr></thead>
+    <thead><tr><th>Fee line</th><th>Rate</th><th>Official anchor</th></tr></thead>
     <tbody>
-      <tr><td>Most categories (≤ $7,500)</td><td>13.6%</td><td>$0.30 / $0.40</td><td><span class="chip-verify">2026-10-17 ↗</span></td></tr>
-      <tr><td>Books, movies &amp; music</td><td>15.3%</td><td>$0.30 / $0.40</td><td><span class="chip-verify">2026-10-17 ↗</span></td></tr>
-      <tr><td>Trading cards &amp; collectibles</td><td>13.25% (≤ $7,500)</td><td>$0.30 / $0.40</td><td><span class="chip-verify">2026-10-17 ↗</span></td></tr>
-      <tr><td>Women's handbags</td><td>15% ≤ $2,000 → 9% above</td><td>$0.30 / $0.40</td><td><span class="chip-verify">2026-10-17 ↗</span></td></tr>
-      <tr><td>Jewelry &amp; watches</td><td>15% ≤ $5,000 → 9% above</td><td>$0.30 / $0.40</td><td><span class="chip-verify">2026-10-17 ↗</span></td></tr>
-      <tr><td>Athletic shoes (order ≥ $150)</td><td>8%</td><td>waived</td><td><span class="chip-verify">2026-10-17 ↗</span></td></tr>
+      <tr><td>Final value fee, most categories</td><td>13.6% of order total (up to $7,500), then 2.35%</td><td><a href="https://www.ebay.com/help/selling/fees-credits-invoices/selling-fees?id=4822" target="_blank" rel="noopener">eBay selling fees ↗</a> <span class="chip-verify">verified 2026-10-17</span></td></tr>
+      <tr><td>Per-order fee</td><td>$0.30 if order total ≤ $10.00; $0.40 above</td><td><a href="https://www.ebay.com/help/selling/fees-credits-invoices/selling-fees?id=4822" target="_blank" rel="noopener">eBay selling fees ↗</a> <span class="chip-verify">verified 2026-10-17</span></td></tr>
+      <tr><td>Insertion fee</td><td>250 free listings per month, then $0.35 each</td><td><a href="https://www.ebay.com/help/selling/fees-credits-invoices/selling-fees?id=4822" target="_blank" rel="noopener">eBay selling fees ↗</a> <span class="chip-verify">verified 2026-10-17</span></td></tr>
     </tbody>
   </table></div>
-  <p class="note">Fees can stack higher: a +6% surcharge applies while your account is rated Below Standard, and international sales add 1.65%. All rates come from our versioned library — nothing hand-copied.</p>
+  <p>The final value fee is charged on the order total — item price plus shipping plus sales tax. On a $50 sale with free shipping, that is $6.80 + $0.40 = <strong>$7.20, or 14.4% of what the buyer paid you</strong>.</p>
+  <h3>Category rates that differ</h3>
+  <div class="tbl-wrap"><table class="data num">
+    <thead><tr><th>Category</th><th>Rate up to tier</th><th>After tier</th><th>Anchor + verified</th></tr></thead>
+    <tbody>
+      <tr><td>Most categories</td><td>13.6% (≤ $7,500)</td><td>2.35%</td><td><a href="https://www.ebay.com/help/selling/fees-credits-invoices/selling-fees?id=4822" target="_blank" rel="noopener">official ↗</a> <span class="chip-verify">2026-10-17</span></td></tr>
+      <tr><td>Books, Movies &amp; TV, Music (excl. vinyl/NFT)</td><td>15.3% (≤ $7,500)</td><td>2.35%</td><td><a href="https://www.ebay.com/help/selling/fees-credits-invoices/selling-fees?id=4822" target="_blank" rel="noopener">official ↗</a> <span class="chip-verify">2026-10-17</span></td></tr>
+      <tr><td>Trading cards, coins &amp; paper money (excl. bullion)</td><td>13.25% (≤ $7,500)</td><td>2.35%</td><td><a href="https://www.ebay.com/help/selling/fees-credits-invoices/selling-fees?id=4822" target="_blank" rel="noopener">official ↗</a> <span class="chip-verify">2026-10-17</span></td></tr>
+      <tr><td>Women's bags &amp; handbags</td><td>15% (≤ $2,000)</td><td>9%</td><td><a href="https://www.ebay.com/help/selling/fees-credits-invoices/selling-fees?id=4822" target="_blank" rel="noopener">official ↗</a> <span class="chip-verify">2026-10-17</span></td></tr>
+      <tr><td>Jewelry (excl. watches parts)</td><td>15% (≤ $5,000)</td><td>9%</td><td><a href="https://www.ebay.com/help/selling/fees-credits-invoices/selling-fees?id=4822" target="_blank" rel="noopener">official ↗</a> <span class="chip-verify">2026-10-17</span></td></tr>
+      <tr><td>Athletic shoes, order ≥ $150</td><td>8%, per-order fee waived</td><td>—</td><td><a href="https://www.ebay.com/help/selling/fees-credits-invoices/selling-fees?id=4822" target="_blank" rel="noopener">official ↗</a> <span class="chip-verify">2026-10-17</span></td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">Note the thresholds most comparison posts get wrong: women's bags switch at $2,000, jewelry at $5,000 — not a flat $7,500 everywhere.</p>
+  <h3>Fees that can raise your rate</h3>
+  <div class="tbl-wrap"><table class="data num">
+    <thead><tr><th>Condition</th><th>Adds</th><th>Anchor + verified</th></tr></thead>
+    <tbody>
+      <tr><td>Below Standard seller level</td><td>+6% (4+ consecutive months: +7%)</td><td><a href="https://www.ebay.com/help/selling/fees-credits-invoices/selling-fees?id=4822" target="_blank" rel="noopener">official ↗</a> <span class="chip-verify">2026-10-17</span></td></tr>
+      <tr><td>International fee (item ships or buyer abroad)</td><td>+1.65%</td><td><a href="https://www.ebay.com/help/selling/fees-credits-invoices/selling-fees?id=4822" target="_blank" rel="noopener">official ↗</a> <span class="chip-verify">2026-10-17</span></td></tr>
+      <tr><td>Seller currency conversion</td><td>3.25%</td><td><a href="https://www.ebay.com/help/selling/fees-credits-invoices/selling-fees?id=4822" target="_blank" rel="noopener">official ↗</a> <span class="chip-verify">2026-10-17</span></td></tr>
+    </tbody>
+  </table></div>
+  <p>Full category table and live calculator: <strong><a href="/ebay-fee-calculator/">eBay Fee Calculator →</a></strong></p>
 
   <h2 id="own-store-costs">What your own store really costs</h2>
-  <p>A store subscription is only part of the bill. Platform pricing below is from the official pricing pages, verified Oct 18, 2026 (Wix varies by region and is listed for reference only).</p>
+  <p>A store is not one subscription. It is three cost lines, and one of them is the line comparison posts skip.</p>
+  <h3>Line 1 — the platform subscription</h3>
   <div class="tbl-wrap"><table class="data num">
-    <thead><tr><th>Platform / plan</th><th>Monthly</th><th>Annual (per mo)</th><th>Card fee (US, built-in)</th><th>3rd-party gateway adds</th><th>Source</th></tr></thead>
+    <thead><tr><th>Platform / plan</th><th>Monthly billing</th><th>Yearly (monthly equivalent)</th><th>Anchor + verified</th></tr></thead>
     <tbody>
-      <tr><td>Shopify Basic</td><td>$39</td><td>$29</td><td>2.9% + $0.30</td><td>+2%</td><td><a href="https://www.shopify.com/pricing" target="_blank" rel="noopener">shopify.com/pricing ↗</a> <span class="chip-verify">2026-10-18 ↗</span></td></tr>
-      <tr><td>Shopify Grow</td><td>$105</td><td>$79</td><td>2.7% + $0.30</td><td>+1%</td><td><a href="https://www.shopify.com/pricing" target="_blank" rel="noopener">shopify.com/pricing ↗</a> <span class="chip-verify">2026-10-18 ↗</span></td></tr>
-      <tr><td>Shopify Advanced</td><td>$399</td><td>$299</td><td>2.5% + $0.30</td><td>+0.6%</td><td><a href="https://www.shopify.com/pricing" target="_blank" rel="noopener">shopify.com/pricing ↗</a> <span class="chip-verify">2026-10-18 ↗</span></td></tr>
-      <tr><td>BigCommerce Core</td><td>$39</td><td>$29</td><td>$0 platform fee (processing paid to provider)</td><td>+2.0% of GMV</td><td><a href="https://www.bigcommerce.com/pricing" target="_blank" rel="noopener">bigcommerce.com/pricing ↗</a> <span class="chip-verify">2026-10-18 ↗</span></td></tr>
-      <tr><td>BigCommerce Growth</td><td>$105</td><td>$79</td><td>$0 platform fee</td><td>+1.0% of GMV</td><td><a href="https://www.bigcommerce.com/pricing" target="_blank" rel="noopener">bigcommerce.com/pricing ↗</a> <span class="chip-verify">2026-10-18 ↗</span></td></tr>
-      <tr><td>Wix (reference only)</td><td colspan="2">varies by location — official plans page: “Prices and currency vary by location”</td><td>varies</td><td>—</td><td><a href="https://www.wix.com/plans" target="_blank" rel="noopener">wix.com/plans ↗</a></td></tr>
+      <tr><td>Shopify Basic</td><td>$39</td><td>$29</td><td><a href="https://www.shopify.com/pricing" target="_blank" rel="noopener">shopify.com/pricing ↗</a> <span class="chip-verify">2026-10-18</span></td></tr>
+      <tr><td>Shopify Grow</td><td>$105</td><td>$79</td><td><a href="https://www.shopify.com/pricing" target="_blank" rel="noopener">shopify.com/pricing ↗</a> <span class="chip-verify">2026-10-18</span></td></tr>
+      <tr><td>Shopify Advanced</td><td>$399</td><td>$299</td><td><a href="https://www.shopify.com/pricing" target="_blank" rel="noopener">shopify.com/pricing ↗</a> <span class="chip-verify">2026-10-18</span></td></tr>
+      <tr><td>BigCommerce Core</td><td>$39</td><td>$29</td><td><a href="https://www.bigcommerce.com/pricing" target="_blank" rel="noopener">bigcommerce.com/pricing ↗</a> <span class="chip-verify">2026-10-18</span></td></tr>
+      <tr><td>BigCommerce Growth</td><td>$105</td><td>$79</td><td><a href="https://www.bigcommerce.com/pricing" target="_blank" rel="noopener">bigcommerce.com/pricing ↗</a> <span class="chip-verify">2026-10-18</span></td></tr>
+      <tr><td>Wix</td><td colspan="2">varies by region</td><td><a href="https://www.wix.com/plans" target="_blank" rel="noopener">wix.com/plans</a> states “Prices and currency vary by location” — no fixed number published; reference only</td></tr>
     </tbody>
   </table></div>
-  <p>Payment details that catch sellers off guard:</p>
-  <ul>
-    <li><strong>The card rate applies to the full transaction</strong> — item + shipping + sales tax.</li>
-    <li><strong>Not using the built-in processor costs more</strong>: Shopify adds its per-plan surcharge (+2% on Basic) and the external processor charges its own fee — for example PayPal Wallet at 3.49% + $0.49.</li>
-    <li><strong>The subscription is the iceberg tip</strong>: domain ~$15/year, a paid theme or apps are optional, and shipping labels are self-arranged — you shop for carrier rates yourself.</li>
-  </ul>
-  <p><strong>The part review sites skip:</strong> your eBay fees include traffic. Buyers already search eBay; on your own store, every visitor is yours to acquire — ads, SEO, social, or a repeat-buyer list. That cost is real and sits outside every table on this page. We'd rather say it plainly than pretend a $39 plan replaces a marketplace.</p>
+  <h3>Line 2 — payment processing</h3>
+  <div class="tbl-wrap"><table class="data num">
+    <thead><tr><th>Route</th><th>Cost per US online card sale</th><th>Anchor + verified</th></tr></thead>
+    <tbody>
+      <tr><td>Shopify Basic, Shopify Payments</td><td>2.9% + $0.30</td><td><a href="https://www.shopify.com/pricing" target="_blank" rel="noopener">shopify.com/pricing ↗</a> <span class="chip-verify">2026-10-18</span></td></tr>
+      <tr><td>Shopify Basic, third-party gateway</td><td>2.9% + $0.30 <strong>plus</strong> +2% Shopify surcharge, plus the processor's own fee</td><td><a href="https://www.shopify.com/pricing" target="_blank" rel="noopener">shopify.com/pricing ↗</a> <span class="chip-verify">2026-10-18</span></td></tr>
+      <tr><td>PayPal Wallet (as external processor)</td><td>3.49% + $0.49</td><td><a href="https://www.paypalobjects.com/marketing/ua/pdf/US/us-merchant-fees-14-may-2026.pdf" target="_blank" rel="noopener">PayPal US merchant fee PDF ↗</a> <span class="chip-verify">2026-10-17</span></td></tr>
+    </tbody>
+  </table></div>
+  <h3>Line 3 — the part review sites don't price</h3>
+  <p>Shipping labels, a domain (~$15/year), optional themes and apps — small, predictable. The real one: <strong>traffic</strong>. eBay's 13.6% buys you placement in a marketplace where buyers already search. Your store's 2.9% buys you nothing except checkout — visitors come from ads, SEO, social, or repeat customers, and those have their own costs. Any break-even number that ignores traffic is a floor, not a forecast. We'd rather say that plainly than sell you a store.</p>
+  <p class="note">If you sell on Etsy too, the same comparison for Etsy vs Shopify lives at <a href="/etsy-fees-vs-shopify/">/etsy-fees-vs-shopify/</a>; for a pure eBay–Shopify fee table, see <a href="/ebay-fees-vs-shopify/">/ebay-fees-vs-shopify/</a>. (Both go live Oct 19.)</p>
 
   <h2 id="break-even">The break-even math</h2>
-  <p>One line of arithmetic decides it. On a typical order (most categories, no shipping revenue, $0.40 per-order tier):</p>
-  <p class="note" style="font-size:14px"><strong>saving per order = price × (13.6% − 2.9%) + ($0.40 − $0.30)&nbsp;&nbsp;·&nbsp;&nbsp;break-even orders = plan cost ÷ saving per order</strong></p>
+  <p>All figures below: most categories (13.6%), no shipping in the fee base, $0.40 per-order tier, Shopify Basic at $39/month monthly billing versus $29 yearly equivalent. You can recompute every row yourself.</p>
+  <p class="note" style="font-size:14px"><strong>diff per order = price × (13.6% − 2.9%) + ($0.40 − $0.30)&nbsp;&nbsp;·&nbsp;&nbsp;break-even orders/month = monthly plan ÷ diff per order</strong></p>
+  <h3>Break-even by item price</h3>
   <div class="tbl-wrap"><table class="data num">
-    <thead><tr><th>Item price</th><th>eBay fee / order</th><th>Shopify card fee / order</th><th>You save / order</th><th>Break-even @ $39/mo</th><th>Break-even @ $29/mo (annual)</th></tr></thead>
+    <thead><tr><th>Item price</th><th>eBay fee/order (incl. per-order)</th><th>Shopify card fee/order</th><th>You keep more per order by</th><th>$39/mo break-even</th><th>$29/mo break-even</th></tr></thead>
     <tbody>
-      <tr><td>$25</td><td>$3.80 (15.2%)</td><td>$1.03</td><td>$2.77</td><td>14.1 orders ≈ $351</td><td>10.5 orders ≈ $261</td></tr>
+      <tr><td>$25</td><td>$3.80 (15.2%)</td><td>$1.03</td><td>$2.78</td><td>14.1 orders ≈ $351</td><td>10.5 orders ≈ $261</td></tr>
       <tr><td>$50</td><td>$7.20 (14.4%)</td><td>$1.75</td><td>$5.45</td><td>7.2 orders ≈ $358</td><td>5.3 orders ≈ $266</td></tr>
       <tr><td>$100</td><td>$14.00 (14.0%)</td><td>$3.20</td><td>$10.80</td><td>3.6 orders ≈ $361</td><td>2.7 orders ≈ $269</td></tr>
       <tr><td>$200</td><td>$27.60 (13.8%)</td><td>$6.10</td><td>$21.50</td><td>1.8 orders ≈ $363</td><td>1.3 orders ≈ $270</td></tr>
     </tbody>
   </table></div>
-  <p class="note">Theoretical break-even points, rounded up to whole orders in practice. Assumptions: most categories, no shipping revenue, $0.40 per-order tier, Shopify Payments US card rate.</p>
-  <p>Once past break-even, the saving scales fast — at a $50 average price (monthly billing):</p>
+  <p class="note">Order counts are theoretical break-even points; round up to whole orders in practice. Read the $351–363 column as: <strong>roughly $350 in monthly sales, at any of these price points, covers a $39 plan</strong> — before you spend a dollar on traffic.</p>
+  <h3>What the gap becomes at $50 average price</h3>
   <div class="tbl-wrap"><table class="data num">
-    <thead><tr><th>Orders / month</th><th>10</th><th>40</th><th>150</th><th>300</th></tr></thead>
+    <thead><tr><th>Orders per month</th><th>Monthly savings on your own store</th></tr></thead>
     <tbody>
-      <tr><td>Monthly saving vs eBay</td><td>$15.50</td><td>$179.00</td><td>$778.50</td><td>$1,596.00</td></tr>
+      <tr><td>10</td><td>$15.50</td></tr>
+      <tr><td>40</td><td>$179.00</td></tr>
+      <tr><td>150</td><td>$778.50</td></tr>
+      <tr><td>300</td><td>$1,596.00</td></tr>
     </tbody>
   </table></div>
-  <p>Run it with your real numbers: the <a href="/compare/">fee comparison tool</a> has a “Your own store” row with a monthly-order input, and the <a href="/shopify-fee-calculator/">Shopify fee calculator</a> (coming tomorrow) does plan × billing × gateway in full. Deeper pairings: <a href="/ebay-fees-vs-shopify/">eBay vs Shopify head-to-head</a> and <a href="/etsy-fees-vs-shopify/">Etsy vs Shopify</a>.</p>
+  <p>Same $50 item, same buyer, same shipping — the difference is entirely which fee stack it passes through.</p>
+  <h3>Run your own numbers</h3>
+  <p>The tables above use list prices and the most common category. Your category, plan, and gateway change the answer: <strong><a href="/shopify-fee-calculator/">compute your exact per-order cost →</a></strong> (live Oct 19), or compare nine selling channels side by side at <a href="/compare/">/compare/</a>.</p>
 
-  <h2 id="decision">Decision tree: stay on eBay or build?</h2>
-  <div class="tbl-wrap"><table class="data">
-    <thead><tr><th>Your situation</th><th>Reads as</th></tr></thead>
-    <tbody>
-      <tr><td>Single-digit orders per month, niche items buyers find via marketplace search, no time for content or ads</td><td><strong>Stay on eBay</strong> — the subscription amortized over few orders beats what you'd save per order</td></tr>
-      <tr><td>You already have off-eBay traffic (social, YouTube, a repeat-buyer list), average order ≥ $50, category in the 13.6%+ tiers, budget for ads</td><td><strong>Building pays</strong> — break-even arrives within a handful of orders</td></tr>
-      <tr><td>Established seller with steady marketplace volume AND repeat buyers</td><td><strong>Dual-track</strong> — the honest answer for most: keep eBay for discovery, run the store for repeat and high-ticket orders. Model both sides in the <a href="/compare/">comparison tool</a> (row 9)</td></tr>
-    </tbody>
-  </table></div>
-  <p class="note">This site does not recommend any website builder. We compute costs from official pricing pages — which one fits your workflow is your call.</p>
-
-  <h2>What about taxes?</h2>
-  <p>Whichever channel you sell on, the income is reportable — and marketplace rules changed for 2025–2026. See <a href="/ebay-1099-k/">eBay 1099-K thresholds: the $600 rumor vs the real rules</a>.</p>
-
-  <div class="ad-slot" data-slot="after-content"></div>
+  <h2 id="decision">Decision tree: stay on eBay, or build?</h2>
+  <p>No single answer fits every seller. Three branches, honestly drawn.</p>
+  <p><strong>Stay on eBay (for now) if:</strong></p>
+  <ul>
+    <li>You sell fewer than ~7 orders a month at a ~$50 average — the plan fee eats the per-order gap, and marketplace traffic is worth more than the fee premium</li>
+    <li>Your category is niche and buyers search inside eBay rather than Google</li>
+    <li>You have no time or budget for content, ads, or email — a store with no traffic is a $39/month receipt</li>
+    <li>Your buyers are price-driven one-time purchasers</li>
+  </ul>
+  <p><strong>Your own store pays off if:</strong></p>
+  <ul>
+    <li>You already have traffic that doesn't come from eBay — a YouTube channel, Instagram, an email list, repeat buyers</li>
+    <li>Your average order runs $50+, where the per-order gap ($5.45 at $50) compounds fastest</li>
+    <li>Your eBay category sits at the 13.6% tier or higher (15% bags, 15.3% media)</li>
+    <li>You can fund a traffic budget and treat the first 3–6 months as an investment, not savings</li>
+  </ul>
+  <p><strong>Run both — the answer for most established sellers:</strong></p>
+  <p>eBay keeps finding you new buyers; your own store captures repeat purchases and higher-margin orders you'd otherwise pay 13.6% on. Route new-customer orders to eBay, repeat and high-ticket orders to the store. The <a href="/compare/">/compare/</a> page (row 9, “Your own store”) shows both stacks on one screen so you can price each order into the cheaper channel.</p>
+  <p class="note">We don't recommend a builder, and this page won't rank them. The numbers above are the same for every platform listed; your decision is about order volume and traffic, not brand.</p>
 
   <h2>FAQ</h2>
   <section class="faq">
-    <details open><summary>Is it cheaper to sell on eBay or your own website?</summary><p>Per order, your own store is usually cheaper: 2.9% + $0.30 in card fees vs eBay's 13.6% + $0.40 in most categories. But the store adds a monthly subscription (Shopify Basic $39, or $29/mo on annual billing), so the total depends on volume — roughly $350–$365 in monthly sales covers the monthly plan on most-category items. Below that, eBay is cheaper; above it, your store pulls ahead. Run your own numbers in the break-even table above.</p></details>
-    <details><summary>Is it better to sell on eBay or your own website?</summary><p>"Better" depends on what you're optimizing for. eBay brings built-in buyer traffic and trust at the cost of higher fees; your own store keeps more per order but every visitor is yours to acquire. Low volume or niche items that rely on marketplace search → eBay. Existing audience, orders ≥ $50, repeat buyers → a store pays. Many mature sellers run both — eBay for discovery, the store for repeats.</p></details>
-    <details><summary>Should I sell on eBay or my own website?</summary><p>Start from your monthly order count and average price. Below the break-even order count in the table above (e.g. about 8 orders/mo at a $50 average on monthly billing), stay on eBay. Above it — and especially if you already have traffic from outside eBay — the math favors adding your own store.</p></details>
-    <details><summary>Is this break-even calculator free?</summary><p>Yes — the comparison tool and every calculator on this site are free, run entirely in your browser, and need no account.</p></details>
-    <details><summary>Does this use official Shopify pricing?</summary><p>Yes. Shopify plan prices and card rates come from <a href="https://www.shopify.com/pricing" target="_blank" rel="noopener">shopify.com/pricing</a>, verified Oct 18, 2026, and stored in our versioned rate library. eBay rates come from eBay's own fee pages. When a platform changes a number, it's re-verified and logged in the <a href="/changelog/">changelog</a>.</p></details>
-    <details><summary>What's the cheapest ecommerce website builder?</summary><p>We don't rank builders — we only compute costs. By list price from official pricing pages (verified Oct 18, 2026): Shopify Basic and BigCommerce Core both start at $39/mo ($29/mo billed annually); Wix varies by location, so its plans page doesn't quote a single number. This article is about cost math, not recommendations.</p></details>
+    <details open><summary>Is it cheaper to sell on eBay or your own website?</summary><p>On fees alone, it depends on volume. Below roughly 7 orders a month at a $50 average, eBay is cheaper — the $39 plan fee outweighs the $5.45-per-order gap. Above that, your own store is cheaper on every additional order: $179/month saved at 40 orders, $1,596 at 300. But eBay's fee includes buyer traffic; a store's does not. The <a href="#break-even">break-even table</a> above gives the exact crossover for your price point.</p></details>
+    <details><summary>Is it better to sell on eBay or your own website?</summary><p>“Cheaper” and “better” are different questions. eBay is better when you need its search traffic and have low volume. Your own site is better when you have your own traffic source and repeat buyers. For most established sellers the honest answer is both: eBay for discovery, your store for repeats and high-ticket orders. The <a href="#decision">decision tree</a> above maps which branch fits you.</p></details>
+    <details><summary>Should I sell on eBay or my own website?</summary><p>Test with real numbers before committing: pull your last month of eBay orders, recompute them through the <a href="#break-even">break-even formula</a> above (or the calculators we link), and check whether your repeat-buyer share would justify a store. If fewer than 1 in 10 buyers ever reorder, the store's plan fee rarely pays for itself; if 1 in 4 do, it usually does.</p></details>
+    <details><summary>Is this break-even calculator free?</summary><p>Yes. Every table and formula on this page is free to use, no account, no signup, no limits.</p></details>
+    <details><summary>Does this use official Shopify pricing?</summary><p>Yes. Shopify figures come from <a href="https://www.shopify.com/pricing" target="_blank" rel="noopener">shopify.com/pricing</a>, verified Oct 18, 2026: Basic $39/month (or $29 yearly equivalent), card rate 2.9% + $0.30, third-party gateway surcharge +2%. The page footer notes some data as of Oct 15, 2026; we re-verified the monthly prices and per-plan fee schedule against the live page. eBay figures come from eBay's official selling fees page, verified Oct 17, 2026. Every rate row above links to its source.</p></details>
+    <details><summary>What's the cheapest ecommerce website builder?</summary><p>We don't recommend platforms, and we won't rank them — we only compute costs. At list price (verified Oct 18, 2026): Shopify Basic is $39/month monthly or $29/month billed yearly; BigCommerce Core matches at $39/$29; Wix publishes no single number because prices vary by region (its blog references yearly plans from $17 to $159, but the official plans page is geo-variable). Entry price is one input — the <a href="#break-even">break-even math</a> above matters more than a $10 plan difference.</p></details>
   </section>
+
+  <h2>What about taxes?</h2>
+  <p>Marketplace fees and store costs both reduce your taxable profit, but they enter your books differently — and since 2026, payment platforms report your gross sales to the IRS on Form 1099-K. What you keep after fees is not what you owe tax on. See <a href="/ebay-1099-k/">/ebay-1099-k/</a> for what gets reported, what doesn't, and the records to keep per channel.</p>
+
+  <div class="ad-slot" data-slot="after-content"></div>
 
   <p class="errline">Found an error? <a href="mailto:errors@sellfeecalculator.com">Report it</a></p>
