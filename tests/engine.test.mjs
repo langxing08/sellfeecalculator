@@ -329,3 +329,36 @@ test('R11.1 every eBay category display name is short (no raw multi-slash chains
   assert.equal(FeeEngine.ebayCatDisplay('books_media', FEES.platforms.ebay.categories.books_media), 'books, movies & music');
   assert.equal(FeeEngine.ebayCatDisplay('heavy_equipment', FEES.platforms.ebay.categories.heavy_equipment), 'heavy equipment & food trucks');
 });
+
+/* ---------- L · Your own store — compare row 9 wrapper (OS-01…04, hand-worked, R14c) ----------
+ * ownStore = calculators.shopify (basic, shopify_payments) + break-even vs eBay category.
+ * Break-even (moyin-bridge-outline §1.3): diff/order = eBay fee − card fee; N = ceil($fee ÷ diff). */
+const own = (inp) => FeeEngine.ownStore(FEES, Object.assign({ ebayCategory: 'most' }, inp));
+test('OS-01 default $100 × 30 orders/mo monthly → fees $4.50, break-even 4 orders, not dimmed', () => {
+  const r = own({ price: 100, orders: 30, billing: 'monthly' });
+  assert.equal(r.lines[0].amount, $(1.30)); // $39 ÷ 30
+  assert.equal(r.lines[1].amount, $(3.20)); // 2.9% × $100 + $0.30
+  assert.equal(r.feesTotal, $(4.50));
+  assert.equal(r.netProceeds, $(95.50));
+  assert.equal(r.breakevenOrders, 4);       // diff = $14.00 − $3.20 = $10.80 → ceil(39/10.80)
+  assert.equal(r.belowBreakeven, false);
+});
+test('OS-02 3 orders/mo → amortized $13.00/order, below break-even (hint fires, row sinks)', () => {
+  const r = own({ price: 100, orders: 3, billing: 'monthly' });
+  assert.equal(r.lines[0].amount, $(13.00)); // $39 ÷ 3
+  assert.equal(r.feesTotal, $(16.20));
+  assert.equal(r.breakevenOrders, 4);
+  assert.equal(r.belowBreakeven, true);
+});
+test('OS-03 annual billing $29/mo effective → amortized $0.97/order, break-even 3 orders', () => {
+  const r = own({ price: 100, orders: 30, billing: 'annual' });
+  assert.equal(r.lines[0].amount, $(0.97)); // round($29 ÷ 30)
+  assert.equal(r.feesTotal, $(4.17));
+  assert.equal(r.breakevenOrders, 3);       // ceil(29/10.80)
+  assert.equal(r.belowBreakeven, false);
+});
+test('OS-04 trading-cards category (13.25% + $0.40) lowers diff → break-even 4 orders', () => {
+  const r = own({ price: 100, orders: 30, billing: 'monthly', ebayCategory: 'collectible_cards' });
+  assert.equal(r.diffPerOrderCents, $(10.45)); // $13.65 − $3.20
+  assert.equal(r.breakevenOrders, 4);          // ceil(39/10.45)
+});

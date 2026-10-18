@@ -302,6 +302,38 @@
     return { lines, feesTotal, orderTotal: base, netProceeds: price + shipping - feesTotal };
   };
 
+  /* ===================== Your own store — compare row 9 wrapper (R14c) =====================
+   * Delegates fee lines to calculators.shopify (plan×billing×gateway, feerate-db v2026.10.3)
+   * and adds the break-even order count from the hub formula
+   * (moyin-bridge-outline §1.3, generalized to the selected eBay category):
+   *   diff/order = eBay fee/order − Shopify Payments card fee/order
+   *   N = ceil(plan monthly fee ÷ diff) ; orders/mo < N → row sinks to bottom + hint */
+  function ownStore(FEES, inp) {
+    const P = FEES.platforms.shopify;
+    if (!P) throw new Error('ownStore: platforms.shopify missing (needs feerate-db v2026.10.3+)');
+    const billing = inp.billing === 'annual' ? 'yearly' : 'monthly';
+    const orders = Math.max(1, Math.round(inp.orders || 30));
+    const r = calculators.shopify(P, {
+      price: inp.price || 0, shipping: inp.shipping || 0,
+      plan: 'basic', billing: billing, gateway: 'shopify_payments', ordersPerMonth: orders,
+    });
+    const plan = P.subscription.plans.find(p => p.id === 'basic') || P.subscription.plans[0];
+    const monthlyCents = toCents(billing === 'yearly' ? plan.yearly_monthly_equivalent : plan.monthly_fee);
+    // Shopify Payments card line (gateway=shopify_payments ⇒ lines[1])
+    const cardCents = r.lines[1].amount;
+    let breakevenOrders = null, diffPerOrder = 0;
+    try {
+      const eb = calculators.ebay(FEES.platforms.ebay, { price: inp.price || 0, shipping: inp.shipping || 0, category: inp.ebayCategory });
+      diffPerOrder = eb.feesTotal - cardCents;
+      if (diffPerOrder > 0) breakevenOrders = Math.ceil(monthlyCents / diffPerOrder);
+    } catch (e) { /* eBay rates unavailable — skip break-even */ }
+    return Object.assign(r, {
+      breakevenOrders, diffPerOrderCents: diffPerOrder,
+      belowBreakeven: breakevenOrders !== null && orders < breakevenOrders,
+      baseNote: 'Your own store: shipping is self-arranged — carrier label cost is not modeled here.',
+    });
+  }
+
   /* ===================== public API ===================== */
   function calc(platform, FEES, inputs) {
     const P = FEES.platforms[platform];
@@ -311,5 +343,5 @@
     return r;
   }
 
-  return { calc, calculators, toCents, fmt, pct, tierRate, tieredFeeCents, ebayCatDisplay };
+  return { calc, calculators, ownStore, toCents, fmt, pct, tierRate, tieredFeeCents, ebayCatDisplay };
 });

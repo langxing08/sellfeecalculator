@@ -51,7 +51,8 @@ cd dist && python3 -m http.server 4173   # 或 npx wrangler dev（含 worker 逻
 | `/ebay-fee-calculator/` | 全类别（collectible_cards/books_media/womens_bags/jewelry/watches_pa/athletic_shoes/most…） |
 | `/ebay-profit-calculator/` | 利润版（含 item cost） |
 | `/etsy-fee-calculator/` `/poshmark-fee-calculator/` `/mercari-fee-calculator/` `/ebay-paypal-fee-calculator/` | 单平台 |
-| `/compare/` | 8 平台比价（纯客户端、零 URL 参数） |
+| `/compare/` | 9 行比价：8 marketplaces + "Your own store (Shopify Basic)"（月单量输入常驻默认 30、月付/年付切换、低于回本线垫底+提示；纯客户端） |
+| `/ebay-fees-vs-own-website/` | R14c 枢纽决策页（速答块/eBay费率画像/自建站成本/回本表/决策树/FAQ6；JSON-LD=FAQPage+BreadcrumbList；骨架文案待 mob-hub-content-v1.md 回填，数字引库勿改） |
 | `/ebay-1099-k/` `/ebay-spreadsheet-template/` `/methodology/` `/changelog/` | 内容页 |
 | `/affiliate-disclosure/` | 联盟披露（新增；法律页路由见 §7） |
 | `/*` 404 | worker `not_found_handling=404-page` |
@@ -88,6 +89,9 @@ cd dist && python3 -m http.server 4173   # 或 npx wrangler dev（含 worker 逻
 - Privacy Policy / Terms / Contact：**未实现**——PRD 涉及个人姓名/地址披露，按老板隐私红线（不公开 DONG HAITAO 个人信息），条款文字与占位策略需老板拍板后补页（框架已就绪，加一个 src/pages 片段即可）
 
 ## 8. 已知边界与下一步
+
+- R14c (2026-10-18)：`/ebay-fees-vs-own-website/` 枢纽页为骨架文案（大纲 §1 全模块+库内数字），墨笔 mob-hub-content-v1.md 到后回填文字、数字不动；hub 内链 /shopify-fee-calculator/、/ebay-fees-vs-shopify/、/etsy-fees-vs-shopify/ 为 R15 明日页，href 先留（当前 404 属预期）。全站未部署，待墨帅核验后统一部署+IndexNow。
+- 版本令牌已泛化（R14a+R14c build.mjs）：页面 body 内任意 `vYYYY.MM.N` 一律归一为当前版本；changelog.html 豁免（append-only 历史）。CTA 文案单点替换在 build.mjs（` 8 platforms` → ` 8 marketplaces + your own store`，仅 calc 页、排除 compare）。
 
 1. D1/KV 未创建（wrangler.toml 两处 PLACEHOLDER）→ 预览部署前执行 §2 步骤 1–4
 2. strict 门关闭中：7 条 pending_verification（PayPal 换汇 PDF 等）→ R7/数据侧清理后自动开

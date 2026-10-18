@@ -27,6 +27,8 @@
       stockxLevel: gs('stockx-level') || 'L1',
       depopMarket: gs('depop-market') || 'US',
       paypalMethod: 'goods_services',
+      ownOrders: g('ownstore-orders') || 30,
+      ownBilling: gs('ownstore-billing') || 'monthly',
     };
   }
   Array.from(root.querySelectorAll('[data-in]')).forEach(function (el) {
@@ -57,6 +59,20 @@
     push('Whatnot', 'commission on GMV', { platform: 'whatnot', inputs: { price: inp.price, shipping: inp.shipping, category: inp.whatnotCategory, tier: inp.whatnotTier } }, { link: '/compare/#whatnot', promoNote: promoNote(inp) });
     push('StockX', 'verified marketplace', { platform: 'stockx', inputs: { price: inp.price, level: inp.stockxLevel } }, { link: '/compare/#stockx' });
     push('Depop', 'US default', { platform: 'depop', inputs: { price: inp.price, shipping: inp.shipping, market: inp.depopMarket } }, { link: '/compare/#depop' });
+    // R14c row 9 — Your own store (Shopify Basic); FeeEngine.ownStore (not FeeEngine.calc)
+    if (FEES.platforms.shopify) {
+      try {
+        const os = FeeEngine.ownStore(FEES, {
+          price: inp.price, shipping: inp.shipping,
+          orders: inp.ownOrders, billing: inp.ownBilling, ebayCategory: inp.ebayCategory,
+        });
+        rows.push({
+          platform: 'Your own store', sub: 'Shopify Basic · subscription amortized', result: os,
+          extra: { link: '/shopify-fee-calculator/', ownStore: true },
+          payout: os.netProceeds - FeeEngine.toCents(inp.cost || 0),
+        });
+      } catch (e) { console.error(e); }
+    }
     return rows;
   }
   function promoNote(inp) {
@@ -71,9 +87,12 @@
     clearTimeout(renderT);
     renderT = setTimeout(function () {
       const inp = inputs();
-      if (!(inp.price > 0)) { list.innerHTML = '<p class="hist-empty">Enter a sale price to compare 8 platforms.</p>'; return; }
+      if (!(inp.price > 0)) { list.innerHTML = '<p class="hist-empty">Enter a sale price to compare 8 marketplaces + your own store.</p>'; return; }
       const rows = computeAll(inp);
       rows.sort(function (a, b) { return sortBy === 'payout' ? b.payout - a.payout : a.result.feesTotal - b.result.feesTotal; });
+      // R14c: own-store row below its break-even order count sinks to the bottom (outline §5)
+      const osIdx = rows.findIndex(function (r) { return r.extra.ownStore && r.result.belowBreakeven; });
+      if (osIdx !== -1) rows.push(rows.splice(osIdx, 1)[0]);
       list.innerHTML = rows.map(function (r, i) {
         const cur = r.result.currency || 'USD';
         const fm = function (cents) { return fmtCur(cents, cur); };
@@ -85,12 +104,21 @@
         }).join('');
         const promo = r.extra.promoNote ? '<div class="base-note">' + window.sfcEsc(r.extra.promoNote) + '</div>' : '';
         const note = r.result.baseNote ? '<div class="base-note">' + window.sfcEsc(r.result.baseNote) + '</div>' : '';
-        return '<div class="plat-row" id="cmp-' + r.platform.toLowerCase() + '">' +
+        const nameHtml = r.extra.ownStore
+          ? '<a href="/shopify-fee-calculator/">' + r.platform + '</a>'
+          : r.platform;
+        const subHtml = r.extra.ownStore
+          ? 'Shopify Basic · rates as of Oct 18, 2026 · <a href="https://www.shopify.com/pricing" target="_blank" rel="noopener">source: shopify.com/pricing ↗</a> · <a href="/shopify-fee-calculator/">calculator</a>'
+          : window.sfcEsc(r.sub) + ' · <a href="' + r.extra.link + '">details</a>';
+        const hint = (r.extra.ownStore && r.result.belowBreakeven && r.result.breakevenOrders)
+          ? '<div class="be-hint">You need ~' + r.result.breakevenOrders + ' orders/mo for this to beat marketplace fees · <a href="/ebay-fees-vs-own-website/">how we compute</a></div>'
+          : '';
+        return '<div class="plat-row' + (r.extra.ownStore && r.result.belowBreakeven ? ' dimmed' : '') + '" id="cmp-' + (r.extra.ownStore ? 'ownstore' : r.platform.toLowerCase()) + '">' +
           '<div class="plat-main"><div class="plat-rank' + (i === 0 ? ' top' : '') + '">' + (i + 1) + '</div>' +
-          '<div><div class="plat-name">' + r.platform + (i === 0 ? ' <span class="promo-tag" style="color:var(--keep-deep);background:var(--keep-bg);border-color:#c6dfd0">best payout</span>' : '') + '</div>' +
-          '<div class="plat-sub">' + window.sfcEsc(r.sub) + ' · <a href="' + r.extra.link + '">details</a></div></div>' +
+          '<div><div class="plat-name">' + nameHtml + (i === 0 ? ' <span class="promo-tag" style="color:var(--keep-deep);background:var(--keep-bg);border-color:#c6dfd0">best payout</span>' : '') + '</div>' +
+          '<div class="plat-sub">' + subHtml + '</div>' + hint + '</div>' +
           '<div class="plat-nums"><div class="payout">' + fm(r.payout) + '</div><div class="fees">fees −' + fm(r.result.feesTotal) + '</div></div></div>' +
-          '<details class="plat-detail" data-platform="' + r.platform.toLowerCase() + '"><summary><span class="chev">›</span> Fee breakdown</summary>' +
+          '<details class="plat-detail" data-platform="' + (r.extra.ownStore ? 'ownstore' : r.platform.toLowerCase()) + '"><summary><span class="chev">›</span> Fee breakdown</summary>' +
           '<div class="inner">' + note + promo + lines + buyer +
           '<div class="line-item" style="border-top:1px solid var(--line);margin-top:4px;padding-top:8px"><span class="li-l" style="color:var(--ink);font-weight:600">You keep</span><span class="li-a" style="color:var(--keep-deep)">' + fm(r.result.netProceeds) + '</span></div>' +
           '</div></details></div>';

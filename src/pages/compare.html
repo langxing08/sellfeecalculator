@@ -1,6 +1,6 @@
 <div class="crumbs"><a href="/">Home</a> › Compare › Marketplace Fee Comparison</div>
-  <h1>Compare Marketplace Fees (8 Platforms)</h1>
-  <p class="hero-sub">Enter one price. See what each platform actually deducts — line by line, each line sourced — ranked by what you keep.</p>
+  <h1>Compare Marketplace Fees (8 Platforms + Your Own Store)</h1>
+  <p class="hero-sub">Enter one price. See what each platform actually deducts — line by line, each line sourced — plus your own Shopify store with its subscription amortized, ranked by what you keep.</p>
   <div style="margin:10px 0 18px"><span class="page-badge">✓ Rates verified Oct 18, 2026 · v2026.10.2 — <a href="/methodology/">how we verify</a></span></div>
 
   
@@ -23,9 +23,16 @@
           <option value="athletic_shoes">Athletic shoes</option>
           <option value="coins">Coins</option>
         </select></div>
+      <div class="field"><label for="k-own-orders">Your store — orders per month <span class="hint">amortizes the Shopify Basic plan cost</span></label>
+        <input class="inp" id="k-own-orders" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" value="30" data-in="ownstore-orders"></div>
+      <div class="field"><label for="k-own-billing">Your store — Shopify billing</label>
+        <select class="inp" id="k-own-billing" data-in="ownstore-billing">
+          <option value="monthly" selected>Monthly — $39/mo</option>
+          <option value="annual">Annual — $29/mo effective</option>
+        </select></div>
     </div>
     <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-top:4px">
-      <strong style="font-size:14px">Same item — 8 platforms, 8 different payouts</strong>
+      <strong style="font-size:14px">Same item — 8 marketplaces + your own store, 9 different payouts</strong>
       <span class="seg" role="group" aria-label="Sort">
         <button class="on" data-sort="payout">Sort: Net payout ↓</button>
         <button data-sort="fees">Sort: Total fees ↑</button>
@@ -67,6 +74,7 @@
       <tr><td>Whatnot</td><td>8% Sports/TCG</td><td>2.9% + $0.30 · high-value promo</td><td><span class="chip-verify">2026-10-17 ↗</span></td></tr>
       <tr><td>StockX</td><td>9% (L1)</td><td>3% min $5 · $5 US ship</td><td><span class="chip-verify">2026-10-17 ↗</span></td></tr>
       <tr><td>Depop US</td><td>0%</td><td>3.3% + $0.45</td><td><span class="chip-verify">2026-10-17 ↗</span></td></tr>
+      <tr><td>Your own store (Shopify Basic)</td><td>$39/mo ($29 annual) ÷ orders</td><td>2.9% + $0.30 card (Shopify Payments US)</td><td><span class="chip-verify">2026-10-18 ↗</span></td></tr>
     </tbody>
   </table></div>
 
@@ -80,6 +88,7 @@
     <a class="plat-card" href="/compare/"><b>Whatnot</b><div class="pc-rate">tier matrix + promos</div></a>
     <a class="plat-card" href="/compare/"><b>StockX</b><div class="pc-rate">levels + min fees</div></a>
     <a class="plat-card" href="/compare/"><b>Depop</b><div class="pc-rate">market switch US/UK/ROW</div></a>
+    <a class="plat-card" href="/shopify-fee-calculator/"><b>Your own store</b><div class="pc-rate">Shopify Basic · plan amortized</div></a>
   </div>
 
   <h2>Which platform leaves you the most?</h2>
@@ -90,7 +99,7 @@
 
   <h2>FAQ</h2>
   <section class="faq">
-    <details open><summary>Which selling platform has the lowest fees?</summary><p>There's no single answer — it depends on your price, category, and shipping. This tool ranks all 8 by your actual payout for the number you enter.</p></details>
+    <details open><summary>Which selling platform has the lowest fees?</summary><p>There's no single answer — it depends on your price, category, shipping, and for your own store, your monthly order volume. This tool ranks all 9 rows by your actual payout for the numbers you enter.</p></details>
     <details><summary>Is this fee comparison free?</summary><p>Yes — no account, no limits. It runs entirely in your browser.</p></details>
     <details><summary>Are these rates verified?</summary><p>Every fee line links to the official fee page it came from, stamped with a verification date. Current set: Oct 18, 2026 · v2026.10.2.</p></details>
     <details><summary>Which is better for high-value items?</summary><p>For items above $1,500, Whatnot's limited-time 0% promo (8 eligible categories) and eBay's category tiers (e.g. handbags 9% above $2,000) matter most — compare both rows above with your real price.</p></details>

@@ -94,7 +94,8 @@ const routes = [
   { r: '/mercari-fee-calculator/', body: 'mercari-fee-calculator.html', title: 'Mercari Fee Calculator – Flat 10% Under the New Fee Structure', desc: 'Mercari\u2019s 2025 fee structure is a flat 10% selling fee — no payment processing fee. See old vs new and the buyer-side 3.6% protection fee.', nav: null, calc: true, wa: true, crumb: ['Tools', 'Mercari Fee Calculator'] },
   { r: '/ebay-paypal-fee-calculator/', body: 'ebay-paypal-fee-calculator.html', title: 'eBay + PayPal Fee Calculator – Both Fee Stacks, Side by Side', desc: 'eBay orders pay one final value fee — but off-eBay PayPal Goods & Services charges 2.99% with no fixed fee. Calculate both stacks correctly.', nav: null, calc: true, wa: true, crumb: ['Tools', 'eBay + PayPal Fee Calculator'] },
   { r: '/ebay-1099-k/', body: 'ebay-1099-k.html', title: 'eBay 1099-K Thresholds 2026 – The $600 Rumor vs the Real Rules', desc: 'For 2025 and 2026 the federal 1099-K threshold is over $20,000 AND over 200 transactions. The $600 rule was repealed — but you still report income without a 1099-K.', nav: 'ebay-1099-k', crumb: ['Resources', 'eBay 1099-K'] },
-  { r: '/compare/', body: 'compare.html', title: 'Marketplace Fee Comparison – eBay, Etsy, Poshmark + 5 More, One Input', desc: 'Enter one price and compare true payout across eBay, Etsy, Poshmark, Mercari, PayPal, Whatnot, StockX and Depop — every fee line sourced and verified.', nav: 'compare', calc: true, wa: true, crumb: ['Compare', 'Marketplace Fee Comparison'] },
+  { r: '/compare/', body: 'compare.html', title: 'Marketplace Fee Comparison – 8 Marketplaces + Your Own Store, One Input', desc: 'Enter one price and compare true payout across eBay, Etsy, Poshmark, Mercari, PayPal, Whatnot, StockX, Depop — and your own Shopify store with its subscription amortized. Every fee line sourced and verified.', nav: 'compare', calc: true, wa: true, crumb: ['Compare', 'Marketplace Fee Comparison'] },
+  { r: '/ebay-fees-vs-own-website/', body: 'ebay-fees-vs-own-website.html', title: 'eBay Fees vs Your Own Website: Real Costs Compared (2026)', desc: 'Line-by-line: eBay\'s 13.6% + $0.40 per order vs a Shopify store\'s $39/mo + 2.9% + 30¢. Break-even math, decision tree, all rates source-linked and verified Oct 2026.', nav: null, crumb: ['Resources', 'eBay Fees vs Your Own Website'] },
   { r: '/ebay-spreadsheet-template/', body: 'ebay-spreadsheet-template.html', title: 'Free eBay Spreadsheet Template – Fees, Profit & Inventory Tracker', desc: 'Free eBay fee and profit tracking spreadsheet — same sourced rates as our calculator, works in Excel and Google Sheets. Email for the download.', nav: 'ebay-spreadsheet-template', crumb: ['Resources', 'Spreadsheet Template'] },
   { r: '/methodology/', body: 'methodology.html', title: 'Fee Methodology – How We Calculate Every Rate', desc: 'Official sources only, category-level precision, versioned rate library with regression tests, and a clear list of what we don\u2019t model.', nav: 'methodology', crumb: ['Resources', 'Methodology'] },
   { r: '/changelog/', body: 'changelog.html', title: 'Fee Rate Changelog – Every Change, Versioned', desc: 'Every rate change is versioned, dated, and logged. Current library: v' + cfg.version.slice(1) + ', verified ' + verifiedAt + '.', nav: null, crumb: ['Resources', 'Fee Rate Changelog'] },
@@ -136,7 +137,7 @@ function header(activeNav) {
     <a class="wordmark" href="/"><span class="wm-strong">SellFee</span><span class="wm-light">Calculator</span><span class="wm-dot"></span></a>
     <nav class="main-nav" aria-label="Primary">
       <a${on('ebay-fee-calculator')} href="/ebay-fee-calculator/">eBay Fee Calculator</a>
-      <a${on('compare')} href="/compare/">Compare 8 Platforms</a>
+      <a${on('compare')} href="/compare/">Compare Platforms</a>
       <a${on('ebay-1099-k')} href="/ebay-1099-k/">1099-K &amp; Taxes</a>
       <a${on('ebay-spreadsheet-template')} href="/ebay-spreadsheet-template/">Spreadsheet</a>
       <a${on('methodology')} href="/methodology/">Methodology</a>
@@ -151,7 +152,7 @@ function header(activeNav) {
     <a href="/poshmark-fee-calculator/">Poshmark Fee Calculator</a>
     <a href="/mercari-fee-calculator/">Mercari Fee Calculator</a>
     <a href="/ebay-paypal-fee-calculator/">eBay + PayPal Fees</a>
-    <a href="/compare/">Compare 8 Platforms</a>
+    <a href="/compare/">Compare Platforms</a>
     <a href="/ebay-1099-k/">1099-K &amp; Taxes</a>
     <a href="/ebay-spreadsheet-template/">Spreadsheet Template</a>
     <a href="/methodology/">Methodology</a>
@@ -170,7 +171,7 @@ function footer() {
         <p class="small" style="max-width:300px">An independent calculator project. Every rate sourced from official fee pages and dated. <span class="num" data-fee-version>${cfg.version}</span></p>
       </div>
       <div><h5>Tools</h5>
-        <a href="/ebay-fee-calculator/">eBay Fee Calculator</a><a href="/ebay-profit-calculator/">eBay Profit</a><a href="/etsy-fee-calculator/">Etsy</a><a href="/poshmark-fee-calculator/">Poshmark</a><a href="/mercari-fee-calculator/">Mercari</a><a href="/ebay-paypal-fee-calculator/">eBay + PayPal</a><a href="/compare/">Compare (8 platforms)</a>
+        <a href="/ebay-fee-calculator/">eBay Fee Calculator</a><a href="/ebay-profit-calculator/">eBay Profit</a><a href="/etsy-fee-calculator/">Etsy</a><a href="/poshmark-fee-calculator/">Poshmark</a><a href="/mercari-fee-calculator/">Mercari</a><a href="/ebay-paypal-fee-calculator/">eBay + PayPal</a><a href="/compare/">Compare (8 marketplaces + your store)</a>
       </div>
       <div><h5>Resources</h5>
         <a href="/ebay-1099-k/">eBay 1099-K</a><a href="/ebay-spreadsheet-template/">Spreadsheet template</a><a href="/methodology/">Methodology</a><a href="/changelog/">Fee changes log</a>
@@ -289,6 +290,9 @@ for (const r of routes) {
     .replace(/\{\{VERSION\}\}/g, cfg.version)
     .replace(/\{\{VERIFIED_AT\}\}/g, verifiedAt)
     .replace(/\{\{VERIFIED_PRETTY\}\}/g, prettyDate(verifiedAt));
+  // R14c: site-wide result-area CTA copy (moyin-bridge-outline §5) — one replace,
+  // takes effect on the 7 calculator pages (compare itself is worded in its own body)
+  if (r.calc && r.r !== '/compare/') body = body.replace(/ 8 platforms/g, ' 8 marketplaces + your own store');
   const lds = [breadcrumbLd(r)];
   const fq = faqLd(body); if (fq) lds.push(fq);
   if (r.wa) lds.push(webAppLd(r));

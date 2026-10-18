@@ -216,6 +216,8 @@ table.data .num td, td.num{font-family:var(--font-num); font-variant-numeric:tab
   background:var(--surface); color:var(--ink-2); cursor:pointer}
 .seg button.on{background:var(--ink); color:#fff}
 .plat-row{border:1px solid var(--line); border-radius:var(--r-card); background:var(--surface); margin-bottom:12px}
+.plat-row.dimmed .plat-main{opacity:.72}
+.be-hint{margin-top:6px; font-size:12.5px; color:var(--ink-2); border:1px dashed var(--line-strong); border-radius:8px; padding:5px 10px; max-width:520px}
 .plat-main{display:grid; grid-template-columns:34px minmax(0,1fr) auto; gap:14px; align-items:center; padding:14px 16px}
 .plat-rank{font-family:var(--font-num); font-size:20px; color:var(--ink-3); text-align:center}
 .plat-rank.top{color:var(--keep-deep)}
