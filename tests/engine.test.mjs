@@ -12,7 +12,10 @@ const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 await import(path.join(ROOT, 'src/js/engine.js'));
 const FeeEngine = globalThis.FeeEngine;
 assert.ok(FeeEngine && FeeEngine.calc, 'FeeEngine loaded');
-const FEES = JSON.parse(readFileSync(path.join(ROOT, 'data/feerates.v2026.10.2.json'), 'utf8'));
+// discover the single production feerates JSON (same rule as validate-feerates.mjs)
+const dataDir = path.join(ROOT, 'data');
+const feesFile = (await import('node:fs')).readdirSync(dataDir).filter(f => /^feerates\..+\.json$/.test(f) && !f.includes('SCAFFOLD'))[0];
+const FEES = JSON.parse(readFileSync(path.join(dataDir, feesFile), 'utf8'));
 
 const calc = (platform, inputs) => FeeEngine.calc(platform, FEES, inputs);
 const $ = (d) => Math.round(d * 100); // dollars → cents
@@ -235,12 +238,74 @@ test('XP-02 $12 low ticket: Depop $0.85 > Mercari $1.20 > eBay $2.03 > Poshmark 
   assert.equal(calc('poshmark', { price: 12 }).feesTotal, $(2.95));
 });
 
+/* ---------- J · Shopify (SF-01…04, hand-worked, R14a) ----------
+ * integer cents, half-up per line; subscription amortized over orders/month */
+test('SF-01 $50 Basic monthly, Shopify Payments card, 30 orders/mo → $3.05', () => {
+  const r = calc('shopify', { price: 50, plan: 'basic', billing: 'monthly', gateway: 'shopify_payments', ordersPerMonth: 30 });
+  assert.equal(r.lines[0].amount, $(1.30)); // $39 ÷ 30
+  assert.equal(r.lines[1].amount, $(1.75)); // 2.9% × $50 = $1.45 + $0.30
+  assert.equal(r.feesTotal, $(3.05));
+  assert.equal(r.netProceeds, $(46.95));
+});
+test('SF-02 $50 Basic monthly, third-party gateway → +2% stacked + PayPal Wallet $2.24 → $4.54', () => {
+  const r = calc('shopify', { price: 50, plan: 'basic', billing: 'monthly', gateway: 'third_party', ordersPerMonth: 30 });
+  assert.equal(r.lines[1].amount, $(1.00)); // +2% × $50
+  assert.equal(r.lines[2].amount, $(2.24)); // 3.49% × $50 = $1.745 → $1.75 (half-up) + $0.49
+  assert.equal(r.feesTotal, $(4.54));
+  assert.equal(r.netProceeds, $(45.46));
+});
+test('SF-03 $100 Basic yearly amortized ($29/mo ÷ 25 orders) + card → $4.36', () => {
+  const r = calc('shopify', { price: 100, plan: 'basic', billing: 'yearly', gateway: 'shopify_payments', ordersPerMonth: 25 });
+  assert.equal(r.lines[0].amount, $(1.16)); // $29 ÷ 25
+  assert.equal(r.lines[1].amount, $(3.20)); // 2.9% × $100 + $0.30
+  assert.equal(r.feesTotal, $(4.36));
+  assert.equal(r.netProceeds, $(95.64));
+});
+test('SF-04 $200 Grow monthly, Shopify Payments 2.7% → $9.20', () => {
+  const r = calc('shopify', { price: 200, plan: 'grow', billing: 'monthly', gateway: 'shopify_payments' });
+  assert.equal(r.lines[0].amount, $(3.50)); // $105 ÷ 30
+  assert.equal(r.lines[1].amount, $(5.70)); // 2.7% × $200 + $0.30
+  assert.equal(r.feesTotal, $(9.20));
+  assert.equal(r.netProceeds, $(190.80));
+});
+
+/* ---------- K · BigCommerce (BC-01…02, hand-worked, R14a) ---------- */
+test('BC-01 $50 Core monthly, open provider 2.0% → $2.30 (processing paid to provider)', () => {
+  const r = calc('bigcommerce', { price: 50, plan: 'core', billing: 'monthly', gateway: 'third_party', ordersPerMonth: 30 });
+  assert.equal(r.lines[0].amount, $(1.30)); // $39 ÷ 30
+  assert.equal(r.lines[1].amount, $(1.00)); // 2.0% × $50
+  assert.equal(r.feesTotal, $(2.30));
+  assert.equal(r.netProceeds, $(47.70));
+});
+test('BC-02 $100 Growth yearly ($79/mo ÷ 30 → $2.63 half-up), embedded $0 → $2.63', () => {
+  const r = calc('bigcommerce', { price: 100, plan: 'growth', billing: 'yearly', gateway: 'builtin', ordersPerMonth: 30 });
+  assert.equal(r.lines[0].amount, $(2.63)); // 7900¢ ÷ 30 = 263.33¢ → 263¢
+  assert.equal(r.lines[1].amount, $(0.00));
+  assert.equal(r.feesTotal, $(2.63));
+  assert.equal(r.netProceeds, $(97.37));
+});
+
 /* ---------- structural: source anchors on every line ---------- */
 test('every engine line carries a source url + verifiedAt', () => {
   const platforms = ['ebay', 'etsy', 'poshmark', 'mercari', 'paypal', 'whatnot', 'stockx', 'depop'];
   for (const p of platforms) {
     const r = calc(p, { price: 100, shipping: 5, category: p === 'whatnot' ? 'sports' : 'most', offsiteAds: p === 'etsy' });
     assert.ok(r.lines.length >= 1, p + ' has lines');
+    for (const l of r.lines) {
+      assert.ok(l.source && l.source.url, p + ' line "' + l.label + '" missing source url');
+      assert.match(l.source.verifiedAt, /^\d{4}-\d{2}-\d{2}$/, p + ' line missing verifiedAt');
+    }
+  }
+  // store-platform reference entries (R14a) follow the same source discipline,
+  // across all three/four dimension combinations
+  for (const [p, inputs] of [
+    ['shopify', { price: 100, shipping: 5, gateway: 'shopify_payments' }],
+    ['shopify', { price: 100, shipping: 5, gateway: 'third_party', plan: 'advanced', billing: 'yearly' }],
+    ['bigcommerce', { price: 100, shipping: 5, gateway: 'builtin' }],
+    ['bigcommerce', { price: 100, shipping: 5, gateway: 'third_party', plan: 'growth', billing: 'yearly' }],
+  ]) {
+    const r = calc(p, inputs);
+    assert.ok(r.lines.length >= 2, p + ' has lines');
     for (const l of r.lines) {
       assert.ok(l.source && l.source.url, p + ' line "' + l.label + '" missing source url');
       assert.match(l.source.verifiedAt, /^\d{4}-\d{2}-\d{2}$/, p + ' line missing verifiedAt');

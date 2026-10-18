@@ -77,4 +77,4 @@ if (failures) { console.error(`validate-feerates: ${failures} failure(s)`); proc
 
 writeFileSync(lastPath, JSON.stringify({ version: fees.schema_version, data_hash: dataHash, file: feesFile, at: new Date().toISOString() }, null, 2));
 const ruleCount = (canonical.match(/"official_url"/g) || []).length;
-console.log(`validate-feerates OK — ${feesFile} v${fees.schema_version.slice(1)} · 8 platforms · ~${ruleCount} source anchors · data_hash ${dataHash.slice(0, 12)} · pending ${ (fees.pending_verification || []).length }${STRICT ? ' (strict)' : ''}`);
+console.log(`validate-feerates OK — ${feesFile} v${fees.schema_version.slice(1)} · ${Object.keys(fees.platforms).length} platforms · ~${ruleCount} source anchors · data_hash ${dataHash.slice(0, 12)} · pending ${ (fees.pending_verification || []).length }${STRICT ? ' (strict)' : ''}`);

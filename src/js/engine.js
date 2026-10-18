@@ -1,5 +1,5 @@
 /* SellFee Calculator — fee engine (pure, integer-cents, zero DOM)
- * Data source: data/feerates.v2026.10.2.json (R7 contract moshu-contract-v1 §3)
+ * Data source: data/feerates.v2026.10.3.json (R7 contract moshu-contract-v1 §3)
  * Canonical math (contract §3.2):
  *   order_total  = price + handling + buyer shipping + sales tax
  *   net_proceeds = price + buyer shipping − seller fees (tax is pass-through)
@@ -242,6 +242,64 @@
     lines.push({ label: 'Payment processing ' + pct(pp.rate) + ' + ' + fmt(toCents(pp.fixed)), amount: hu((price + shipping + tax) * pp.rate) + toCents(pp.fixed), source: src(pp) });
     const feesTotal = lines.reduce((a, l) => a + l.amount, 0);
     return { lines, feesTotal, orderTotal: price + shipping + tax, netProceeds: price + shipping - feesTotal, currency: M.currency };
+  };
+
+/* ===================== Shopify (store-platform reference, R14a) =====================
+ * Three dimensions: plan (basic/grow/advanced) x billing (monthly/yearly)
+ * x gateway (shopify_payments | third_party). Not a marketplace — no commission.
+ * Subscription is amortized: monthly fee / orders per month (default 30, user-set).
+ * Card fee base = full transaction incl. shipping & tax (Shopify Payments US online). */
+  calculators.shopify = function (P, inp) {
+    const price = toCents(inp.price || 0), shipping = toCents(inp.shipping || 0), tax = toCents(inp.tax || 0);
+    const plan = P.subscription.plans.find(p => p.id === (inp.plan || 'basic')) || P.subscription.plans[0];
+    const billing = inp.billing === 'yearly' ? 'yearly' : 'monthly';
+    const gateway = inp.gateway === 'third_party' ? 'third_party' : 'shopify_payments';
+    const ordersPerMonth = Math.max(1, Number(inp.ordersPerMonth) || 30);
+    const base = price + shipping + tax;
+    const lines = [];
+    const monthlyFee = billing === 'yearly' ? plan.yearly_monthly_equivalent : plan.monthly_fee;
+    lines.push({
+      label: 'Subscription ' + plan.label + ' ' + fmt(toCents(monthlyFee)) + '/mo ÷ ' + ordersPerMonth + ' orders',
+      amount: hu(toCents(monthlyFee) / ordersPerMonth),
+      note: billing === 'yearly' ? 'yearly plan, monthly-equivalent, amortized per order' : 'monthly billing, amortized per order',
+      source: src(plan)
+    });
+    if (gateway === 'shopify_payments') {
+      lines.push({ label: 'Shopify Payments ' + pct(plan.card_rate) + ' + ' + fmt(toCents(plan.card_fixed)), amount: hu(base * plan.card_rate) + toCents(plan.card_fixed), note: 'US online card rate; base: full transaction incl. shipping & tax', source: src(plan) });
+    } else {
+      lines.push({ label: 'Third-party gateway fee +' + pct(plan.third_party_surcharge), amount: hu(base * plan.third_party_surcharge), note: P.third_party_gateway.semantics, source: src(P.third_party_gateway) });
+      const rp = P.third_party_gateway.reference_processor;
+      lines.push({ label: 'Reference processor (' + rp.label + ') ' + pct(rp.rate) + ' + ' + fmt(toCents(rp.fixed)), amount: hu(base * rp.rate) + toCents(rp.fixed), note: rp.note + ' — paid to the processor, not Shopify', source: src(rp) });
+    }
+    const feesTotal = lines.reduce((a, l) => a + l.amount, 0);
+    return { lines, feesTotal, orderTotal: base, netProceeds: price + shipping - feesTotal };
+  };
+
+  /* ===================== BigCommerce (store-platform reference, R14a) =====================
+ * plan (core/growth) x billing (monthly/yearly); with embedded payments the
+ * platform surcharge is $0 (processing charged by the provider); with open
+ * (non-embedded) providers BigCommerce charges a per-plan GMV surcharge. */
+  calculators.bigcommerce = function (P, inp) {
+    const price = toCents(inp.price || 0), shipping = toCents(inp.shipping || 0), tax = toCents(inp.tax || 0);
+    const plan = P.subscription.plans.find(p => p.id === (inp.plan || 'core')) || P.subscription.plans[0];
+    const billing = inp.billing === 'yearly' ? 'yearly' : 'monthly';
+    const ordersPerMonth = Math.max(1, Number(inp.ordersPerMonth) || 30);
+    const base = price + shipping + tax;
+    const lines = [];
+    const monthlyFee = billing === 'yearly' ? plan.yearly_monthly_equivalent : plan.monthly_fee;
+    lines.push({
+      label: 'Subscription ' + plan.label + ' ' + fmt(toCents(monthlyFee)) + '/mo ÷ ' + ordersPerMonth + ' orders',
+      amount: hu(toCents(monthlyFee) / ordersPerMonth),
+      note: billing === 'yearly' ? 'annual billing, monthly-equivalent, amortized per order' : 'monthly billing, amortized per order',
+      source: src(plan)
+    });
+    if (inp.gateway === 'third_party') {
+      lines.push({ label: 'Open-provider surcharge ' + pct(plan.third_party_surcharge), amount: hu(base * plan.third_party_surcharge), note: P.third_party_gateway.semantics, source: src(P.third_party_gateway) });
+    } else {
+      lines.push({ label: 'Embedded payments platform fee ' + fmt(0), amount: 0, note: P.builtin_payments.note, source: src(P.builtin_payments) });
+    }
+    const feesTotal = lines.reduce((a, l) => a + l.amount, 0);
+    return { lines, feesTotal, orderTotal: base, netProceeds: price + shipping - feesTotal };
   };
 
   /* ===================== public API ===================== */

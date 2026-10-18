@@ -1,6 +1,6 @@
 {
-  "schema_version": "v2026.10.2",
-  "generated_at": "2026-10-17",
+  "schema_version": "v2026.10.3",
+  "generated_at": "2026-10-18",
   "currency_default": "USD",
   "conventions": {
     "rates": "decimal fractions, e.g. 0.136 = 13.6%",
@@ -26,6 +26,11 @@
       "date": "2026-10-18",
       "version": "v2026.10.2",
       "changes": "R10 pending clearance 7/7 (no rate values changed): PV-1 PayPal FX spread 3%/4% confirmed from official 2026-10-01 merchant-fees PDF (conversion table captured verbatim; official_pdf URL refreshed to current edition). PV-2 Etsy non-US processing closed by scope decision (US-first MVP, methodology disclosure; owner confirm at R10.5). PV-3 eBay Motors deposit 2.8% anchored to official motors-fees page 2026-10-18. PV-4 competitor items closed: cardflipcalc shows no public Pro pricing (\"No monthly fee\" copy, 2026-10-18 render); freeetsyfeescalculator.com DNS NXDOMAIN (defunct). PV-5 Whatnot: Electronics confirmed mapped to Other vertical (no standalone tier on 2026-09-21 card); high-value 0% promo re-verified live 2026-10-18 (article updated 2026-07-31, extended 2026-06-04 to Bags & Accessories + Jewelry & Watches). PV-6 StockX Flex storage fee captured from official FAQ (US 0-30d free / 31-90d $1/mo / 90+d $2/mo / return $5; EU/UK variants), Listings $0-at-launch select-seller scope confirmed. PV-7 Depop ROW processing: official help publishes no exact value; kept 3.49%+$0.49 as marked-approximate PayPal anchor with methodology disclosure (owner confirm at R10.5). --strict unlocked."
+    },
+    {
+      "date": "2026-10-18",
+      "version": "v2026.10.3",
+      "changes": "Added store-platform reference entries for the own-store bridge cluster: Shopify (Basic/Grow/Advanced x monthly/yearly billing x Shopify Payments/third-party gateway; card 2.9/2.7/2.5% + $0.30; third-party surcharge 2/1/0.6%; PayPal Wallet 3.49%+$0.49 as modeled external processor) and BigCommerce (Core/Growth monthly/yearly; open-provider surcharge 2.0%/1.0%; embedded-provider platform fee $0). Wix kept as geo-variable display reference, not rated. No marketplace rate values changed."
     }
   ],
   "platforms": {
@@ -886,7 +891,148 @@
         "Category-agnostic (fashion platform, no category tiers) — simplest compare row.",
         "All fees deducted before payout under Depop Payments."
       ]
+    },
+    "shopify": {
+      "name": "Shopify",
+      "country": "US",
+      "entry_type": "store_platform_reference",
+      "official_url": "https://www.shopify.com/pricing",
+      "verified_date": "2026-10-18",
+      "notes": "Reference entry for the own-store bridge cluster (R13/R14). Not a marketplace: subscription + payment costs only, no commission. Pricing page footer notes some data as of Oct 15, 2026; monthly-toggle prices and the per-plan third-party fee schedule verified against the live page 2026-10-18.",
+      "subscription": {
+        "billing_options": [
+          "monthly",
+          "yearly"
+        ],
+        "yearly_semantics": "annual plan billed yearly, shown as monthly equivalent (annual price / 12)",
+        "plans": [
+          {
+            "id": "basic",
+            "label": "Basic",
+            "monthly_fee": 39,
+            "yearly_monthly_equivalent": 29,
+            "card_rate": 0.029,
+            "card_fixed": 0.3,
+            "third_party_surcharge": 0.02,
+            "source": {
+              "official_url": "https://www.shopify.com/pricing",
+              "verified_date": "2026-10-18"
+            }
+          },
+          {
+            "id": "grow",
+            "label": "Grow",
+            "monthly_fee": 105,
+            "yearly_monthly_equivalent": 79,
+            "card_rate": 0.027,
+            "card_fixed": 0.3,
+            "third_party_surcharge": 0.01,
+            "source": {
+              "official_url": "https://www.shopify.com/pricing",
+              "verified_date": "2026-10-18"
+            }
+          },
+          {
+            "id": "advanced",
+            "label": "Advanced",
+            "monthly_fee": 399,
+            "yearly_monthly_equivalent": 299,
+            "card_rate": 0.025,
+            "card_fixed": 0.3,
+            "third_party_surcharge": 0.006,
+            "source": {
+              "official_url": "https://www.shopify.com/pricing",
+              "verified_date": "2026-10-18"
+            }
+          }
+        ]
+      },
+      "card_fee_note": "Shopify Payments US online standard card rate; applies to the full transaction amount including shipping and sales tax.",
+      "third_party_gateway": {
+        "semantics": "When Shopify Payments is NOT used, Shopify charges a per-plan surcharge on the transaction; the external processor charges its own fee separately (paid to that processor, not Shopify).",
+        "reference_processor": {
+          "label": "PayPal Wallet",
+          "rate": 0.0349,
+          "fixed": 0.49,
+          "note": "modeled external processor for the third-party gateway scenario",
+          "source": {
+            "official_url": "https://www.paypalobjects.com/marketing/ua/pdf/US/us-merchant-fees-14-may-2026.pdf",
+            "verified_date": "2026-10-17"
+          }
+        },
+        "source": {
+          "official_url": "https://www.shopify.com/pricing",
+          "verified_date": "2026-10-18"
+        }
+      }
+    },
+    "bigcommerce": {
+      "name": "BigCommerce",
+      "country": "US",
+      "entry_type": "store_platform_reference",
+      "official_url": "https://www.bigcommerce.com/pricing",
+      "verified_date": "2026-10-18",
+      "notes": "Reference entry for the own-store bridge cluster. Official FAQ confirms monthly list prices Core $39 / Growth $105; annual billing $29 / $79 per month (Save 25%).",
+      "subscription": {
+        "billing_options": [
+          "monthly",
+          "yearly"
+        ],
+        "yearly_semantics": "annual billing shown as monthly equivalent",
+        "plans": [
+          {
+            "id": "core",
+            "label": "Core",
+            "monthly_fee": 39,
+            "yearly_monthly_equivalent": 29,
+            "third_party_surcharge": 0.02,
+            "source": {
+              "official_url": "https://www.bigcommerce.com/pricing",
+              "verified_date": "2026-10-18"
+            }
+          },
+          {
+            "id": "growth",
+            "label": "Growth",
+            "monthly_fee": 105,
+            "yearly_monthly_equivalent": 79,
+            "third_party_surcharge": 0.01,
+            "source": {
+              "official_url": "https://www.bigcommerce.com/pricing",
+              "verified_date": "2026-10-18"
+            }
+          }
+        ]
+      },
+      "builtin_payments": {
+        "platform_surcharge": 0,
+        "note": "Zero platform fees with Embedded Payment Providers; card processing is charged by the payment provider (starts at 2.89% + $0.29), not by BigCommerce.",
+        "source": {
+          "official_url": "https://www.bigcommerce.com/pricing",
+          "verified_date": "2026-10-18"
+        }
+      },
+      "third_party_gateway": {
+        "semantics": "Open Payment Providers incur a BigCommerce fee calculated on order-level GMV attributed to those providers; rate varies by plan (Core 2.0%, Growth 1.0%). Processing fee itself goes to the provider.",
+        "source": {
+          "official_url": "https://www.bigcommerce.com/pricing",
+          "verified_date": "2026-10-18"
+        }
+      }
     }
   },
-  "pending_verification": []
+  "pending_verification": [],
+  "reference_only": {
+    "wix": {
+      "name": "Wix",
+      "geo_variable": true,
+      "official_url": "https://www.wix.com/plans",
+      "verified_date": "2026-10-18",
+      "blog_reference": {
+        "official_url": "https://www.wix.com/blog/how-much-is-a-wix-website",
+        "figures_note": "Blog-cited Light $17 / Core $29 / Business $39 / Business Elite $159 (yearly) are NOT plans-page values; plans page states prices vary by location. Display reference row only — never used in any computation."
+      },
+      "note": "Excluded from rated platforms: pricing is geo-variable per official statement."
+    }
+  }
 }

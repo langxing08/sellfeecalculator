@@ -272,10 +272,19 @@ for (const r of routes) {
   // Normalize hardcoded literals in page bodies to build tokens FIRST (single
   // source of truth: site.config version + fees verifiedAt), then resolve them.
   // When R7 ships a new verifiedAt, every chip/badge/FAQ line follows it.
-  body = body
-    .replace(/v2026\.10\.1/g, '{{VERSION}}')
-    .replace(/2026-10-17/g, '{{VERIFIED_AT}}')
-    .replace(/Oct 17, 2026/g, '{{VERIFIED_PRETTY}}');
+  // EXCEPTION: changelog.html is exempt — its table is an append-only history
+  // and must never have old rows rewritten (R14a fix: v2026.10.1 row was being
+  // bumped to the current version). Current-version markers there use explicit
+  // {{VERSION}}/{{VERIFIED_PRETTY}} tokens instead.
+  if (r.body !== 'changelog.html') {
+    body = body
+      // generic: ANY vYYYY.MM.N literal in a page body is a "current set" marker
+      // (R14a: v2026.10.2 badges went stale after the bump to v2026.10.3 — the old
+      // per-version literal chase missed every page updated at R10)
+      .replace(/\bv\d{4}\.\d{2}\.\d+\b/g, '{{VERSION}}')
+      .replace(/2026-10-17/g, '{{VERIFIED_AT}}')
+      .replace(/Oct 17, 2026/g, '{{VERIFIED_PRETTY}}');
+  }
   body = body
     .replace(/\{\{VERSION\}\}/g, cfg.version)
     .replace(/\{\{VERIFIED_AT\}\}/g, verifiedAt)
