@@ -213,7 +213,7 @@ function scripts(r) {
   const cmp = r.r === '/compare/' ? '<script src="' + assets['compare.js'] + '"></script>' : '';
   const hist = r.calc ? '<script src="' + assets['history.js'] + '"></script>' : '';
   return `
-<script>window.__SFC_PROD_HOST__=${JSON.stringify(cfg.prodHost)};window.__SFC_GA4__=${JSON.stringify(cfg.ga4Id)};window.__SFC_PLAUSIBLE__=${JSON.stringify(cfg.plausibleDomain)};window.__SFC_VERSION__=${JSON.stringify(cfg.version)};</script>
+<script>window.__SFC_PROD_HOST__=${JSON.stringify(cfg.prodHost)};window.__SFC_GA4__=${JSON.stringify(cfg.ga4Id)};window.__SFC_PLAUSIBLE__=${JSON.stringify(cfg.plausibleDomain)};window.__SFC_PLAUSIBLE_SRC__=${JSON.stringify(cfg.plausibleScriptUrl||'')};window.__SFC_VERSION__=${JSON.stringify(cfg.version)};</script>
 ${feesInline}${engine}
 <script src="${assets['main.js']}"></script>${calc}${cmp}${hist}
 <script src="${assets['waitlist.js']}"></script>

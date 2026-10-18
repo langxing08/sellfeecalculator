@@ -7,6 +7,7 @@
   const PROD_HOST = window.__SFC_PROD_HOST__ || '';
   const GA4_ID = window.__SFC_GA4__ || '';
   const PLAUSIBLE_DOMAIN = window.__SFC_PLAUSIBLE__ || '';
+  const PLAUSIBLE_SRC = window.__SFC_PLAUSIBLE_SRC__ || 'https://plausible.io/js/script.js';
   const isProd = location.hostname === PROD_HOST && !!PROD_HOST;
 
   window.sfcTrack = function (event, params) {
@@ -35,7 +36,7 @@
     const s = document.createElement('script');
     s.defer = true;
     s.setAttribute('data-domain', PLAUSIBLE_DOMAIN);
-    s.src = 'https://plausible.io/js/script.js';
+    s.src = PLAUSIBLE_SRC;
     document.head.appendChild(s);
   }
 })();
