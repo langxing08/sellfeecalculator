@@ -247,3 +247,20 @@ test('every engine line carries a source url + verifiedAt', () => {
     }
   }
 });
+
+/* ---------- R11.1 · display-layer category names (JSON labels untouched) ---------- */
+test('R11.1 eBay FVF line uses human display name, not official slash string', () => {
+  const r = calc('ebay', { price: 2400, category: 'collectible_cards' });
+  assert.equal(r.lines[0].label, 'Final value fee — trading cards & collectibles (comics & CCG) 13.25% (≤ $7500.00 tier)');
+  assert.equal(r.feesTotal, $(318.40)); // amounts unchanged (EB-11)
+});
+test('R11.1 every eBay category display name is short (no raw multi-slash chains)', () => {
+  for (const [key, C] of Object.entries(FEES.platforms.ebay.categories)) {
+    const name = FeeEngine.ebayCatDisplay(key, C);
+    assert.ok(name && name.length > 0, key + ' has a display name');
+    assert.ok(!/\/.*\//.test(name), key + ' display name has multi-slash chain: ' + name);
+    assert.ok(name.length <= 45, key + ' display name too long: ' + name);
+  }
+  assert.equal(FeeEngine.ebayCatDisplay('books_media', FEES.platforms.ebay.categories.books_media), 'books, movies & music');
+  assert.equal(FeeEngine.ebayCatDisplay('heavy_equipment', FEES.platforms.ebay.categories.heavy_equipment), 'heavy equipment & food trucks');
+});

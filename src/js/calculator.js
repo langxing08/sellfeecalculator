@@ -75,9 +75,11 @@
       catch (e) { console.error('[calc]', e); return; }
       window.sfcRenderFeeLines(tbody, result);
       if (headLabel) {
-        const catLabel = FEES.platforms[platform] && FEES.platforms[platform].categories && FEES.platforms[platform].categories[v_cat()]
-          ? FEES.platforms[platform].categories[v_cat()].label : '';
-        headLabel.textContent = 'Results — ' + (catLabel ? catLabel.split(' (')[0].toLowerCase() : platform) + ', ' + FeeEngine.fmt(result.orderTotal);
+        // R11.1: display-layer short name; feerates JSON labels stay verbatim
+        const cats = FEES.platforms[platform] && FEES.platforms[platform].categories;
+        const catLabel = cats && cats[v_cat()] && FeeEngine.ebayCatDisplay
+          ? FeeEngine.ebayCatDisplay(v_cat(), cats[v_cat()]) : '';
+        headLabel.textContent = 'Results — ' + (catLabel || platform) + ', ' + FeeEngine.fmt(result.orderTotal);
       }
       if (netVal) {
         netVal.innerHTML = FeeEngine.fmt(result.netProceeds);

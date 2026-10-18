@@ -46,6 +46,29 @@
 
   const calculators = {};
 
+  /* Display-only short names for eBay categories (R11.1).
+   * feerates JSON keeps the official classification verbatim (source of truth);
+   * this map exists purely so the UI never shows raw multi-slash strings like
+   * "comic books & memorabilia / non-sport / sports trading cards / ccg".
+   * Fallback for unknown keys: official label minus first parenthetical, lowercased. */
+  const EBAY_CAT_DISPLAY = {
+    most: 'most categories',
+    books_media: 'books, movies & music',
+    coins: 'coins & paper money',
+    bullion: 'bullion',
+    collectible_cards: 'trading cards & collectibles (comics & CCG)',
+    womens_bags: "women's handbags",
+    jewelry: 'jewelry & watches',
+    watches_pa: 'watches, parts & accessories',
+    nft: 'NFTs',
+    guitars: 'guitars & basses',
+    athletic_shoes: 'athletic shoes',
+    heavy_equipment: 'heavy equipment & food trucks',
+  };
+  function ebayCatDisplay(catKey, C) {
+    return EBAY_CAT_DISPLAY[catKey] || (C ? C.label.split(' (')[0].toLowerCase() : '');
+  }
+
   /* ===================== eBay ===================== */
   calculators.ebay = function (P, inp) {
     const price = toCents(inp.price || 0), shipping = toCents(inp.shipping || 0), tax = toCents(inp.tax || 0);
@@ -66,7 +89,7 @@
       }
     } else {
       const r = tierRate(C.fvf_tiers, orderTotal);
-      lines.push({ label: 'Final value fee — ' + C.label.split(' (')[0].toLowerCase() + ' ' + pct(r) + (C.fvf_tiers.length > 1 ? tierNote(C.fvf_tiers, orderTotal) : ''), amount: tieredFeeCents(orderTotal, C.fvf_tiers), source: S });
+      lines.push({ label: 'Final value fee — ' + ebayCatDisplay(cat, C) + ' ' + pct(r) + (C.fvf_tiers.length > 1 ? tierNote(C.fvf_tiers, orderTotal) : ''), amount: tieredFeeCents(orderTotal, C.fvf_tiers), source: S });
     }
 
     // per-order fee: dual tier on order total; judged BEFORE tier, waived only by athletic-shoes ≥ branch
@@ -230,5 +253,5 @@
     return r;
   }
 
-  return { calc, calculators, toCents, fmt, pct, tierRate, tieredFeeCents };
+  return { calc, calculators, toCents, fmt, pct, tierRate, tieredFeeCents, ebayCatDisplay };
 });

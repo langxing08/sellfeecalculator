@@ -27,3 +27,4 @@ env.DB (ebay-fee-db)                                                      D1 Dat
 env.ASSETS                                                                Assets                    
 env.BASE_URL ("https://sellfeecalculator.com")                            Environment Variable      
 --dry-run: exiting now.
+R11.1 2026-10-18 09:36 — category display names: display-layer map EBAY_CAT_DISPLAY in engine.js (FeeEngine.ebayCatDisplay), calculator.js results head uses it; feerates JSON untouched (data_hash 25ab4ca616d6); tests 41/41 green; build OK; browser-smoke: results head + fee line + compare breakdown show friendly names, no slash chains leak
