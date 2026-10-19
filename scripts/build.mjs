@@ -96,6 +96,9 @@ const routes = [
   { r: '/ebay-1099-k/', body: 'ebay-1099-k.html', title: 'eBay 1099-K Thresholds 2026 – The $600 Rumor vs the Real Rules', desc: 'For 2025 and 2026 the federal 1099-K threshold is over $20,000 AND over 200 transactions. The $600 rule was repealed — but you still report income without a 1099-K.', nav: 'ebay-1099-k', crumb: ['Resources', 'eBay 1099-K'] },
   { r: '/compare/', body: 'compare.html', title: 'Marketplace Fee Comparison – 8 Marketplaces + Your Own Store, One Input', desc: 'Enter one price and compare true payout across eBay, Etsy, Poshmark, Mercari, PayPal, Whatnot, StockX, Depop — and your own Shopify store with its subscription amortized. Every fee line sourced and verified.', nav: 'compare', calc: true, wa: true, crumb: ['Compare', 'Marketplace Fee Comparison'] },
   { r: '/ebay-fees-vs-own-website/', body: 'ebay-fees-vs-own-website.html', title: 'eBay Fees vs Your Own Website: Real Costs Compared (2026)', desc: 'Line-by-line: eBay\'s 13.6% + $0.40 per order vs a Shopify store\'s $39/mo + 2.9% + 30¢. Break-even math, decision tree, all rates source-linked and verified Oct 2026.', nav: 'own-site', crumb: ['Resources', 'eBay Fees vs Your Own Website'] },
+  { r: '/ebay-fees-vs-shopify/', body: 'ebay-fees-vs-shopify.html', title: 'eBay Fees vs Shopify Fees – Same Sale, Side by Side (2026)', desc: 'A $50 sale costs $7.20 in eBay fees and $1.75 in Shopify card fees — plus the plan. Five price points, break-even orders per plan, every rate source-linked and verified Oct 2026.', nav: null, crumb: ['Compare', 'eBay Fees vs Shopify'] },
+  { r: '/etsy-fees-vs-shopify/', body: 'etsy-fees-vs-shopify.html', title: 'Etsy vs Shopify Fees: Which Is Cheaper Per Sale? (2026)', desc: 'Etsy takes $2.35 on a $20 sale; Shopify\'s card fee is $0.88 plus the plan. Full Etsy stack including Offsite Ads, head-to-head tables, and break-even order counts — rates verified Oct 2026.', nav: null, crumb: ['Compare', 'Etsy vs Shopify Fees'] },
+  { r: '/shopify-fee-calculator/', body: 'shopify-fee-calculator.html', title: 'Shopify Fee Calculator – Card Fees + Plan Cost, Per Sale', desc: 'Shopify\'s real per-sale cost: card rate 2.9% + $0.30 (Basic, Shopify Payments) plus your plan amortized across orders. Three plans, monthly or yearly billing, third-party gateway scenario — from shopify.com/pricing, verified Oct 2026.', nav: null, calc: true, wa: true, crumb: ['Tools', 'Shopify Fee Calculator'] },
   { r: '/ebay-spreadsheet-template/', body: 'ebay-spreadsheet-template.html', title: 'Free eBay Spreadsheet Template – Fees, Profit & Inventory Tracker', desc: 'Free eBay fee and profit tracking spreadsheet — same sourced rates as our calculator, works in Excel and Google Sheets. Email for the download.', nav: 'ebay-spreadsheet-template', crumb: ['Resources', 'Spreadsheet Template'] },
   { r: '/methodology/', body: 'methodology.html', title: 'Fee Methodology – How We Calculate Every Rate', desc: 'Official sources only, category-level precision, versioned rate library with regression tests, and a clear list of what we don\u2019t model.', nav: 'methodology', crumb: ['Resources', 'Methodology'] },
   { r: '/changelog/', body: 'changelog.html', title: 'Fee Rate Changelog – Every Change, Versioned', desc: 'Every rate change is versioned, dated, and logged. Current library: v' + cfg.version.slice(1) + ', verified ' + verifiedAt + '.', nav: null, crumb: ['Resources', 'Fee Rate Changelog'] },
@@ -155,6 +158,9 @@ function header(activeNav) {
     <a href="/ebay-paypal-fee-calculator/">eBay + PayPal Fees</a>
     <a href="/compare/">Compare Platforms</a>
     <a href="/ebay-fees-vs-own-website/">eBay Fees vs Your Own Website</a>
+    <a href="/ebay-fees-vs-shopify/">eBay Fees vs Shopify</a>
+    <a href="/etsy-fees-vs-shopify/">Etsy vs Shopify Fees</a>
+    <a href="/shopify-fee-calculator/">Shopify Fee Calculator</a>
     <a href="/ebay-1099-k/">1099-K &amp; Taxes</a>
     <a href="/ebay-spreadsheet-template/">Spreadsheet Template</a>
     <a href="/methodology/">Methodology</a>
@@ -173,10 +179,10 @@ function footer() {
         <p class="small" style="max-width:300px">An independent calculator project. Every rate sourced from official fee pages and dated. <span class="num" data-fee-version>${cfg.version}</span></p>
       </div>
       <div><h5>Tools</h5>
-        <a href="/ebay-fee-calculator/">eBay Fee Calculator</a><a href="/ebay-profit-calculator/">eBay Profit</a><a href="/etsy-fee-calculator/">Etsy</a><a href="/poshmark-fee-calculator/">Poshmark</a><a href="/mercari-fee-calculator/">Mercari</a><a href="/ebay-paypal-fee-calculator/">eBay + PayPal</a><a href="/compare/">Compare (8 marketplaces + your store)</a>
+        <a href="/ebay-fee-calculator/">eBay Fee Calculator</a><a href="/ebay-profit-calculator/">eBay Profit</a><a href="/etsy-fee-calculator/">Etsy</a><a href="/poshmark-fee-calculator/">Poshmark</a><a href="/mercari-fee-calculator/">Mercari</a><a href="/ebay-paypal-fee-calculator/">eBay + PayPal</a><a href="/shopify-fee-calculator/">Shopify</a><a href="/compare/">Compare (8 marketplaces + your store)</a>
       </div>
       <div><h5>Resources</h5>
-        <a href="/ebay-fees-vs-own-website/">eBay vs your own website</a><a href="/ebay-1099-k/">eBay 1099-K</a><a href="/ebay-spreadsheet-template/">Spreadsheet template</a><a href="/methodology/">Methodology</a><a href="/changelog/">Fee changes log</a>
+        <a href="/ebay-fees-vs-own-website/">eBay vs your own website</a><a href="/ebay-fees-vs-shopify/">eBay vs Shopify fees</a><a href="/etsy-fees-vs-shopify/">Etsy vs Shopify fees</a><a href="/ebay-1099-k/">eBay 1099-K</a><a href="/ebay-spreadsheet-template/">Spreadsheet template</a><a href="/methodology/">Methodology</a><a href="/changelog/">Fee changes log</a>
       </div>
       <div><h5>Legal &amp; Policies</h5>
         <a href="/privacy/">Privacy Policy</a><a href="/terms/">Terms of Use</a><a href="/affiliate-disclosure/">Affiliate Disclosure</a><a href="/methodology/">Methodology</a><a href="/changelog/">Changelog</a>

@@ -1,0 +1,65 @@
+<!-- R15b skeleton-to-final: structure per moyin-bridge-outline-v1.md §3 (boss-approved decisions #14).
+     Copy: 墨界 skeleton pending R15a (mob-compare2-content-v1.md) backfill; all numbers below are
+     derived from feerates v2026.10.3 (Etsy $0.20 + 6.5% + 3% + $0.25 + Offsite Ads 15%/12% cap $100;
+     Shopify Basic card 2.9% + $0.30). -->
+<div class="crumbs"><a href="/">Home</a> › Compare › Etsy vs Shopify Fees</div>
+  <h1>Etsy Fees vs Shopify Fees</h1>
+  <div style="margin:10px 0 18px"><span class="page-badge">✓ Rates verified Oct 18, 2026 · v2026.10.3 — <a href="/methodology/">how we verify</a></span></div>
+
+  <div class="geo-answer">
+    <span class="k">Quick answer</span>
+    On a $20 sale, Etsy takes <strong>$2.35</strong> — $0.20 listing + 6.5% transaction + 3% + $0.25 processing (11.75% all-in, official fee policy, verified Oct 17, 2026). The same sale through Shopify Basic costs <strong>$0.88</strong> in card fees (4.4%), plus the $39 monthly plan. Figures exclude Etsy's Offsite Ads fee — the fee most comparisons skip — covered <a href="#offsite-ads">below</a>.
+  </div>
+
+  <h2 id="etsy-stack">Etsy's full fee stack</h2>
+  <p>Etsy charges four lines, each from its official fee policy (<a href="https://www.etsy.com/legal/fees/" target="_blank" rel="noopener">etsy.com/legal/fees ↗</a> <span class="chip-verify">verified 2026-10-17</span>):</p>
+  <div class="tbl-wrap"><table class="data num">
+    <thead><tr><th>Fee line</th><th>Rate</th><th>Base / condition</th><th>Anchor + verified</th></tr></thead>
+    <tbody>
+      <tr><td>Listing fee</td><td>$0.20</td><td>per listing, renews 4 months; $0.20 per quantity sold</td><td><a href="https://www.etsy.com/legal/fees/" target="_blank" rel="noopener">official ↗</a> <span class="chip-verify">2026-10-17</span></td></tr>
+      <tr><td>Transaction fee</td><td>6.5%</td><td>item price + shipping (+ gift wrap)</td><td><a href="https://www.etsy.com/legal/fees/" target="_blank" rel="noopener">official ↗</a> <span class="chip-verify">2026-10-17</span></td></tr>
+      <tr><td>Payment processing (US)</td><td>3% + $0.25</td><td>order total incl. tax and shipping</td><td><a href="https://www.etsy.com/legal/fees/" target="_blank" rel="noopener">official ↗</a> <span class="chip-verify">2026-10-17</span></td></tr>
+      <tr><td>Offsite Ads</td><td>15% / 12%</td><td>only on attributed sales; see <a href="#offsite-ads">next section</a></td><td><a href="https://www.etsy.com/legal/fees/" target="_blank" rel="noopener">official ↗</a> <span class="chip-verify">2026-10-17</span></td></tr>
+    </tbody>
+  </table></div>
+  <p>There is no monthly subscription — Etsy Plus ($10/month) is optional credits, not a fee requirement. Full interactive breakdown: <strong><a href="/etsy-fee-calculator/">Etsy Fee Calculator →</a></strong></p>
+
+  <h2 id="offsite-ads">Offsite Ads: the fee nobody models</h2>
+  <p>If Etsy advertises your item off-site and the sale is attributed to that ad, you pay an extra <span class="num">15%</span> when your trailing 365-day sales are under $10k (you can opt out), or <span class="num">12%</span> at $10k or more (mandatory, never reverts) — capped at <span class="num">$100</span> per order. Most "Etsy vs Shopify" comparisons leave this line out entirely, which quietly flips the answer on ad-attributed sales. On a $50 order, Offsite Ads adds $7.50 — more than Etsy's entire base stack minus processing.</p>
+
+  <h2 id="head-to-head">Head to head: the same sale on both</h2>
+  <div class="tbl-wrap"><table class="data num">
+    <thead><tr><th>Sale price</th><th>Etsy, no Offsite Ads</th><th>Etsy %</th><th>Etsy, with 15% Offsite Ads</th><th>Etsy %</th><th>Shopify card fee</th><th>Shopify %</th></tr></thead>
+    <tbody>
+      <tr><td>$20</td><td>$2.35</td><td>11.75%</td><td>$5.35</td><td>26.75%</td><td>$0.88</td><td>4.4%</td></tr>
+      <tr><td>$50</td><td>$5.20</td><td>10.4%</td><td>$12.70</td><td>25.4%</td><td>$1.75</td><td>3.5%</td></tr>
+      <tr><td>$100</td><td>$9.95</td><td>9.95%</td><td>$24.95</td><td>24.95%</td><td>$3.20</td><td>3.2%</td></tr>
+      <tr><td>$200</td><td>$19.45</td><td>9.73%</td><td>$49.45</td><td>24.73%</td><td>$6.10</td><td>3.05%</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">Derivation: Etsy = $0.20 + price × 6.5% + (price × 3% + $0.25), Offsite Ads column adds price × 15% (cap $100 never reached at these prices). Shopify = Basic, Shopify Payments US online card rate: price × 2.9% + $0.30 — plan excluded, see next table. No shipping in either base.</p>
+
+  <h2 id="break-even">Break-even with the subscription</h2>
+  <p>Etsy has no monthly fee; Shopify's plan is fixed. So the question is order count again: <strong>break-even orders/month = plan fee ÷ (Etsy fee per order − Shopify card fee per order)</strong>.</p>
+  <div class="tbl-wrap"><table class="data num">
+    <thead><tr><th>Plan</th><th>$20 items: diff/order</th><th>Break-even</th><th>$50 items: diff/order</th><th>Break-even</th></tr></thead>
+    <tbody>
+      <tr><td>Shopify Basic $39/mo monthly</td><td>$1.47</td><td>26.5 orders ≈ $531</td><td>$3.45</td><td>11.3 orders ≈ $565</td></tr>
+      <tr><td>Shopify Basic $29/mo yearly equiv.</td><td>$1.47</td><td>19.7 orders ≈ $395</td><td>$3.45</td><td>8.4 orders ≈ $420</td></tr>
+    </tbody>
+  </table></div>
+  <p>That's without Offsite Ads. With a 15% Offsite Ads rate the diff at $50 grows from $3.45 to $10.95 and Basic's break-even drops to about 3.6 orders a month — the reason modeling Offsite Ads matters before you decide. Note too that Etsy's fee includes buyer traffic (and its ads machine), while Shopify's card fee does not include any traffic.</p>
+  <p>Compute your own numbers: <strong><a href="/shopify-fee-calculator/">Shopify Fee Calculator →</a></strong> · the wider decision framework (eBay, Etsy and your own store on one screen): <a href="/ebay-fees-vs-own-website/">eBay fees vs your own website →</a></p>
+
+  <h2>FAQ</h2>
+  <section class="faq">
+    <details open><summary>Is Shopify or Etsy cheaper?</summary><p>Per order, Shopify is cheaper at every price in the table above — Etsy's base stack runs 9.7%–11.8% versus Shopify Basic's 3%–4.4% card fee. But Shopify adds a $39 monthly plan, so below roughly 11 orders a month at a $50 average (8.4 on yearly billing), Etsy's no-subscription model costs less overall. With Etsy's 15% Offsite Ads in the picture, the crossover drops to about 4 orders a month. Sellers on both (a common reddit pattern) keep Etsy for discovery and their store for repeats.</p></details>
+    <details><summary>Which is cheaper, Etsy or Shopify?</summary><p>Same answer as above — "cheaper" depends on order volume because only Shopify has a fixed fee. Use the break-even table for your price point, then check whether your sales are ad-attributed: Offsite Ads moves the answer more than any plan choice does.</p></details>
+    <details><summary>How much does Etsy take per sale?</summary><p>$0.20 listing + 6.5% transaction + 3% + $0.25 processing (US) — about $5.20 on a $50 item, 10.4% all-in before Offsite Ads. Details and calculator: <a href="/etsy-fee-calculator/">Etsy Fee Calculator →</a></p></details>
+    <details><summary>Does the comparison include Etsy Offsite Ads?</summary><p>Both ways. The head-to-head table shows Etsy with and without the 15% Offsite Ads tier, and the break-even section recomputes the crossover with it. Most comparisons omit it; we model both tiers (15%/12%), the $100 per-order cap, and the $10k threshold rule.</p></details>
+    <details><summary>Is it free?</summary><p>Yes — all tables and calculators here are free, no account, no signup.</p></details>
+  </section>
+
+  <div class="ad-slot" data-slot="after-content"></div>
+
+  <p class="errline">Found an error? <a href="mailto:errors@sellfeecalculator.com">Report it</a></p>

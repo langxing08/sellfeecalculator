@@ -48,6 +48,10 @@
       market: sel('market') || opts.market,
       tier: sel('tier') || opts.tier,
       level: sel('level') || opts.level,
+      plan: sel('plan') || 'basic',
+      billing: sel('billing') || 'monthly',
+      gateway: sel('gateway') || 'shopify_payments',
+      ordersPerMonth: num('orders-per-month') || 30,
       surcharges: [],
     };
     if (checks['offsite-ads'] && checks['offsite-ads'].checked) {

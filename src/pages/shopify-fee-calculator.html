@@ -1,0 +1,95 @@
+<!-- R15b: tool page per moyin-bridge-outline-v1.md §4 (boss-approved decisions #14).
+     Engine: FeeEngine.calc('shopify', ...) — feerates v2026.10.3 shopify entry (plan × billing × gateway). -->
+<div class="crumbs"><a href="/">Home</a> › Tools › Shopify Fee Calculator</div>
+  <h1>Shopify Fee Calculator</h1>
+  <p class="hero-sub">Card fees plus amortized plan cost, per sale — every rate from shopify.com/pricing, verified Oct 18, 2026.</p>
+  <div style="margin:10px 0 18px"><span class="page-badge">✓ Rates verified Oct 18, 2026 · v2026.10.3 — <a href="/methodology/">how we verify</a></span></div>
+
+  <section class="card calc-card" aria-label="Calculator" data-calculator="shopify">
+    <div class="calc-grid">
+      <div class="field"><label for="sf-sale">Sale price (order total)</label>
+        <input class="inp" id="sf-sale" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="50.00" data-in="price">
+        <span class="note">includes shipping &amp; sales tax — Shopify's card fee applies to the full transaction</span></div>
+      <div class="field"><label for="sf-orders">Orders per month</label>
+        <input class="inp" id="sf-orders" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" value="30" data-in="orders-per-month">
+        <span class="note">the monthly plan is divided across your orders</span></div>
+      <div class="field"><label for="sf-plan">Plan</label>
+        <select class="inp" id="sf-plan" data-in="plan">
+          <option value="basic" selected>Basic — $39/mo ($29 yearly)</option>
+          <option value="grow">Grow — $105/mo ($79 yearly)</option>
+          <option value="advanced">Advanced — $399/mo ($299 yearly)</option>
+        </select></div>
+      <div class="field"><label for="sf-billing">Billing</label>
+        <select class="inp" id="sf-billing" data-in="billing">
+          <option value="monthly" selected>Monthly</option>
+          <option value="yearly">Yearly (monthly equivalent)</option>
+        </select></div>
+      <div class="field span2"><label for="sf-gateway">Payments</label>
+        <select class="inp" id="sf-gateway" data-in="gateway">
+          <option value="shopify_payments" selected>Shopify Payments — 2.9% + $0.30 (Basic, US online)</option>
+          <option value="third_party">Third-party gateway — +2% Shopify surcharge + processor's own fee</option>
+        </select>
+        <span class="note">third-party scenario models PayPal Wallet (3.49% + $0.49) as the external processor</span></div>
+    </div>
+    <div class="result-card">
+      <div class="result-head">
+        <strong style="font-size:14px" data-result-head>Results</strong>
+        <span class="chip-verify">Verified 2026-10-18 ↗</span>
+      </div>
+      <table class="fee-lines">
+        <thead><tr><th>Fee line</th><th style="width:110px">Amount</th></tr></thead>
+        <tbody>
+          <tr><td class="c-name">Subscription Basic $39/mo ÷ 30 orders <span class="srcline">— <a href="https://www.shopify.com/pricing" target="_blank" rel="noopener">Shopify: pricing (official)</a><span class="chip-verify">Verified 2026-10-18 ↗</span></span></td><td class="c-amt fee-amt">−$1.30</td></tr>
+          <tr><td class="c-name">Shopify Payments 2.9% + $0.30 <span class="srcline">— <a href="https://www.shopify.com/pricing" target="_blank" rel="noopener">Shopify: pricing (official)</a><span class="chip-verify">Verified 2026-10-18 ↗</span></span></td><td class="c-amt fee-amt">−$1.75</td></tr>
+        </tbody>
+      </table>
+      <div class="net-row"><span class="lbl">You keep</span><span class="val">$46.95 <small>of $50.00</small></span></div>
+    </div>
+    <div class="cta-compare">
+      <div><div class="t">The same sale on a marketplace?</div>
+      <div class="d">One input, 8 marketplaces + your own store, ranked by true payout.</div></div>
+      <a class="btn" href="/compare/">Compare platforms →</a>
+    </div>
+    <p class="errline">Inputs are plain text fields (IME-safe, no reformatting while you type). <span aria-hidden="true">·</span> Fees change — <a href="#" data-waitlist-open="fee-alert">get an email when they do</a> <span aria-hidden="true">·</span> Found an error? <a href="mailto:errors@sellfeecalculator.com">Report it</a></p>
+  </section>
+
+  <div class="geo-answer">
+    <span class="k">Quick answer</span>
+    Shopify charges a plan fee — Basic <strong>$39</strong>/month or $29 billed yearly — plus a card fee of <strong>2.9% + $0.30</strong> per US online transaction with Shopify Payments (Grow 2.7%, Advanced 2.5%). Not using Shopify Payments adds a +2% surcharge on Basic. Source: <a href="https://www.shopify.com/pricing" target="_blank" rel="noopener">shopify.com/pricing ↗</a>, verified Oct 18, 2026.
+  </div>
+
+  <h2>How Shopify fees work</h2>
+  <p>Two cost lines, no commission:</p>
+  <div class="tbl-wrap"><table class="data num">
+    <thead><tr><th>Cost line</th><th>Rule</th><th>Anchor + verified</th></tr></thead>
+    <tbody>
+      <tr><td>Subscription</td><td>Basic $39/mo · Grow $105 · Advanced $399 — yearly billing drops them to $29 / $79 / $299 per month</td><td><a href="https://www.shopify.com/pricing" target="_blank" rel="noopener">shopify.com/pricing ↗</a> <span class="chip-verify">2026-10-18</span></td></tr>
+      <tr><td>Card fee (Shopify Payments)</td><td>2.9% + $0.30 on Basic · 2.7% + $0.30 on Grow · 2.5% + $0.30 on Advanced — US online card rate, on the full transaction incl. shipping and tax</td><td><a href="https://www.shopify.com/pricing" target="_blank" rel="noopener">shopify.com/pricing ↗</a> <span class="chip-verify">2026-10-18</span></td></tr>
+      <tr><td>Third-party gateway surcharge</td><td>Without Shopify Payments: +2% (Basic) · +1% (Grow) · +0.6% (Advanced) — on top of the external processor's own fee (e.g. PayPal Wallet 3.49% + $0.49, paid to PayPal)</td><td><a href="https://www.shopify.com/pricing" target="_blank" rel="noopener">shopify.com/pricing ↗</a> <span class="chip-verify">2026-10-18</span> · <a href="https://www.paypalobjects.com/marketing/ua/pdf/US/us-merchant-fees-14-may-2026.pdf" target="_blank" rel="noopener">PayPal PDF ↗</a> <span class="chip-verify">2026-10-17</span></td></tr>
+    </tbody>
+  </table></div>
+  <p>The subscription is the reason marketplace-vs-store comparisons need order volume: spread over 30 orders, Basic costs $1.30 per order; over 5 orders, $7.80. The calculator above does this amortization for your number.</p>
+
+  <h2>Per-plan card rates</h2>
+  <div class="tbl-wrap"><table class="data num">
+    <thead><tr><th>Plan</th><th>Monthly</th><th>Yearly (per month)</th><th>Card rate (Shopify Payments)</th><th>Third-party surcharge</th></tr></thead>
+    <tbody>
+      <tr><td>Basic</td><td>$39</td><td>$29</td><td>2.9% + $0.30</td><td>+2%</td></tr>
+      <tr><td>Grow</td><td>$105</td><td>$79</td><td>2.7% + $0.30</td><td>+1%</td></tr>
+      <tr><td>Advanced</td><td>$399</td><td>$299</td><td>2.5% + $0.30</td><td>+0.6%</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Shopify vs marketplace fees</h2>
+  <p>A store's card fee is not the whole story — marketplaces' commissions include buyer traffic and a store's do not. The full framework, break-even math and decision tree: <a href="/ebay-fees-vs-own-website/">eBay fees vs your own website →</a> · the pure fee table: <a href="/ebay-fees-vs-shopify/">eBay fees vs Shopify fees →</a> · side-by-side with 8 marketplaces: <a href="/compare/">/compare/ →</a></p>
+
+  <div class="ad-slot" data-slot="after-content"></div>
+
+  <h2>FAQ</h2>
+  <section class="faq">
+    <details open><summary>How much does Shopify charge for transactions?</summary><p>With Shopify Payments, 2.9% + $0.30 per US online card transaction on Basic; 2.7% + $0.30 on Grow; 2.5% + $0.30 on Advanced — each on top of the monthly plan. Source: shopify.com/pricing, verified Oct 18, 2026.</p></details>
+    <details><summary>Does Shopify charge a fee per sale?</summary><p>Yes — the card processing fee applies to every transaction. There's no marketplace commission, but if you don't use Shopify Payments you also pay a per-plan surcharge (+2% on Basic) and your processor's own fee.</p></details>
+    <details><summary>What are the charges for Shopify?</summary><p>Three possible lines: the subscription ($39/$105/$399 monthly, less with yearly billing), the card fee (2.9%/2.7%/2.5% + $0.30 with Shopify Payments), and — only without Shopify Payments — the gateway surcharge plus your processor's fee. Outside these: domain (~$15/yr), optional apps and themes, and your traffic costs.</p></details>
+    <details><summary>Is this Shopify fee calculator free?</summary><p>Yes — no account, no signup, no limits. Everything runs in your browser.</p></details>
+    <details><summary>Does it use official Shopify pricing?</summary><p>Yes. Every rate comes from <a href="https://www.shopify.com/pricing" target="_blank" rel="noopener">shopify.com/pricing</a>, verified Oct 18, 2026 (the page footer notes some data as of Oct 15, 2026; we re-verified monthly prices and the per-plan fee schedule against the live page). The third-party gateway scenario's reference processor rate comes from PayPal's published US merchant fee schedule.</p></details>
+  </section>

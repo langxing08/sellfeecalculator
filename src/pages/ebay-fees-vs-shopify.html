@@ -1,0 +1,61 @@
+<!-- R15b skeleton-to-final: structure per moyin-bridge-outline-v1.md §2 (boss-approved decisions #14).
+     Copy: 墨界 skeleton pending R15a (mob-compare2-content-v1.md) backfill; all numbers below are
+     derived from feerates v2026.10.3 (eBay most-category 13.6% + $0.40; Shopify Basic card 2.9% + $0.30). -->
+<div class="crumbs"><a href="/">Home</a> › Compare › eBay Fees vs Shopify</div>
+  <h1>eBay Fees vs Shopify Fees</h1>
+  <div style="margin:10px 0 18px"><span class="page-badge">✓ Rates verified Oct 18, 2026 · v2026.10.3 — <a href="/methodology/">how we verify</a></span></div>
+
+  <div class="geo-answer">
+    <span class="k">Quick answer</span>
+    On a $50 sale with free shipping, eBay takes <strong>$7.20</strong> (13.6% final value fee + $0.40 per order — eBay's official page, verified Oct 17, 2026). The same sale through Shopify Basic with Shopify Payments costs <strong>$1.75</strong> in card fees (2.9% + $0.30 — shopify.com/pricing, verified Oct 18, 2026), plus the $39 monthly plan. About 7 orders a month at $50 covers the plan — see the <a href="#break-even">break-even table</a>.
+  </div>
+
+  <h2 id="two-stacks">The two fee stacks, explained</h2>
+  <p>eBay and Shopify charge fees in fundamentally different shapes, and mixing them up is why most comparisons go wrong.</p>
+  <h3>eBay: one fee that already includes payment processing</h3>
+  <p>eBay's final value fee is a single line — for most categories <span class="num">13.6%</span> of the order total (item price + buyer shipping + sales tax) up to $7,500, then 2.35% — plus a <span class="num">$0.40</span> per-order fee ($0.30 at $10 or below). Payment processing is inside that number: there is no separate card fee. Insertion fees only start after 250 free listings per month. <a href="https://www.ebay.com/help/selling/fees-credits-invoices/selling-fees?id=4822" target="_blank" rel="noopener">eBay selling fees ↗</a> <span class="chip-verify">verified 2026-10-17</span></p>
+  <h3>Shopify: a subscription plus a card fee</h3>
+  <p>A Shopify store bills two lines. Line one is the plan — Basic <span class="num">$39</span>/month (or $29 billed yearly), Grow $105/$79, Advanced $399/$299. Line two is the card fee when you use Shopify Payments — Basic <span class="num">2.9% + $0.30</span> per US online card transaction (Grow 2.7%, Advanced 2.5%). If you use a third-party gateway instead, Shopify adds a surcharge on top: <span class="num">+2%</span> on Basic, +1% on Grow, +0.6% on Advanced — and the external processor charges its own fee separately (PayPal Wallet, for example: 3.49% + $0.49). <a href="https://www.shopify.com/pricing" target="_blank" rel="noopener">shopify.com/pricing ↗</a> <span class="chip-verify">verified 2026-10-18</span></p>
+  <p class="note">All tables below: most eBay categories, no shipping in the fee base, $0.40 per-order tier; Shopify = Basic plan, Shopify Payments US online card rate, subscription shown separately. Derivation: eBay fee = price × 13.6% + $0.40 · Shopify card fee = price × 2.9% + $0.30.</p>
+
+  <h2 id="head-to-head">Head to head: the same sale on both</h2>
+  <div class="tbl-wrap"><table class="data num">
+    <thead><tr><th>Sale price</th><th>eBay fee (incl. per-order)</th><th>eBay %</th><th>Shopify card fee</th><th>Shopify %</th><th>You keep more per order by</th></tr></thead>
+    <tbody>
+      <tr><td>$20</td><td>$3.12</td><td>15.6%</td><td>$0.88</td><td>4.4%</td><td>$2.24</td></tr>
+      <tr><td>$50</td><td>$7.20</td><td>14.4%</td><td>$1.75</td><td>3.5%</td><td>$5.45</td></tr>
+      <tr><td>$100</td><td>$14.00</td><td>14.0%</td><td>$3.20</td><td>3.2%</td><td>$10.80</td></tr>
+      <tr><td>$200</td><td>$27.60</td><td>13.8%</td><td>$6.10</td><td>3.05%</td><td>$21.50</td></tr>
+      <tr><td>$500</td><td>$68.40</td><td>13.7%</td><td>$14.80</td><td>2.96%</td><td>$53.60</td></tr>
+    </tbody>
+  </table></div>
+  <p>The Shopify column excludes the subscription on purpose — the plan fee is a fixed monthly cost, not a per-sale cost. The next table puts it back in.</p>
+
+  <h2 id="break-even">Break-even: orders per month</h2>
+  <p class="note" style="font-size:14px"><strong>diff per order = price × (13.6% − 2.9%) + ($0.40 − $0.30)&nbsp;&nbsp;·&nbsp;&nbsp;break-even orders/month = plan monthly fee ÷ diff per order</strong></p>
+  <div class="tbl-wrap"><table class="data num">
+    <thead><tr><th>Plan (monthly / yearly equiv.)</th><th>$50 items: break-even</th><th>$50: monthly sales</th><th>$100 items: break-even</th><th>$100: monthly sales</th></tr></thead>
+    <tbody>
+      <tr><td>Shopify Basic — $39 / $29</td><td>7.2 / 5.3 orders</td><td>≈ $358 / $266</td><td>3.6 / 2.7 orders</td><td>≈ $361 / $269</td></tr>
+      <tr><td>Shopify Grow — $105 / $79</td><td>19.3 / 14.5 orders</td><td>≈ $963 / $725</td><td>9.7 / 7.3 orders</td><td>≈ $972 / $731</td></tr>
+      <tr><td>Shopify Advanced — $399 / $299</td><td>73.2 / 54.9 orders</td><td>≈ $3,661 / $2,743</td><td>36.9 / 27.7 orders</td><td>≈ $3,694 / $2,769</td></tr>
+    </tbody>
+  </table></div>
+  <p>Order counts are theoretical break-even points; round up to whole orders in practice. Below the line, eBay is cheaper — the plan fee outweighs the per-order gap. Above it, every additional order saves you the diff column of the table above ($5.45 per $50 order, $53.60 per $500 order).</p>
+  <p>Run your own price, plan and gateway: <strong><a href="/shopify-fee-calculator/">Shopify Fee Calculator →</a></strong> · full eBay category rates: <a href="/ebay-fee-calculator/">eBay Fee Calculator →</a></p>
+
+  <h2 id="what-fees-buy">What eBay's fees buy you</h2>
+  <p>A fair comparison prices both sides. eBay's 13.6% is not just processing — it buys placement in a marketplace where buyers already search, buyer trust in a known checkout, and seller protections. Shopify's 2.9% + $0.30 buys you checkout and nothing else: your traffic comes from ads, SEO, social or repeat buyers, and those have their own costs. Any break-even number on this page is therefore a floor, not a forecast. The fuller decision framework — including when to run both — is in <a href="/ebay-fees-vs-own-website/">eBay fees vs your own website →</a></p>
+
+  <h2>FAQ</h2>
+  <section class="faq">
+    <details open><summary>Is it cheaper to sell on Shopify or eBay?</summary><p>On per-order fees alone, Shopify is cheaper at every price point in the table above ($5.45 less on a $50 sale). But Shopify adds a fixed plan fee, so the real answer is volume: below roughly 7 orders a month at a $50 average, eBay's all-in cost is lower; above it, your own store wins on fees — before you spend anything on traffic. Reddit threads on "ebay vs shopify" usually land on the same split: eBay for discovery, your store for repeats.</p></details>
+    <details><summary>Does Shopify charge a fee per sale?</summary><p>Yes — with Shopify Payments you pay the card rate (2.9% + $0.30 on Basic) on every transaction. There is no marketplace-style commission, but if you use a third-party gateway Shopify also adds a +2% surcharge on Basic (verified Oct 18, 2026, shopify.com/pricing).</p></details>
+    <details><summary>How much does Shopify charge for transactions?</summary><p>Basic: 2.9% + $0.30 per US online card transaction with Shopify Payments. Grow: 2.7% + $0.30. Advanced: 2.5% + $0.30. All three plus the monthly plan; source: shopify.com/pricing, verified Oct 18, 2026.</p></details>
+    <details><summary>Are these rates official?</summary><p>Yes. eBay figures come from eBay's official selling fees page (verified Oct 17, 2026); Shopify figures from shopify.com/pricing (verified Oct 18, 2026). Every table row above is derived from those two sources — derivation formula included under each table.</p></details>
+    <details><summary>Is the comparison free to use?</summary><p>Yes — every table on this page, plus the calculators it links to, are free with no account and no signup.</p></details>
+  </section>
+
+  <div class="ad-slot" data-slot="after-content"></div>
+
+  <p class="errline">Found an error? <a href="mailto:errors@sellfeecalculator.com">Report it</a></p>

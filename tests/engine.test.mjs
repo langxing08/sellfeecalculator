@@ -362,3 +362,44 @@ test('OS-04 trading-cards category (13.25% + $0.40) lowers diff → break-even 4
   assert.equal(r.diffPerOrderCents, $(10.45)); // $13.65 − $3.20
   assert.equal(r.breakevenOrders, 4);          // ceil(39/10.45)
 });
+
+/* ---------- M · R15b new pages (SF-05…06 hand-worked + CS-01…04 page-number guards) ---------- */
+test('SF-05 $100 Grow yearly amortized ($79/mo ÷ 25) + 2.7% card → $6.16 (yearly discount)', () => {
+  const r = calc('shopify', { price: 100, plan: 'grow', billing: 'yearly', gateway: 'shopify_payments', ordersPerMonth: 25 });
+  assert.equal(r.lines[0].amount, $(3.16)); // $79 ÷ 25
+  assert.equal(r.lines[1].amount, $(3.00)); // 2.7% × $100 + $0.30
+  assert.equal(r.feesTotal, $(6.16));
+  assert.equal(r.netProceeds, $(93.84));
+});
+test('SF-06 $200 Advanced monthly amortized ($399 ÷ 10) + 2.5% card → $45.20', () => {
+  const r = calc('shopify', { price: 200, plan: 'advanced', billing: 'monthly', gateway: 'shopify_payments', ordersPerMonth: 10 });
+  assert.equal(r.lines[0].amount, $(39.90)); // $399 ÷ 10
+  assert.equal(r.lines[1].amount, $(5.30));  // 2.5% × $200 + $0.30
+  assert.equal(r.feesTotal, $(45.20));
+  assert.equal(r.netProceeds, $(154.80));
+});
+test('CS-01 /ebay-fees-vs-shopify/ $50 row: eBay $7.20 vs Shopify card $1.75, diff $5.45', () => {
+  const eb = calc('ebay', { price: 50, category: 'most' });
+  const sf = calc('shopify', { price: 50, plan: 'basic', billing: 'monthly', gateway: 'shopify_payments', ordersPerMonth: 30 });
+  assert.equal(eb.feesTotal, $(7.20));   // 13.6% × $50 + $0.40
+  assert.equal(sf.lines[1].amount, $(1.75)); // card line only (subscription is a separate table)
+  assert.equal(eb.feesTotal - sf.lines[1].amount, $(5.45));
+});
+test('CS-02 /ebay-fees-vs-shopify/ $500 row: eBay $68.40 vs Shopify card $14.80, diff $53.60', () => {
+  const eb = calc('ebay', { price: 500, category: 'most' });
+  const sf = calc('shopify', { price: 500, plan: 'basic', billing: 'monthly', gateway: 'shopify_payments', ordersPerMonth: 30 });
+  assert.equal(eb.feesTotal, $(68.40));
+  assert.equal(sf.lines[1].amount, $(14.80));
+  assert.equal(eb.feesTotal - sf.lines[1].amount, $(53.60));
+});
+test('CS-03 /etsy-fees-vs-shopify/ rows: $20 no-OA $2.35 / with 15% OA $5.35; $200 with OA $49.45', () => {
+  assert.equal(calc('etsy', { price: 20 }).feesTotal, $(2.35));
+  assert.equal(calc('etsy', { price: 20, offsiteAds: true, offsiteAdsRate: '15' }).feesTotal, $(5.35));
+  assert.equal(calc('etsy', { price: 200, offsiteAds: true, offsiteAdsRate: '15' }).feesTotal, $(49.45)); // cap not hit
+});
+test('CS-04 /etsy-fees-vs-shopify/ quick answer + break-even inputs: $50 Etsy $5.20, $20 Shopify card $0.88, $50 diff $3.45', () => {
+  assert.equal(calc('etsy', { price: 50 }).feesTotal, $(5.20));
+  const sf = calc('shopify', { price: 20, plan: 'basic', billing: 'monthly', gateway: 'shopify_payments', ordersPerMonth: 30 });
+  assert.equal(sf.lines[1].amount, $(0.88));
+  assert.equal($(5.20) - calc('shopify', { price: 50, plan: 'basic', billing: 'monthly', gateway: 'shopify_payments', ordersPerMonth: 30 }).lines[1].amount, $(3.45));
+});
