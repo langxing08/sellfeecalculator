@@ -4,7 +4,7 @@
  * - FAQPage JSON-LD is EXTRACTED from the rendered FAQ markup, so schema and page can't drift (PRD acceptance #5)
  * - Canonical = https://sellfeecalculator.com (apex), www 301 handled by the worker (PRD §5.9)
  */
-import { readFileSync, writeFileSync, mkdirSync, readdirSync, copyFileSync, statSync }
+import { readFileSync, writeFileSync, mkdirSync, readdirSync, copyFileSync, statSync, rmSync }
   from 'node:fs';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
@@ -51,6 +51,9 @@ if (STRICT && (pending.length || pendingRegistry.length)) {
 
 /* ---------- assets ---------- */
 const DIST = path.join(ROOT, 'dist');
+/* clean build: dist/ is fully derived output — stale dirs from previous flag
+ * states (e.g. /uk/ /au/ from an SFC_UKAU=1 run) must never leak into a deploy */
+rmSync(DIST, { recursive: true, force: true });
 mkdirSync(path.join(DIST, 'assets'), { recursive: true });
 mkdirSync(path.join(DIST, 'data'), { recursive: true });
 const assets = {};
@@ -65,7 +68,7 @@ function copyAsset(kind, name) {
   assets[name] = '/assets/' + out;
   return out;
 }
-['site.css', 'main.js', 'calculator.js', 'compare.js', 'history.js', 'waitlist.js', 'analytics.js', 'engine.js'].forEach(f => copyAsset('js', f));
+['site.css', 'main.js', 'calculator.js', 'compare.js', 'history.js', 'waitlist.js', 'analytics.js', 'engine.js', 'geo.js', 'paypal-fx.js'].forEach(f => copyAsset('js', f));
 try { copyFileSync(path.join(ROOT, 'public', 'favicon.svg'), path.join(DIST, 'favicon.svg')); assets['favicon.svg'] = '/favicon.svg'; } catch { }
 try {
   copyFileSync(path.join(ROOT, 'public', 'og.png'), path.join(DIST, 'og.png')); assets['og.png'] = '/og.png';
@@ -76,6 +79,32 @@ const feesStr = JSON.stringify(fees);
 const feesHashed = `fees.${hash(feesStr)}.json`;
 writeFileSync(path.join(DIST, 'data', feesHashed), feesStr);
 assets['fees.json'] = '/data/' + feesHashed;
+
+/* ---------- R18b: UK/AU country-variant gate (moyin-batch2-outline §6.2) ----------
+ * UKAU_LIVE=false (default): /uk/ /au/ pages are NOT built — no sitemap entries, no
+ *   hreflang cluster, no geo chips; <!--UKAU-ON-->…<!--UKAU-OFF--> blocks are stripped.
+ * Flip to true (SFC_UKAU=1 or edit) when the R17b numbers are backfilled and the
+ * feerate library carries ebay_uk/ebay_au. The gate below then HARD-FAILS on any
+ * leftover {R17b:…} placeholder or missing namespace — US rates can never silently
+ * stand in for UK/AU (构建闸门, outline §6.2). */
+const UKAU_LIVE = process.env.SFC_UKAU === '1';
+const UKAU_PAGES = [
+  { r: '/ebay-fee-calculator/uk/', body: 'ebay-fee-calculator-uk.html', title: 'eBay Fee Calculator UK – Exact Fees in £ by Category & Seller Type', desc: 'Exact ebay.co.uk fees in £ — category FVF (10.9% most, ex-VAT), £0.30/£0.40 per order, 0.35% regulatory operating fee. Private sellers sell free. Verified Oct 2026.', nav: null, calc: true, wa: true, crumb: ['Tools', 'eBay Fee Calculator UK'], hreflang: 'en-GB' },
+  { r: '/ebay-fee-calculator/au/', body: 'ebay-fee-calculator-au.html', title: 'eBay Fee Calculator Australia – Category-Accurate Fees in A$', desc: 'ebay.com.au fees in A$: Pro plan × category tier matrix (GST-inclusive), $0.30/$0.33 order fee, 1.1% international fee. Casual sellers under A$25k sell free.', nav: null, calc: true, wa: true, crumb: ['Tools', 'eBay Fee Calculator Australia'], hreflang: 'en-AU' },
+];
+if (UKAU_LIVE) {
+  for (const p of UKAU_PAGES) {
+    const b = readFileSync(path.join(ROOT, 'src/pages', p.body), 'utf8');
+    if (/\{R17b[^}]*\}/i.test(b)) {
+      console.error(`BUILD FAIL: ${p.body} still contains {R17b:…} placeholders — backfill before going live (outline §6.2 gate)`);
+      process.exit(1);
+    }
+    if (!fees.platforms.ebay_uk || !fees.platforms.ebay_au) {
+      console.error('BUILD FAIL: UKAU pages live but feerates lacks ebay_uk/ebay_au namespaces (need feerate-db v2026.11.0+)');
+      process.exit(1);
+    }
+  }
+}
 
 /* ---------- routes ---------- */
 const verifiedAt = latestVerified(fees); // max verified_date across rules
@@ -93,6 +122,7 @@ const routes = [
   { r: '/poshmark-fee-calculator/', body: 'poshmark-fee-calculator.html', title: 'Poshmark Fee Calculator – $2.95 or 20%, See What You Keep', desc: 'Poshmark charges a flat $2.95 under $15 and 20% at $15 and up. One input, exact payout, sourced from Poshmark\u2019s official fee page.', nav: null, calc: true, wa: true, crumb: ['Tools', 'Poshmark Fee Calculator'] },
   { r: '/mercari-fee-calculator/', body: 'mercari-fee-calculator.html', title: 'Mercari Fee Calculator – Flat 10% Under the New Fee Structure', desc: 'Mercari\u2019s 2025 fee structure is a flat 10% selling fee — no payment processing fee. See old vs new and the buyer-side 3.6% protection fee.', nav: null, calc: true, wa: true, crumb: ['Tools', 'Mercari Fee Calculator'] },
   { r: '/ebay-paypal-fee-calculator/', body: 'ebay-paypal-fee-calculator.html', title: 'eBay + PayPal Fee Calculator – Both Fee Stacks, Side by Side', desc: 'eBay orders pay one final value fee — but off-eBay PayPal Goods & Services charges 2.99% with no fixed fee. Calculate both stacks correctly.', nav: null, calc: true, wa: true, crumb: ['Tools', 'eBay + PayPal Fee Calculator'] },
+  { r: '/paypal-fee-calculator/', body: 'paypal-fee-calculator.html', title: 'PayPal Fee Calculator – Goods & Services, International, Exact Rates', desc: 'US PayPal goods & services is 2.99% with no fixed fee; cross-border adds 1.50% plus a 3–4% currency spread on your own amounts. Official sources, verified Oct 2026.', nav: null, calc: true, wa: true, fx: true, crumb: ['Tools', 'PayPal Fee Calculator'] },
   { r: '/ebay-1099-k/', body: 'ebay-1099-k.html', title: 'eBay 1099-K Thresholds 2026 – The $600 Rumor vs the Real Rules', desc: 'For 2025 and 2026 the federal 1099-K threshold is over $20,000 AND over 200 transactions. The $600 rule was repealed — but you still report income without a 1099-K.', nav: 'ebay-1099-k', crumb: ['Resources', 'eBay 1099-K'] },
   { r: '/compare/', body: 'compare.html', title: 'Marketplace Fee Comparison – 8 Marketplaces + Your Store', desc: 'One input, true payout across eBay, Etsy, Poshmark, Mercari, PayPal, Whatnot, StockX, Depop — plus your own Shopify store with subscription amortized.', nav: 'compare', calc: true, wa: true, crumb: ['Compare', 'Marketplace Fee Comparison'] },
   { r: '/ebay-fees-vs-own-website/', body: 'ebay-fees-vs-own-website.html', title: 'eBay Fees vs Your Own Website: Real Costs Compared (2026)', desc: 'Line-by-line: eBay\'s 13.6% + $0.40 per order vs a Shopify store\'s $39/mo + 2.9% + 30¢. Break-even math, decision tree, all rates source-linked and verified Oct 2026.', nav: 'own-site', crumb: ['Resources', 'eBay Fees vs Your Own Website'] },
@@ -104,9 +134,27 @@ const routes = [
   { r: '/changelog/', body: 'changelog.html', title: 'Fee Rate Changelog – Every Change, Versioned', desc: 'Every rate change is versioned, dated, and logged. Current library: v' + cfg.version.slice(1) + ', verified ' + verifiedAt + '.', nav: null, crumb: ['Resources', 'Fee Rate Changelog'] },
   { r: '/privacy/', body: 'privacy.html', title: 'Privacy Policy – What We Collect (Almost Nothing) and Why', desc: 'Calculations never leave your browser. Anonymous analytics plus an optional alert email — no accounts, no data selling, one email to delete. Effective Oct 18, 2026.', nav: null, crumb: ['About', 'Privacy Policy'] },
   { r: '/terms/', body: 'terms.html', title: 'Terms of Use – Estimates, Sources and Boundaries', desc: 'SellFee Calculator is an independent estimate tool: official fee pages govern, results are not tax advice, and every rate carries its source link. Effective Oct 18, 2026.', nav: null, crumb: ['About', 'Terms of Use'] },
-];
+].concat(UKAU_LIVE ? UKAU_PAGES : []);
+/* hreflang cluster (outline §0.2): only when UK/AU live — US page is en + x-default */
+if (UKAU_LIVE) {
+  const us = routes.find(x => x.r === '/ebay-fee-calculator/');
+  if (us) us.hreflang = 'en';
+}
 
 /* ---------- shared chrome ---------- */
+/* hreflang alternates for the ebay-fee-calculator cluster (R18b, outline §0.2).
+ * Emitted only on routes carrying r.hreflang, i.e. only while UKAU_LIVE. */
+function hreflangTags(r) {
+  if (!r.hreflang) return '';
+  const cluster = [
+    { p: '/ebay-fee-calculator/', h: 'en' },
+    { p: '/ebay-fee-calculator/uk/', h: 'en-GB' },
+    { p: '/ebay-fee-calculator/au/', h: 'en-AU' },
+    { p: '/ebay-fee-calculator/', h: 'x-default' },
+  ];
+  return cluster.map(c => `<link rel="alternate" hreflang="${c.h}" href="${cfg.canonicalBase}${c.p}">`).join('\n') + '\n';
+}
+
 function head(r) {
   const canon = cfg.canonicalBase + (r.r === '/' ? '/' : r.r);
   const og = assets['og.png'] ? '<meta property="og:image" content="' + cfg.canonicalBase + assets['og.png'] + '">' : '';
@@ -118,7 +166,7 @@ function head(r) {
 <title>${r.title}</title>
 <meta name="description" content="${r.desc}">
 <link rel="canonical" href="${canon}">
-<meta name="robots" content="index,follow">
+${hreflangTags(r)}<meta name="robots" content="index,follow">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="${cfg.siteName}">
 <meta property="og:title" content="${r.title}">
@@ -156,6 +204,7 @@ function header(activeNav) {
     <a href="/poshmark-fee-calculator/">Poshmark Fee Calculator</a>
     <a href="/mercari-fee-calculator/">Mercari Fee Calculator</a>
     <a href="/ebay-paypal-fee-calculator/">eBay + PayPal Fees</a>
+    <a href="/paypal-fee-calculator/">PayPal Fee Calculator</a>
     <a href="/compare/">Compare Platforms</a>
     <a href="/ebay-fees-vs-own-website/">eBay Fees vs Your Own Website</a>
     <a href="/ebay-fees-vs-shopify/">eBay Fees vs Shopify</a>
@@ -180,7 +229,7 @@ function footer() {
         <p class="small" style="margin-top:6px"><a href="#" data-waitlist-open="fee-alert">Get rate alerts</a> <span aria-hidden="true">·</span> <a href="mailto:contact@sellfeecalculator.com">Report an error</a></p>
       </div>
       <div><h5>Tools</h5>
-        <a href="/ebay-fee-calculator/">eBay Fee Calculator</a><a href="/ebay-profit-calculator/">eBay Profit</a><a href="/etsy-fee-calculator/">Etsy</a><a href="/poshmark-fee-calculator/">Poshmark</a><a href="/mercari-fee-calculator/">Mercari</a><a href="/ebay-paypal-fee-calculator/">eBay + PayPal</a><a href="/shopify-fee-calculator/">Shopify</a><a href="/compare/">Compare (8 marketplaces + your store)</a>
+        <a href="/ebay-fee-calculator/">eBay Fee Calculator</a><a href="/ebay-profit-calculator/">eBay Profit</a><a href="/etsy-fee-calculator/">Etsy</a><a href="/poshmark-fee-calculator/">Poshmark</a><a href="/mercari-fee-calculator/">Mercari</a><a href="/ebay-paypal-fee-calculator/">eBay + PayPal</a><a href="/paypal-fee-calculator/">PayPal alone</a><a href="/shopify-fee-calculator/">Shopify</a><a href="/compare/">Compare (8 marketplaces + your store)</a>
       </div>
       <div><h5>Resources</h5>
         <a href="/ebay-fees-vs-own-website/">eBay vs your own website</a><a href="/ebay-fees-vs-shopify/">eBay vs Shopify fees</a><a href="/etsy-fees-vs-shopify/">Etsy vs Shopify fees</a><a href="/ebay-1099-k/">eBay 1099-K</a><a href="/ebay-spreadsheet-template/">Spreadsheet template</a><a href="/methodology/">Methodology</a><a href="/changelog/">Fee changes log</a>
@@ -224,11 +273,13 @@ function scripts(r) {
   const calc = r.calc && r.r !== '/compare/' ? '<script src="' + assets['calculator.js'] + '"></script>' : '';
   const cmp = r.r === '/compare/' ? '<script src="' + assets['compare.js'] + '"></script>' : '';
   const hist = r.calc ? '<script src="' + assets['history.js'] + '"></script>' : '';
+  const fx = r.fx ? '<script src="' + assets['paypal-fx.js'] + '"></script>' : '';
   return `
 <script>window.__SFC_PROD_HOST__=${JSON.stringify(cfg.prodHost)};window.__SFC_GA4__=${JSON.stringify(cfg.ga4Id)};window.__SFC_PLAUSIBLE__=${JSON.stringify(cfg.plausibleDomain)};window.__SFC_PLAUSIBLE_SRC__=${JSON.stringify(cfg.plausibleScriptUrl||'')};window.__SFC_VERSION__=${JSON.stringify(cfg.version)};</script>
 ${feesInline}${engine}
-<script src="${assets['main.js']}"></script>${calc}${cmp}${hist}
+<script src="${assets['main.js']}"></script>${calc}${cmp}${hist}${fx}
 <script src="${assets['waitlist.js']}"></script>
+<script src="${assets['geo.js']}"></script>
 <script src="${assets['analytics.js']}"></script>
 </body>
 </html>`;
@@ -273,6 +324,19 @@ function orgLd() {
 }
 
 /* ---------- build pages ---------- */
+/* US|UK|AU country chips — the single linking surface for the calculator cluster
+ * (outline §0.3 rule 1: above the tool area, not in sidebars/footer). */
+function geoChips(current) {
+  const items = [
+    { k: 'US', p: '/ebay-fee-calculator/' },
+    { k: 'UK', p: '/ebay-fee-calculator/uk/' },
+    { k: 'AU', p: '/ebay-fee-calculator/au/' },
+  ];
+  return '<div class="geo-chips" aria-label="Country">\n    '
+    + items.map(i => `<a href="${i.p}"${i.k === current ? ' class="on" aria-current="page"' : ''}>${i.k}</a>`).join('')
+    + '\n  </div>';
+}
+
 let built = 0;
 for (const r of routes) {
   let body = readFileSync(path.join(ROOT, 'src/pages', r.body), 'utf8');
@@ -296,6 +360,14 @@ for (const r of routes) {
     .replace(/\{\{VERSION\}\}/g, cfg.version)
     .replace(/\{\{VERIFIED_AT\}\}/g, verifiedAt)
     .replace(/\{\{VERIFIED_PRETTY\}\}/g, prettyDate(verifiedAt));
+  // R18b country-variant gating: strip or activate <!--UKAU-ON-->…<!--UKAU-OFF--> blocks;
+  // <!--GEOCHIPS--> marker (US ebay page) renders the US|UK|AU switch only when live.
+  body = UKAU_LIVE
+    ? body.replace(/<!--UKAU-(?:ON|OFF)-->/g, '')
+    : body.replace(/<!--UKAU-ON-->[\s\S]*?<!--UKAU-OFF-->/g, '');
+  if (body.includes('<!--GEOCHIPS-->')) {
+    body = body.replace('<!--GEOCHIPS-->', UKAU_LIVE ? geoChips('US') : '');
+  }
   // R14c: site-wide result-area CTA copy (moyin-bridge-outline §5) — one replace,
   // takes effect on the 7 calculator pages (compare itself is worded in its own body)
   if (r.calc && r.r !== '/compare/') body = body.replace(/ 8 platforms/g, ' 8 marketplaces + your own store');

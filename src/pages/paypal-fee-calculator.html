@@ -1,0 +1,115 @@
+<div class="crumbs"><a href="/">Home</a> › Tools › PayPal Fee Calculator</div>
+  <h1>PayPal Fee Calculator</h1>
+  <p class="hero-sub">US goods &amp; services payments cost 2.99% with no fixed fee — not the old 3.49% + $0.49 most calculators still show. Cross-border adds 1.50%, and currency conversion adds a 3–4% spread you control by entering your own amounts.</p>
+  <div style="margin:10px 0 18px"><span class="page-badge">✓ Rates verified Oct 18, 2026 · v2026.10.2 — <a href="/methodology/">how we verify</a></span></div>
+
+  <!-- R18a copy backfill target: mob-paypal-content-v1.md §1 (structure follows moyin-batch2-outline-v1 §1) -->
+  <section class="card calc-card" aria-label="Calculator" data-calculator="paypal" data-method="goods_services">
+    <div class="calc-grid">
+      <div class="field"><label for="pp-amt">Payment amount received</label>
+        <input class="inp" id="pp-amt" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="100.00" data-in="price"></div>
+      <div class="field"><label for="pp-method">Type</label>
+        <select class="inp" id="pp-method" data-in="method">
+          <option value="goods_services" selected>Goods &amp; services — 2.99%</option>
+          <option value="checkout">Commercial checkout — 3.49% + $0.49</option>
+          <option value="qr_code">QR code (in-store, $10+) — 2.29% + $0.49</option>
+        </select></div>
+      <div class="field span2" style="display:flex; align-items:center; gap:10px">
+        <input type="checkbox" id="pp-intl" data-check="international" style="width:18px;height:18px;accent-color:var(--keep)">
+        <label for="pp-intl" style="margin:0; font-size:13.5px">Cross-border payment <span class="hint">adds 1.50% cross-border fee</span></label>
+      </div>
+    </div>
+    <div class="result-card">
+      <div class="result-head">
+        <strong style="font-size:14px" data-result-head>Results</strong>
+        <span class="chip-verify">Verified 2026-10-17 ↗</span>
+      </div>
+      <table class="fee-lines">
+        <thead><tr><th>Fee line</th><th style="width:110px">Amount</th></tr></thead>
+        <tbody>
+          <tr><td class="c-name">Goods &amp; services fee 2.99% <span class="srcline">— <a href="https://www.paypal.com/us/webapps/mpp/paypal-fees" target="_blank" rel="noopener">PayPal: fees (official)</a><span class="chip-verify">Verified 2026-10-17 ↗</span></span></td><td class="c-amt fee-amt">−$2.99</td></tr>
+        <tr class="fee-total"><td class="c-name fee-total-lbl">Fees total</td><td class="c-amt fee-total-amt">−$2.99</td></tr>
+        </tbody>
+      </table>
+      <div class="net-row"><span class="lbl">You keep</span><span class="val">$97.01 <small>of $100.00</small></span></div>
+      <div class="fx-box" data-fx-box style="display:none">
+        <div class="fx-line">Currency conversion spread <span data-fx-rate>4.00%</span> on <span class="num" data-fx-amt>€0.00</span> <span class="hint">(informational — not charged on USD payments)</span></div>
+        <div class="fx-cost">≈ −<span class="num" data-fx-cost>$0.00</span> in the currency being converted</div>
+      </div>
+    </div>
+    <div class="calc-grid" style="margin-top:14px">
+      <div class="field span2" style="display:flex; align-items:center; gap:10px">
+        <input type="checkbox" id="pp-fx" data-fx-toggle style="width:18px;height:18px;accent-color:var(--keep)">
+        <label for="pp-fx" style="margin:0; font-size:13.5px">Paid in another currency <span class="hint">shows the conversion spread cost</span></label>
+      </div>
+      <div class="field" data-fx-field style="display:none"><label for="pp-fx-amt">Amount in that currency</label>
+        <input class="inp" id="pp-fx-amt" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="100.00" data-fx-amount></div>
+      <div class="field" data-fx-field style="display:none"><label for="pp-fx-kind">Which conversion</label>
+        <select class="inp" id="pp-fx-kind" data-fx-kind>
+          <option value="rate_payments" selected>Payer-side G&amp;S in another currency — 4.00%</option>
+          <option value="rate_other">All other transactions — 3.00%</option>
+        </select></div>
+    </div>
+    <div class="cta-compare">
+      <div><div class="t">Selling on eBay and taking PayPal?</div>
+      <div class="d">eBay orders pay one final value fee that already includes payments — see both stacks side by side.</div></div>
+      <a class="btn" href="/ebay-paypal-fee-calculator/">eBay + PayPal fees →</a>
+    </div>
+    <p class="errline">Found an error? <a href="mailto:contact@sellfeecalculator.com">Report it</a> — we re-check against the official page and log the fix.</p>
+  </section>
+
+  <div class="geo-answer">
+    <span class="k">Quick answer</span>
+    PayPal charges 2.99% with no fixed fee for US goods &amp; services payments; cross-border card-funded payments add 1.50%, and converting to another currency adds a 4.00% (payer-side G&amp;S) or 3.00% spread — per PayPal's official fee pages, verified Oct 18, 2026. <a href="https://www.paypal.com/us/webapps/mpp/paypal-fees" target="_blank" rel="noopener">PayPal: fees (official) ↗</a>
+  </div>
+
+  <h2>PayPal Goods &amp; Services rates explained</h2>
+  <p>The current US commercial rate for receiving a goods &amp; services payment is <span class="num">2.99%</span> with <strong>no fixed fee</strong>. Many calculators still bill it at the old <span class="num">3.49% + $0.49</span> — that structure now belongs to commercial checkout (PayPal Checkout, invoicing, guest checkout). On a $100 payment the difference is real: <span class="num">$2.99</span> actual vs <span class="num">$3.98</span> overcharged.</p>
+  <div class="tbl-wrap"><table class="data num">
+    <thead><tr><th>US fee type</th><th>Rate</th><th>When it applies</th><th>Verified</th></tr></thead>
+    <tbody>
+      <tr><td>Goods &amp; services</td><td>2.99%</td><td>no fixed fee — sending/receiving for goods &amp; services</td><td><span class="chip-verify">2026-10-17 ↗</span></td></tr>
+      <tr><td>Commercial checkout</td><td>3.49% + $0.49</td><td>PayPal Checkout / guest checkout / invoicing</td><td><span class="chip-verify">2026-10-17 ↗</span></td></tr>
+      <tr><td>QR code in-store ($10+)</td><td>2.29% + $0.49</td><td>scanned payments</td><td><span class="chip-verify">2026-10-17 ↗</span></td></tr>
+      <tr><td>Micropayments (application required)</td><td>4.99% + $0.09</td><td>mostly &lt; $10 transactions</td><td><span class="chip-verify">2026-10-17 ↗</span></td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>International payments: the +1.50% and the spread</h2>
+  <p>A cross-border payment adds <span class="num">+1.50%</span> on top of the domestic rate. If the money also arrives in a different currency, PayPal's conversion adds a spread: <span class="num">4.00%</span> when the payer-side of a goods &amp; services payment is in another currency, <span class="num">3.00%</span> for other conversions. This calculator applies the percentages to the amount you enter — it never guesses a live exchange rate.</p>
+  <div class="tbl-wrap"><table class="data num">
+    <thead><tr><th>International add-on</th><th>Rate</th><th>Base</th><th>Verified</th></tr></thead>
+    <tbody>
+      <tr><td>Cross-border surcharge</td><td>+1.50%</td><td>the payment amount</td><td><span class="chip-verify">2026-10-17 ↗</span></td></tr>
+      <tr><td>Currency conversion — payer-side G&amp;S in another currency</td><td>4.00%</td><td>converted amount</td><td><span class="chip-verify">2026-10-18 ↗</span></td></tr>
+      <tr><td>Currency conversion — all other transactions</td><td>3.00%</td><td>converted amount</td><td><span class="chip-verify">2026-10-18 ↗</span></td></tr>
+    </tbody>
+  </table></div>
+  <!-- mozhang: Wise affiliate mount reserved for the cross-border/FX section (activates when the affiliate program unfreezes; FTC disclosure already site-wide) -->
+
+  <h2>Goods &amp; services vs Friends &amp; Family</h2>
+  <p>Friends &amp; family has no seller fee — and no seller protection. Buyer purchase protection exists only on goods &amp; services payments, and asking buyers to use F&amp;F for a sale violates PayPal's terms and can get accounts limited. Use F&amp;F only for actual gifts; for anything you sold, the 2.99% is the cost of being covered.</p>
+
+  <h2>Selling on eBay and taking PayPal?</h2>
+  <p>Since eBay managed payments, an eBay order is charged one final value fee that already includes payment processing — PayPal fees only apply to money you receive <em>off</em> eBay. Stacking both on the same sale double-counts. Our bridge calculator shows both stacks side by side so you can see which one a given payment actually hits. <a href="/ebay-paypal-fee-calculator/">Selling on eBay? Both stacks →</a></p>
+
+  <h2>Fees in other countries</h2>
+  <p>These are US rates. UK commercial receipt is 2.9% + £0.30 (cross-border +1.29% EEA / +1.99% other, FX 3%); Australia is 2.90% + A$0.30 (cross-border +1.00%, FX 4% payer-side / 3% other).<!--UKAU-ON--> Selling on eBay in those markets? See the <a href="/ebay-fee-calculator/uk/">UK</a> and <a href="/ebay-fee-calculator/au/">Australia</a> calculators.<!--UKAU-OFF--> For India, Canada, Germany or euro accounts we have not verified an official national fee page, so we publish no numbers for them — an unverified rate is worse than none.</p>
+
+  <div class="ad-slot" data-slot="after-content"></div>
+
+  <h2>FAQ</h2>
+  <section class="faq">
+    <details open><summary>What is PayPal's goods and services fee?</summary><p>2.99% of the payment in the US, with no fixed fee, verified against PayPal's official fees page. Commercial checkout is a different line: 3.49% + $0.49.</p></details>
+    <details><summary>How much is PayPal's international fee?</summary><p>Domestic rate plus 1.50% for cross-border payments. If currency conversion happens on top, add the 4.00% (payer-side goods &amp; services) or 3.00% spread to the converted amount.</p></details>
+    <details><summary>Does PayPal charge extra for international transactions?</summary><p>Yes — a 1.50% cross-border surcharge on the payment amount, and a separate 3–4% spread if PayPal performs the currency conversion.</p></details>
+    <details><summary>Who pays the goods and services fee?</summary><p>The seller (receiver). The buyer sees no separate fee on a goods &amp; services payment; buyers may pay their own currency-conversion cost on their side.</p></details>
+    <details><summary>Is this PayPal fee calculator free?</summary><p>Yes — free, no account, and the math runs entirely in your browser.</p></details>
+    <details><summary>Are these rates for the UK or Australia too?</summary><p>No — this page is US rates. UK is 2.9% + £0.30 and Australia 2.90% + A$0.30 domestic;<!--UKAU-ON--> our <a href="/ebay-fee-calculator/uk/">UK</a> and <a href="/ebay-fee-calculator/au/">Australia</a> pages carry those verified markets.<!--UKAU-OFF--> We don't guess rates for markets we haven't verified.</p></details>
+  </section>
+
+  <div class="cta-compare" style="background:var(--surface); border-color:var(--line-strong)">
+    <div><div class="t" style="color:var(--ink)">Take the math back to your spreadsheet</div>
+    <div class="d">Free fee &amp; profit template — same sourced rates, works in Excel and Google Sheets.</div></div>
+    <a class="btn btn-ghost" href="/ebay-spreadsheet-template/">Get the template →</a>
+  </div>

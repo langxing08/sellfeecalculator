@@ -72,13 +72,14 @@
   window.sfcEsc = esc;
 
   /* ---------- fee-lines table rendering (v2: red bold amounts + FEES TOTAL) ---------- */
-  window.sfcRenderFeeLines = function (tbody, result) {
+  window.sfcRenderFeeLines = function (tbody, result, sym) {
+    const fc = sym ? function (c) { return sym + (c / 100).toFixed(2); } : fmtCents;
     let html = '';
     for (const l of result.lines) {
       html += '<tr><td class="c-name">' + esc(l.label) + '<span class="srcline">' + window.sfcSourceLine(l) + '</span></td>' +
-        '<td class="c-amt ' + (l.amount !== 0 ? 'fee-amt' : '') + '">' + (l.amount !== 0 ? '-' + fmtCents(Math.abs(l.amount)) : '$0.00') + '</td></tr>';
+        '<td class="c-amt ' + (l.amount !== 0 ? 'fee-amt' : '') + '">' + (l.amount !== 0 ? '-' + fc(Math.abs(l.amount)) : fc(0)) + '</td></tr>';
     }
-    html += '<tr class="fee-total"><td class="c-name fee-total-lbl">Fees total</td><td class="c-amt fee-total-amt">-' + fmtCents(result.feesTotal) + '</td></tr>';
+    html += '<tr class="fee-total"><td class="c-name fee-total-lbl">Fees total</td><td class="c-amt fee-total-amt">-' + fc(result.feesTotal) + '</td></tr>';
     tbody.innerHTML = html;
   };
   function fmtCents(c) { return '$' + (c / 100).toFixed(2); }

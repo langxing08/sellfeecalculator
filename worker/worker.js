@@ -6,6 +6,7 @@ const JSON_HEADERS = { 'Content-Type': 'application/json; charset=utf-8' };
 const SOURCE_WHITELIST = new Set([
   '/', '/ebay-fee-calculator/', '/ebay-profit-calculator/', '/etsy-fee-calculator/',
   '/poshmark-fee-calculator/', '/mercari-fee-calculator/', '/ebay-paypal-fee-calculator/',
+  '/paypal-fee-calculator/', '/ebay-fee-calculator/uk/', '/ebay-fee-calculator/au/',
   '/ebay-1099-k/', '/compare/', '/ebay-spreadsheet-template/', '/methodology/', '/changelog/',
 ]);
 const FEATURE_WHITELIST = new Set(['fee-alert', 'template-download']); // §5.2 — exactly two
@@ -46,6 +47,21 @@ export default {
     }
 
     const res = await env.ASSETS.fetch(new Request(request));
+    const ctype = (res.headers.get('content-type') || '').toLowerCase();
+    if (ctype.includes('text/html')) {
+      // R18b geo split (decisions #15 ①): expose request.cf.country to the page so
+      // analytics.js can route UK/EU (+unknown => EU) to cookieless Plausible only.
+      const country = (request.cf && request.cf.country) ? String(request.cf.country) : '';
+      const inject = '<script>window.__SFC_GEO__=' + JSON.stringify(country) + ';</script>';
+      let html = await res.text();
+      if (!html.includes('__SFC_GEO__')) {
+        html = html.replace('</head>', inject + '</head>');
+      }
+      const out = new Response(html, res);
+      if (headers.has('X-Robots-Tag')) out.headers.set('X-Robots-Tag', headers.get('X-Robots-Tag'));
+      out.headers.set('X-SFC-Geo', country || 'unknown');
+      return out;
+    }
     if (res && headers.has('X-Robots-Tag')) {
       const out = new Response(res.body, res);
       out.headers.set('X-Robots-Tag', headers.get('X-Robots-Tag'));

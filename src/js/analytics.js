@@ -9,20 +9,26 @@
   const PLAUSIBLE_DOMAIN = window.__SFC_PLAUSIBLE__ || '';
   const PLAUSIBLE_SRC = window.__SFC_PLAUSIBLE_SRC__ || 'https://plausible.io/js/script.js';
   const isProd = location.hostname === PROD_HOST && !!PROD_HOST;
+  /* R18b geo split (decisions #15 ①): UK/EU + unknown visitors get cookieless
+   * Plausible ONLY; GA4 loads just for known non-EU countries. Country comes from
+   * the Worker (request.cf.country -> window.__SFC_GEO__); missing => UNKNOWN => GA4 off. */
+  const GEO = window.__SFC_GEO__ || '';
+  const geoRegion = typeof window.sfcGeoRegion === 'function' ? window.sfcGeoRegion(GEO) : 'UNKNOWN';
+  const ga4Allowed = typeof window.sfcGeoGA4Allowed === 'function' ? window.sfcGeoGA4Allowed(GEO) : false;
 
   window.sfcTrack = function (event, params) {
     if (!isProd) return;
     const p = params || {};
     try {
-      if (GA4_ID && typeof gtag === 'function') gtag('event', event, p);
+      if (ga4Allowed && GA4_ID && typeof gtag === 'function') gtag('event', event, p);
       if (PLAUSIBLE_DOMAIN && typeof window.plausible === 'function') window.plausible(event, { props: p });
     } catch (e) { /* analytics must never break the page */ }
   };
 
   if (!isProd) return;
 
-  // Load vendors only on the production host
-  if (GA4_ID) {
+  // Load vendors only on the production host — GA4 additionally gated by geo
+  if (GA4_ID && ga4Allowed) {
     const s = document.createElement('script');
     s.async = true;
     s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(GA4_ID);

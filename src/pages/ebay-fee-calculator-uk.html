@@ -1,0 +1,178 @@
+<div class="crumbs"><a href="/">Home</a> › Tools › eBay Fee Calculator › UK</div>
+  <h1>eBay Fee Calculator UK</h1>
+  <p class="hero-sub">Exact ebay.co.uk fees in £ for business sellers — final value fee by category, the £0.30/£0.40 per-order fee, and the 0.35% regulatory operating fee most UK calculators miss. Private sellers sell free.</p>
+  <div style="margin:10px 0 18px"><span class="page-badge">✓ Rates verified 2026-10-20 · v2026.11.0 — <a href="/methodology/">how we verify</a></span></div>
+
+  <div class="geo-chips" aria-label="Country">
+    <a href="/ebay-fee-calculator/">US</a><a href="/ebay-fee-calculator/uk/" class="on" aria-current="page">UK</a><a href="/ebay-fee-calculator/au/">AU</a>
+  </div>
+
+  <section class="card calc-card" aria-label="Calculator" data-calculator="ebay_uk" data-category="collectables" data-history-ui>
+    <div class="calc-grid">
+      <div class="field">
+        <label for="uk-sale">Sale price (item) £</label>
+        <input class="inp" id="uk-sale" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="100.00" data-in="price">
+      </div>
+      <div class="field">
+        <label for="uk-ship">Shipping charged to buyer £ <span class="hint">included in fee base</span></label>
+        <input class="inp" id="uk-ship" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="0.00" data-in="shipping">
+      </div>
+      <div class="field span2">
+        <label for="uk-cat">Category <span class="hint">business-seller FVF table — full list below</span></label>
+        <select class="inp" id="uk-cat" data-in="category">
+          <option value="collectables" selected>Most categories (10.9% band) — antiques, art, garden, toys, stamps…</option>
+          <option value="clothes_shoes">Clothes, shoes &amp; accessories — 11.9%</option>
+          <option value="womens_bags">Women's handbags — 12.9% ≤ £800 / 7% above</option>
+          <option value="trainers">Trainers — 11.9% / 7% at £100+ item price</option>
+          <option value="jewellery_watches">Jewellery &amp; watches — 14.9% ≤ £1,000 / 4% above</option>
+          <option value="coins">Coins — 10.9% ≤ £450 / 3% above</option>
+          <option value="books">Books, comics &amp; magazines — 9.9%</option>
+          <option value="computers_gear">Computers, tablets &amp; networking gear — 6.9% ≤ £1,000 / 3% above</option>
+          <option value="smartphones">Mobile &amp; smart phones — 6.9% ≤ £1,000 / 3% above</option>
+          <option value="home_furniture_diy">Home, furniture &amp; DIY — 11.9% ≤ £500 / 7.9% above</option>
+          <option value="game_consoles">Games consoles — 6.9% ≤ £400 / 2% above</option>
+          <option value="vehicle_parts">Vehicle parts &amp; accessories — 9.5% ≤ £750 / 3% above</option>
+          <option value="holidays_travel">Holidays &amp; travel — 7.9% ≤ £650 / 3% above</option>
+          <option value="crafts">Crafts — 12.9%</option>
+          <option value="nft">NFT categories — 5%</option>
+          <option value="everything_else">Everything else — 12.9%</option>
+        </select>
+        <span class="note">Business-seller rates, ex-VAT (see the VAT section). eBay Motors vehicles and real estate follow separate fee pages — not modeled.</span>
+      </div>
+      <div class="field span2" style="display:flex; align-items:center; gap:10px">
+        <input type="checkbox" id="uk-vat" data-check="vat-on-fees" style="width:18px;height:18px;accent-color:var(--keep)">
+        <label for="uk-vat" style="margin:0; font-size:13.5px">VAT-registered business <span class="hint">adds 20% VAT on the fee invoice</span></label>
+      </div>
+      <div class="field span2" style="display:flex; flex-wrap:wrap; gap:16px; align-items:center">
+        <span style="display:flex;align-items:center;gap:8px;font-size:13px"><input type="checkbox" data-surcharge="below-standard" style="width:16px;height:16px"><label style="margin:0">Below Standard seller +6%</label></span>
+        <span style="display:flex;align-items:center;gap:8px;font-size:13px"><input type="checkbox" data-surcharge="very-high-inad" style="width:16px;height:16px"><label style="margin:0">Very high INAD +4%</label></span>
+      </div>
+    </div>
+    <div class="result-card">
+      <div class="result-head">
+        <strong style="font-size:14px" data-result-head>Results</strong>
+        <span class="chip-verify">Verified 2026-10-20 ↗</span>
+      </div>
+      <table class="fee-lines">
+        <thead><tr><th>Fee line</th><th style="width:110px">Amount</th></tr></thead>
+        <tbody>
+          <tr><td class="c-name">Final value fee — most categories 10.9% <span class="srcline">— <a href="https://www.ebay.co.uk/help/selling/fees-credit-invoices/fees-business-sellers?id=4809" target="_blank" rel="noopener">eBay UK: business seller fees (official)</a><span class="chip-verify">Verified 2026-10-20 ↗</span></span></td><td class="c-amt fee-amt">−£10.90</td></tr>
+          <tr><td class="c-name">Per-order fee (order &gt; £10) <span class="srcline">— <a href="https://www.ebay.co.uk/help/selling/fees-credit-invoices/fees-business-sellers?id=4809" target="_blank" rel="noopener">official ↗</a><span class="chip-verify">2026-10-20 ↗</span></span></td><td class="c-amt fee-amt">−£0.40</td></tr>
+          <tr><td class="c-name">Regulatory operating fee 0.35% <span class="srcline">— <a href="https://www.ebay.co.uk/help/selling/fees-credit-invoices/fees-business-sellers?id=4809" target="_blank" rel="noopener">official ↗</a><span class="chip-verify">2026-10-20 ↗</span></span></td><td class="c-amt fee-amt">−£0.35</td></tr>
+        <tr class="fee-total"><td class="c-name fee-total-lbl">Fees total</td><td class="c-amt fee-total-amt">−£11.65</td></tr>
+        </tbody>
+      </table>
+      <div class="net-row"><span class="lbl">You keep</span><span class="val">£88.35 <small>of £100.00</small></span></div>
+    </div>
+    <div class="cta-compare">
+      <div><div class="t">Take the math back to your spreadsheet</div>
+      <div class="d">Free fee &amp; profit template — same sourced rates, works in Excel and Google Sheets.</div></div>
+      <a class="btn" href="/ebay-spreadsheet-template/">Get the template →</a>
+    </div>
+    <p class="errline">Fees change — <a href="#" data-waitlist-open="fee-alert">get an email when they do</a> · Found an error? <a href="mailto:contact@sellfeecalculator.com">Report it</a></p>
+  </section>
+
+  <div class="geo-answer">
+    <span class="k">Quick answer</span>
+    eBay UK takes a final value fee of roughly 10.9% for most categories (9.5%–14.9% by category, with reduced rates above category thresholds), plus a £0.40 per-order fee on orders over £10 and a 0.35% regulatory operating fee on every sale — business rates ex-VAT, per ebay.co.uk's official fee pages, verified 2026-10-20. UK-registered private sellers pay £0. <a href="https://www.ebay.co.uk/help/selling/fees-credit-invoices/fees-business-sellers?id=4809" target="_blank" rel="noopener">eBay UK: business seller fees (official) ↗</a>
+  </div>
+
+  <h2>Private vs business sellers: the big UK fork</h2>
+  <p>UK-registered <strong>private sellers sell free</strong> — £0 final value fee, no regulatory operating fee (excluding vehicles), 300 free listings a month (35p per extra listing; 400 free with the £19.99 private Shop). The only per-sale charge is a <span class="num">3%</span> international fee when the buyer's delivery address is outside the UK. <strong>Business sellers</strong> pay the full table on this page: category FVF + £0.30/£0.40 per-order + 0.35% regulatory operating fee, all ex-VAT. This calculator models the business table — private sellers can read their answer as £0 unless they ship abroad.</p>
+  <div class="tbl-wrap"><table class="data num">
+    <thead><tr><th></th><th>Private seller</th><th>Business seller</th></tr></thead>
+    <tbody>
+      <tr><td>Final value fee</td><td>£0 (excl. motors)</td><td>9.5%–14.9% by category</td></tr>
+      <tr><td>Per-order fee</td><td>—</td><td>£0.30 ≤ £10 / £0.40 above</td></tr>
+      <tr><td>Regulatory operating fee</td><td>—</td><td>0.35% of the sale</td></tr>
+      <tr><td>International fee</td><td>3% flat</td><td>1.05% Eurozone / 1.8% US-Canada / 2.0% other</td></tr>
+      <tr><td>Free listings / month</td><td>300</td><td>0 without a Shop (30p/listing)</td></tr>
+      <tr><td>VAT treatment</td><td>fees VAT-inclusive</td><td>fees ex-VAT, 20% added on invoice</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>UK fee rates by category (business sellers, ex-VAT)</h2>
+  <p>Every row links to the official ebay.co.uk page it was verified from. Percentages apply to the total amount of the sale (item price + postage + applicable taxes), per item, marginal tiers.</p>
+  <div class="tbl-wrap"><table class="data num">
+    <thead><tr><th>Category</th><th>Final value fee</th><th>Source &amp; verified</th></tr></thead>
+    <tbody>
+<tr><td>Antiques</td><td>10.9%</td><td><a href="https://www.ebay.co.uk/help/selling/fees-credit-invoices/fees-business-sellers?id=4809" target="_blank" rel="noopener">official ↗</a> <span class="chip-verify">2026-10-20 ↗</span></td></tr>
+      <tr><td>Art except NFTs</td><td>10.9%</td><td><a href="https://www.ebay.co.uk/help/selling/fees-credit-invoices/fees-business-sellers?id=4809" target="_blank" rel="noopener">official ↗</a> <span class="chip-verify">2026-10-20 ↗</span></td></tr>
+      <tr><td>All NFT categories</td><td>5%</td><td><a href="https://www.ebay.co.uk/help/selling/fees-credit-invoices/fees-business-sellers?id=4809" target="_blank" rel="noopener">official ↗</a> <span class="chip-verify">2026-10-20 ↗</span></td></tr>
+      <tr><td>Baby</td><td>10.9%</td><td><a href="https://www.ebay.co.uk/help/selling/fees-credit-invoices/fees-business-sellers?id=4809" target="_blank" rel="noopener">official ↗</a> <span class="chip-verify">2026-10-20 ↗</span></td></tr>
+      <tr><td>Books, Comics &amp; Magazines</td><td>9.9%</td><td><a href="https://www.ebay.co.uk/help/selling/fees-credit-invoices/fees-business-sellers?id=4809" target="_blank" rel="noopener">official ↗</a> <span class="chip-verify">2026-10-20 ↗</span></td></tr>
+      <tr><td>Business, Office &amp; Industrial</td><td>12.5%</td><td><a href="https://www.ebay.co.uk/help/selling/fees-credit-invoices/fees-business-sellers?id=4809" target="_blank" rel="noopener">official ↗</a> <span class="chip-verify">2026-10-20 ↗</span></td></tr>
+      <tr><td>Cameras &amp; Photography except gear subcats</td><td>9.9%</td><td><a href="https://www.ebay.co.uk/help/selling/fees-credit-invoices/fees-business-sellers?id=4809" target="_blank" rel="noopener">official ↗</a> <span class="chip-verify">2026-10-20 ↗</span></td></tr>
+      <tr><td>Camcorders / Digital Cameras / Film Photography / Lenses &amp; Filters</td><td>6.9% ≤ £1,000 / 3% above</td><td><a href="https://www.ebay.co.uk/help/selling/fees-credit-invoices/fees-business-sellers?id=4809" target="_blank" rel="noopener">official ↗</a> <span class="chip-verify">2026-10-20 ↗</span></td></tr>
+      <tr><td>Clothes, Shoes &amp; Accessories except subcats</td><td>11.9%</td><td><a href="https://www.ebay.co.uk/help/selling/fees-credit-invoices/fees-business-sellers?id=4809" target="_blank" rel="noopener">official ↗</a> <span class="chip-verify">2026-10-20 ↗</span></td></tr>
+      <tr><td>Women&#x27;s Bags &amp; Handbags</td><td>12.9% ≤ £800 / 7% above</td><td><a href="https://www.ebay.co.uk/help/selling/fees-credit-invoices/fees-business-sellers?id=4809" target="_blank" rel="noopener">official ↗</a> <span class="chip-verify">2026-10-20 ↗</span></td></tr>
+      <tr><td>Trainers — Men&#x27;s/Women&#x27;s Shoes</td><td>11.9% &lt; £100 item price / 7% at or above</td><td><a href="https://www.ebay.co.uk/help/selling/fees-credit-invoices/fees-business-sellers?id=4809" target="_blank" rel="noopener">official ↗</a> <span class="chip-verify">2026-10-20 ↗</span></td></tr>
+      <tr><td>Coins</td><td>10.9% ≤ £450 / 3% above</td><td><a href="https://www.ebay.co.uk/help/selling/fees-credit-invoices/fees-business-sellers?id=4809" target="_blank" rel="noopener">official ↗</a> <span class="chip-verify">2026-10-20 ↗</span></td></tr>
+      <tr><td>Collectables</td><td>10.9%</td><td><a href="https://www.ebay.co.uk/help/selling/fees-credit-invoices/fees-business-sellers?id=4809" target="_blank" rel="noopener">official ↗</a> <span class="chip-verify">2026-10-20 ↗</span></td></tr>
+      <tr><td>Computers, Tablets &amp; Networking except gear subcats</td><td>9.9%</td><td><a href="https://www.ebay.co.uk/help/selling/fees-credit-invoices/fees-business-sellers?id=4809" target="_blank" rel="noopener">official ↗</a> <span class="chip-verify">2026-10-20 ↗</span></td></tr>
+      <tr><td>Desktops / Drives &amp; Storage / Enterprise Networking / Tablets / Laptops / Printers</td><td>6.9% ≤ £1,000 / 3% above</td><td><a href="https://www.ebay.co.uk/help/selling/fees-credit-invoices/fees-business-sellers?id=4809" target="_blank" rel="noopener">official ↗</a> <span class="chip-verify">2026-10-20 ↗</span></td></tr>
+      <tr><td>Crafts</td><td>12.9%</td><td><a href="https://www.ebay.co.uk/help/selling/fees-credit-invoices/fees-business-sellers?id=4809" target="_blank" rel="noopener">official ↗</a> <span class="chip-verify">2026-10-20 ↗</span></td></tr>
+      <tr><td>Dolls &amp; Bears</td><td>10.9%</td><td><a href="https://www.ebay.co.uk/help/selling/fees-credit-invoices/fees-business-sellers?id=4809" target="_blank" rel="noopener">official ↗</a> <span class="chip-verify">2026-10-20 ↗</span></td></tr>
+      <tr><td>Event Tickets</td><td>12.9%</td><td><a href="https://www.ebay.co.uk/help/selling/fees-credit-invoices/fees-business-sellers?id=4809" target="_blank" rel="noopener">official ↗</a> <span class="chip-verify">2026-10-20 ↗</span></td></tr>
+      <tr><td>Films &amp; TV</td><td>9.9%</td><td><a href="https://www.ebay.co.uk/help/selling/fees-credit-invoices/fees-business-sellers?id=4809" target="_blank" rel="noopener">official ↗</a> <span class="chip-verify">2026-10-20 ↗</span></td></tr>
+      <tr><td>Garden &amp; Patio</td><td>10.9%</td><td><a href="https://www.ebay.co.uk/help/selling/fees-credit-invoices/fees-business-sellers?id=4809" target="_blank" rel="noopener">official ↗</a> <span class="chip-verify">2026-10-20 ↗</span></td></tr>
+      <tr><td>Health &amp; Beauty</td><td>10.9%</td><td><a href="https://www.ebay.co.uk/help/selling/fees-credit-invoices/fees-business-sellers?id=4809" target="_blank" rel="noopener">official ↗</a> <span class="chip-verify">2026-10-20 ↗</span></td></tr>
+      <tr><td>Hair Extensions &amp; Wigs</td><td>11.9%</td><td><a href="https://www.ebay.co.uk/help/selling/fees-credit-invoices/fees-business-sellers?id=4809" target="_blank" rel="noopener">official ↗</a> <span class="chip-verify">2026-10-20 ↗</span></td></tr>
+      <tr><td>Electronic Smoking, Parts &amp; Accessories</td><td>12.9%</td><td><a href="https://www.ebay.co.uk/help/selling/fees-credit-invoices/fees-business-sellers?id=4809" target="_blank" rel="noopener">official ↗</a> <span class="chip-verify">2026-10-20 ↗</span></td></tr>
+      <tr><td>Holidays &amp; Travel</td><td>7.9% ≤ £650 / 3% above</td><td><a href="https://www.ebay.co.uk/help/selling/fees-credit-invoices/fees-business-sellers?id=4809" target="_blank" rel="noopener">official ↗</a> <span class="chip-verify">2026-10-20 ↗</span></td></tr>
+      <tr><td>Home, Furniture &amp; DIY main</td><td>11.9% ≤ £500 / 7.9% above</td><td><a href="https://www.ebay.co.uk/help/selling/fees-credit-invoices/fees-business-sellers?id=4809" target="_blank" rel="noopener">official ↗</a> <span class="chip-verify">2026-10-20 ↗</span></td></tr>
+      <tr><td>Appliances / DIY Tools &amp; Workshop Equipment</td><td>6.9% ≤ £400 / 3% above</td><td><a href="https://www.ebay.co.uk/help/selling/fees-credit-invoices/fees-business-sellers?id=4809" target="_blank" rel="noopener">official ↗</a> <span class="chip-verify">2026-10-20 ↗</span></td></tr>
+      <tr><td>Power Strips &amp; Surge Protectors</td><td>9.9% ≤ £250 / 7.9% above</td><td><a href="https://www.ebay.co.uk/help/selling/fees-credit-invoices/fees-business-sellers?id=4809" target="_blank" rel="noopener">official ↗</a> <span class="chip-verify">2026-10-20 ↗</span></td></tr>
+      <tr><td>Furniture / Bath / Other Home Plumbing &amp; Fixtures</td><td>10.9% ≤ £500 / 7.9% ≤ £1,000 / 3% above</td><td><a href="https://www.ebay.co.uk/help/selling/fees-credit-invoices/fees-business-sellers?id=4809" target="_blank" rel="noopener">official ↗</a> <span class="chip-verify">2026-10-20 ↗</span></td></tr>
+      <tr><td>Jewellery &amp; Watches except Watches P&amp;A</td><td>14.9% ≤ £1,000 / 4% above</td><td><a href="https://www.ebay.co.uk/help/selling/fees-credit-invoices/fees-business-sellers?id=4809" target="_blank" rel="noopener">official ↗</a> <span class="chip-verify">2026-10-20 ↗</span></td></tr>
+      <tr><td>Watches, Parts &amp; Accessories</td><td>12.9% ≤ £750 / 3% above</td><td><a href="https://www.ebay.co.uk/help/selling/fees-credit-invoices/fees-business-sellers?id=4809" target="_blank" rel="noopener">official ↗</a> <span class="chip-verify">2026-10-20 ↗</span></td></tr>
+      <tr><td>Mobile Phones &amp; Communication except smartphones</td><td>9.9%</td><td><a href="https://www.ebay.co.uk/help/selling/fees-credit-invoices/fees-business-sellers?id=4809" target="_blank" rel="noopener">official ↗</a> <span class="chip-verify">2026-10-20 ↗</span></td></tr>
+      <tr><td>Mobile &amp; Smart Phones</td><td>6.9% ≤ £1,000 / 3% above</td><td><a href="https://www.ebay.co.uk/help/selling/fees-credit-invoices/fees-business-sellers?id=4809" target="_blank" rel="noopener">official ↗</a> <span class="chip-verify">2026-10-20 ↗</span></td></tr>
+      <tr><td>Music</td><td>9.9%</td><td><a href="https://www.ebay.co.uk/help/selling/fees-credit-invoices/fees-business-sellers?id=4809" target="_blank" rel="noopener">official ↗</a> <span class="chip-verify">2026-10-20 ↗</span></td></tr>
+      <tr><td>Musical Instruments &amp; DJ Equipment</td><td>10.9%</td><td><a href="https://www.ebay.co.uk/help/selling/fees-credit-invoices/fees-business-sellers?id=4809" target="_blank" rel="noopener">official ↗</a> <span class="chip-verify">2026-10-20 ↗</span></td></tr>
+      <tr><td>Pet Supplies</td><td>12.9%</td><td><a href="https://www.ebay.co.uk/help/selling/fees-credit-invoices/fees-business-sellers?id=4809" target="_blank" rel="noopener">official ↗</a> <span class="chip-verify">2026-10-20 ↗</span></td></tr>
+      <tr><td>Pottery, Ceramics &amp; Glass</td><td>10.9%</td><td><a href="https://www.ebay.co.uk/help/selling/fees-credit-invoices/fees-business-sellers?id=4809" target="_blank" rel="noopener">official ↗</a> <span class="chip-verify">2026-10-20 ↗</span></td></tr>
+      <tr><td>Sound &amp; Vision except gear subcats</td><td>9.9%</td><td><a href="https://www.ebay.co.uk/help/selling/fees-credit-invoices/fees-business-sellers?id=4809" target="_blank" rel="noopener">official ↗</a> <span class="chip-verify">2026-10-20 ↗</span></td></tr>
+      <tr><td>DVD &amp; Blu-ray / Headphones / Home Audio HiFi Separates / Televisions</td><td>6.9% ≤ £1,000 / 3% above</td><td><a href="https://www.ebay.co.uk/help/selling/fees-credit-invoices/fees-business-sellers?id=4809" target="_blank" rel="noopener">official ↗</a> <span class="chip-verify">2026-10-20 ↗</span></td></tr>
+      <tr><td>Sporting Goods</td><td>10.9%</td><td><a href="https://www.ebay.co.uk/help/selling/fees-credit-invoices/fees-business-sellers?id=4809" target="_blank" rel="noopener">official ↗</a> <span class="chip-verify">2026-10-20 ↗</span></td></tr>
+      <tr><td>Sports Memorabilia</td><td>10.9%</td><td><a href="https://www.ebay.co.uk/help/selling/fees-credit-invoices/fees-business-sellers?id=4809" target="_blank" rel="noopener">official ↗</a> <span class="chip-verify">2026-10-20 ↗</span></td></tr>
+      <tr><td>Stamps</td><td>10.9%</td><td><a href="https://www.ebay.co.uk/help/selling/fees-credit-invoices/fees-business-sellers?id=4809" target="_blank" rel="noopener">official ↗</a> <span class="chip-verify">2026-10-20 ↗</span></td></tr>
+      <tr><td>Toys &amp; Games</td><td>10.9%</td><td><a href="https://www.ebay.co.uk/help/selling/fees-credit-invoices/fees-business-sellers?id=4809" target="_blank" rel="noopener">official ↗</a> <span class="chip-verify">2026-10-20 ↗</span></td></tr>
+      <tr><td>Tents</td><td>10.9% ≤ £250 / 7.9% above</td><td><a href="https://www.ebay.co.uk/help/selling/fees-credit-invoices/fees-business-sellers?id=4809" target="_blank" rel="noopener">official ↗</a> <span class="chip-verify">2026-10-20 ↗</span></td></tr>
+      <tr><td>Vehicle Parts &amp; Accessories</td><td>9.5% ≤ £750 / 3% above</td><td><a href="https://www.ebay.co.uk/help/selling/fees-credit-invoices/fees-business-sellers?id=4809" target="_blank" rel="noopener">official ↗</a> <span class="chip-verify">2026-10-20 ↗</span></td></tr>
+      <tr><td>Tyres / GPS &amp; Sat Nav Devices / Power Tools &amp; Equipment</td><td>6.9% ≤ £750 / 3% above</td><td><a href="https://www.ebay.co.uk/help/selling/fees-credit-invoices/fees-business-sellers?id=4809" target="_blank" rel="noopener">official ↗</a> <span class="chip-verify">2026-10-20 ↗</span></td></tr>
+      <tr><td>Video Games &amp; Consoles except consoles</td><td>9.9%</td><td><a href="https://www.ebay.co.uk/help/selling/fees-credit-invoices/fees-business-sellers?id=4809" target="_blank" rel="noopener">official ↗</a> <span class="chip-verify">2026-10-20 ↗</span></td></tr>
+      <tr><td>Video Game Consoles</td><td>6.9% ≤ £400 / 2% above</td><td><a href="https://www.ebay.co.uk/help/selling/fees-credit-invoices/fees-business-sellers?id=4809" target="_blank" rel="noopener">official ↗</a> <span class="chip-verify">2026-10-20 ↗</span></td></tr>
+      <tr><td>Wholesale &amp; Job Lots</td><td>12.9%</td><td><a href="https://www.ebay.co.uk/help/selling/fees-credit-invoices/fees-business-sellers?id=4809" target="_blank" rel="noopener">official ↗</a> <span class="chip-verify">2026-10-20 ↗</span></td></tr>
+      <tr><td>Everything Else</td><td>12.9%</td><td><a href="https://www.ebay.co.uk/help/selling/fees-credit-invoices/fees-business-sellers?id=4809" target="_blank" rel="noopener">official ↗</a> <span class="chip-verify">2026-10-20 ↗</span></td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Per-order &amp; insertion fees in £</h2>
+  <p>Every business-seller order pays a fixed per-order fee — <span class="num">£0.30</span> for orders of £10 or less, <span class="num">£0.40</span> above £10, once per order regardless of item count. Listings without a Shop subscription cost <span class="num">30p</span> each (no free allocation for business sellers); a Basic Shop at <span class="num">£27/month</span> brings 250 free fixed-price listings, Featured £77/1,500, Anchor £437.</p>
+
+  <h2>VAT: what it means for your fees</h2>
+  <p>The business-seller rates above are <strong>exclusive of VAT</strong> — eBay adds <span class="num">20% UK VAT</span> on your fee invoice, which a VAT-registered business reclaims as input VAT (tick the VAT box in the calculator to see the gross fee cost). Private-seller fees, by contrast, are VAT-inclusive. VAT is never mixed into the base rates on this site. Not tax advice.</p>
+
+  <h2>Selling across borders from the UK</h2>
+  <p>Business sellers whose buyers are outside the UK pay an international fee on top: <span class="num">1.05%</span> for Eurozone and Nordic destinations, <span class="num">1.8%</span> for the US and Canada, <span class="num">2.0%</span> everywhere else. eBay's seller currency conversion (payouts in another currency) is 2.5%, rising to 2.75% from 1 December 2026. Taking PayPal on the side? See our <a href="/paypal-fee-calculator/">PayPal fee calculator</a> for those rates.</p>
+
+  <h2>Related</h2>
+  <p><a href="/ebay-fee-calculator/">US eBay fee calculator</a> · <a href="/ebay-fee-calculator/au/">Australia calculator</a> · <a href="/paypal-fee-calculator/">PayPal fee calculator</a> · <a href="/ebay-spreadsheet-template/">Free fee &amp; profit spreadsheet</a></p>
+
+  <div class="ad-slot" data-slot="after-content"></div>
+
+  <h2>FAQ</h2>
+  <section class="faq">
+    <details open><summary>How much does eBay take per sale in the UK?</summary><p>For a business seller: a category-based final value fee (10.9% for most categories) plus £0.40 per order (over £10) plus a 0.35% regulatory operating fee — ex-VAT. On a £100 order that's £11.65 before VAT. Private sellers pay £0.</p></details>
+    <details><summary>Is it free to sell on eBay UK as a private seller?</summary><p>Yes — UK-registered private sellers pay no final value fee and no regulatory operating fee (vehicles excluded), with 300 free listings a month. Only international sales (delivery address outside the UK) pay a 3% fee.</p></details>
+    <details><summary>Does eBay UK charge buyers a fee?</summary><p>No buyer-side fee applies on ebay.co.uk orders today. The buyer protection fee that exists on eBay Australia is not charged in the UK.</p></details>
+    <details><summary>Are these the official ebay.co.uk rates?</summary><p>Yes — every number comes from ebay.co.uk's own fee pages (business sellers, private sellers), each row stamped with its verification date, 2026-10-20.</p></details>
+    <details><summary>What's the best eBay fee calculator UK Reddit recommends?</summary><p>Sellers on r/eBayUK usually point at whichever calculator handles the per-order fee and the 0.35% regulatory operating fee correctly — most UK calculators miss one of them. This one shows every fee line separately, each linked to the official page, so you can check us.</p></details>
+  </section>
+
+  <div class="cta-compare" style="background:var(--surface); border-color:var(--line-strong)">
+    <div><div class="t" style="color:var(--ink)">Selling in £? Track it properly</div>
+    <div class="d">Free eBay fee &amp; profit template — same sourced UK rates, works in Excel and Google Sheets.</div></div>
+    <a class="btn btn-ghost" href="/ebay-spreadsheet-template/">Get the template →</a>
+  </div>

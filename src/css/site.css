@@ -147,6 +147,16 @@ select.inp{font-family:var(--font-ui); font-size:14.5px; appearance:auto}
 .calc-grid{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px}
 .calc-grid .span2{grid-column:1/-1}
 @media(max-width:640px){ .calc-grid{grid-template-columns:1fr} }
+/* R18b country chips (US|UK|AU) above the calculator cluster + PayPal FX info box */
+.geo-chips{display:flex; gap:8px; margin:0 0 12px}
+.geo-chips a{border:1px solid var(--line-strong); border-radius:999px; padding:3px 14px;
+  font-size:12.5px; font-family:var(--font-num); color:var(--ink-2); text-decoration:none; line-height:1.5}
+.geo-chips a:hover{border-color:var(--ink-2); color:var(--ink)}
+.geo-chips a.on{background:var(--ink); border-color:var(--ink); color:#fff; font-weight:600}
+.fx-box{margin-top:12px; border:1px dashed var(--line-strong); border-radius:var(--r-card,10px);
+  padding:10px 14px; font-size:13px; color:var(--ink-2); background:var(--surface)}
+.fx-box .fx-line{color:var(--ink)}
+.fx-box .fx-cost{margin-top:4px; font-family:var(--font-num)}
 .result-card{background:var(--surface-2); border:1px solid var(--line); border-radius:var(--r-card); margin-top:18px}
 .result-head{display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;
   padding:14px 18px; border-bottom:1px solid var(--line)}

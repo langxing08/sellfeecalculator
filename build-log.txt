@@ -60,3 +60,11 @@ R15c 2026-10-19 10:5x CST — commit 6d7e487 DEPLOYED (Worker Version a16297f7-5
 - build:strict OK — 18 pages, pendingVerify 0, sitemap 18 URLs; tests 57/57; viewport overflow 320/390/1280 = 0 on / + 3 new pages (local static serve + CDP).
 - prod smoke: 3 new pages 200 + correct titles; 12 sampled existing routes 200 no regression; sitemap.xml 18; home matrix 3×3 entries + inner-page nav/footer entries live; backfill copy confirmed in prod HTML.
 - IndexNow: full 18-URL submit → api.indexnow.org 200 + www.bing.com/indexnow 200 (key 7c68599a…, keyLocation 200).
+
+R18b 2026-10-20 — R17b 数据已回填（commit 未含：本条为工作树提交一部分）。PayPal 页 + geo 分流 + UK/AU 页（gate 关，待墨帅核验后 SFC_UKAU=1 上线）。
+- new: /paypal-fee-calculator/（模式 A/B：G&S 2.99% 无固定费 / checkout 3.49%+$0.49；国际 +1.50% 叠加；FX spread 助手=库内静态 4.00%/3.00% × 用户自输金额，绝不抓实时汇率）；/ebay-fee-calculator/uk/（48 品类表程序化生成自 v2026.11.0、£0.30/£0.40、0.35% regulatory、国际三档、private 免费 3%）、/ebay-fee-calculator/au/（4 plan×4 tier 矩阵 GST-inclusive、$0.30/$0.33、>A$4,000 边际 2.5%/2.75%、Pro 国际 1.1%、casual ≤A$25k 免费）。引擎数对官方 4 worked example 全对（$2.98/$24.42/$17.16/$477.73）。
+- geo 分流（decisions #15 ①默认拒绝）：worker.js 注入 window.__SFC_GEO__=request.cf.country（无码→空串→页面按 EU 处理）+ X-SFC-Geo 头；geo.js EU 集=GB+EU27+EEA+CH+海峡群岛；analytics.js GA4 仅 ga4Allowed() 时加载，Plausible 恒载（无 cookie）。预览域零加载不变。
+- 显示层修复：main.js sfcRenderFeeLines + calculator.js 支持 £/A$（此前硬编码 $）；paypal-fx.js 自动 wire + sfcMoney .value 属性。
+- build.mjs：UKAU_LIVE gate（SFC_UKAU=1；占位符/缺命名空间硬失败）、UKAU-ON/OFF 注释块、GEOCHIPS 渲染（US|UK|AU chips）、hreflang 三页互指（仅 live 时）、dist 全清重建（防 flag 状态残留部署）。
+- 入口：home matrix +PayPal 卡（原卡改 eBay + PayPal）、home 国别行、compare eBay 行 UK/AU 注记、桥页双向强链、footer Tools +PayPal alone、mobile nav +PayPal。sitemap 19（uk/au live 时 21）。
+- 测试 83/83（新增 paypal-geo.test.mjs 11 项：PP-01..04 / GEO-01..04 / WK-01..03）。三视口 320/390/1280 零溢出。本次部署仅 paypal 页（UKAU gate off）。

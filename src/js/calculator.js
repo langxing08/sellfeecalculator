@@ -9,6 +9,12 @@
   if (!root) return;
   const FEES = window.__FEES__;
   const platform = root.getAttribute('data-calculator');
+  /* R18b: non-USD calculators (ebay_uk £ / ebay_au A$) render in the platform's
+   * own currency — the default fmt path is USD-only. */
+  const CUR_SYM = { GBP: '£', AUD: 'A$' };
+  const platCur = FEES && FEES.platforms && FEES.platforms[platform] && FEES.platforms[platform].currency;
+  const sym = platCur && CUR_SYM[platCur] ? CUR_SYM[platCur] : null;
+  const fmtMoney = sym ? function (c) { return (c < 0 ? '-' : '') + sym + (Math.abs(c) / 100).toFixed(2); } : FeeEngine.fmt;
   const opts = {
     category: root.getAttribute('data-category') || 'most',
     method: root.getAttribute('data-method') || 'goods-services',
@@ -77,21 +83,21 @@
       let result;
       try { result = FeeEngine.calc(platform, FEES, currentInputs()); }
       catch (e) { console.error('[calc]', e); return; }
-      window.sfcRenderFeeLines(tbody, result);
+      window.sfcRenderFeeLines(tbody, result, sym);
       if (headLabel) {
         // R11.1: display-layer short name; feerates JSON labels stay verbatim
         const cats = FEES.platforms[platform] && FEES.platforms[platform].categories;
         const catLabel = cats && cats[v_cat()] && FeeEngine.ebayCatDisplay
           ? FeeEngine.ebayCatDisplay(v_cat(), cats[v_cat()]) : '';
-        headLabel.textContent = 'Results — ' + (catLabel || platform) + ', ' + FeeEngine.fmt(result.orderTotal);
+        headLabel.textContent = 'Results — ' + (catLabel || platform) + ', ' + fmtMoney(result.orderTotal);
       }
       if (netVal) {
-        netVal.innerHTML = FeeEngine.fmt(result.netProceeds);
+        netVal.innerHTML = fmtMoney(result.netProceeds);
         const small = document.createElement('small');
-        small.textContent = ' of ' + FeeEngine.fmt(result.orderTotal);
+        small.textContent = ' of ' + fmtMoney(result.orderTotal);
         if (root.dataset.profit === '1') {
           const cost = FeeEngine.toCents(num('cost'));
-          small.textContent += ' · profit after item cost: ' + FeeEngine.fmt(result.netProceeds - cost);
+          small.textContent += ' · profit after item cost: ' + fmtMoney(result.netProceeds - cost);
         }
         netVal.appendChild(small);
       }

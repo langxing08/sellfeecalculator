@@ -1,0 +1,133 @@
+<div class="crumbs"><a href="/">Home</a> › Tools › eBay Fee Calculator › Australia</div>
+  <h1>eBay Fee Calculator Australia</h1>
+  <p class="hero-sub">Exact ebay.com.au fees in A$ — the Pro plan × category tier matrix (GST-inclusive), the $0.30/$0.33 fixed order fee, and the 1.1% international sales fee. Casual sellers under A$25k a year sell free.</p>
+  <div style="margin:10px 0 18px"><span class="page-badge">✓ Rates verified 2026-10-20 · v2026.11.0 — <a href="/methodology/">how we verify</a></span></div>
+
+  <div class="geo-chips" aria-label="Country">
+    <a href="/ebay-fee-calculator/">US</a><a href="/ebay-fee-calculator/uk/">UK</a><a href="/ebay-fee-calculator/au/" class="on" aria-current="page">AU</a>
+  </div>
+
+  <section class="card calc-card" aria-label="Calculator" data-calculator="ebay_au" data-category="tier2" data-plan="starter" data-history-ui>
+    <div class="calc-grid">
+      <div class="field">
+        <label for="au-sale">Sale price (item) A$</label>
+        <input class="inp" id="au-sale" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="100.00" data-in="price">
+      </div>
+      <div class="field">
+        <label for="au-ship">Shipping charged to buyer A$ <span class="hint">included in fee base</span></label>
+        <input class="inp" id="au-ship" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="0.00" data-in="shipping">
+      </div>
+      <div class="field">
+        <label for="au-plan">eBay Pro plan</label>
+        <select class="inp" id="au-plan" data-in="plan">
+          <option value="starter" selected>Starter — no monthly fee, 13.4% all tiers</option>
+          <option value="basic">Basic — $27.45/month</option>
+          <option value="featured">Featured — $82.45/month</option>
+          <option value="anchor">Anchor — $604.95/month</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="au-cat">Category tier</label>
+        <select class="inp" id="au-cat" data-in="category">
+          <option value="tier1">Tier 1 — home appliances, technology devices</option>
+          <option value="tier2" selected>Tier 2 — most items</option>
+          <option value="tier3">Tier 3 — vehicle parts &amp; accessories</option>
+          <option value="tier4">Tier 4 — business &amp; industrial, collectables, fashion, media, sporting goods, tech accessories</option>
+          <option value="nft">NFTs — 5.5% flat</option>
+          <option value="services">Services — $44.00 flat</option>
+        </select>
+      </div>
+      <div class="field span2" style="display:flex; flex-wrap:wrap; gap:16px; align-items:center">
+        <span style="display:flex;align-items:center;gap:8px;font-size:13px"><input type="checkbox" data-surcharge="international-fee" style="width:16px;height:16px"><label style="margin:0">Overseas buyer <span class="hint">+1.1% international sales fee</span></label></span>
+        <span style="display:flex;align-items:center;gap:8px;font-size:13px"><input type="checkbox" data-surcharge="below-standard" style="width:16px;height:16px"><label style="margin:0">Below Standard seller +5.5%</label></span>
+        <span style="display:flex;align-items:center;gap:8px;font-size:13px"><input type="checkbox" data-surcharge="very-high-inad" style="width:16px;height:16px"><label style="margin:0">Very high INAD +5.5%</label></span>
+      </div>
+    </div>
+    <div class="result-card">
+      <div class="result-head">
+        <strong style="font-size:14px" data-result-head>Results</strong>
+        <span class="chip-verify">Verified 2026-10-20 ↗</span>
+      </div>
+      <table class="fee-lines">
+        <thead><tr><th>Fee line</th><th style="width:110px">Amount</th></tr></thead>
+        <tbody>
+          <tr><td class="c-name">Final value fee — Tier 2 13.4% (Starter) <span class="srcline">— <a href="https://www.ebay.com.au/help/selling/fees-credits-invoices/ebay-stores-selling-fees-?id=4809" target="_blank" rel="noopener">eBay AU: Pro selling fees (official)</a><span class="chip-verify">Verified 2026-10-20 ↗</span></span></td><td class="c-amt fee-amt">−A$13.40</td></tr>
+          <tr><td class="c-name">Fixed order fee (Starter) <span class="srcline">— <a href="https://www.ebay.com.au/help/selling/fees-credits-invoices/ebay-stores-selling-fees-?id=4809" target="_blank" rel="noopener">official ↗</a><span class="chip-verify">2026-10-20 ↗</span></span></td><td class="c-amt fee-amt">−A$0.30</td></tr>
+        <tr class="fee-total"><td class="c-name fee-total-lbl">Fees total</td><td class="c-amt fee-total-amt">−A$13.70</td></tr>
+        </tbody>
+      </table>
+      <div class="net-row"><span class="lbl">You keep</span><span class="val">A$86.30 <small>of A$100.00</small></span></div>
+    </div>
+    <div class="cta-compare">
+      <div><div class="t">Take the math back to your spreadsheet</div>
+      <div class="d">Free fee &amp; profit template — same sourced rates, works in Excel and Google Sheets.</div></div>
+      <a class="btn" href="/ebay-spreadsheet-template/">Get the template →</a>
+    </div>
+    <p class="errline">Fees change — <a href="#" data-waitlist-open="fee-alert">get an email when they do</a> · Found an error? <a href="mailto:contact@sellfeecalculator.com">Report it</a></p>
+  </section>
+
+  <div class="geo-answer">
+    <span class="k">Quick answer</span>
+    On ebay.com.au a Pro Starter seller pays 13.4% on every category tier plus a $0.30 fixed order fee (GST-inclusive); paid plans drop the percentage — Basic 11.44% on most items — but add a $0.33 order fee. On a A$100 sale as Starter that's A$13.70 total, per eBay Australia's official fee pages, verified 2026-10-20. Casual sellers below A$25,000 in trailing sales pay 0%. <a href="https://www.ebay.com.au/help/selling/fees-credits-invoices/ebay-stores-selling-fees-?id=4809" target="_blank" rel="noopener">eBay AU: Pro selling fees (official) ↗</a>
+  </div>
+
+  <h2>Australia fee rates by category tier (Pro plans, GST-inclusive)</h2>
+  <p>eBay Australia's final value fee is a matrix: your Pro plan × the item's category tier, with a reduced rate on the portion of each item above <span class="num">A$4,000</span>. Percentages apply to the total amount of the sale (item price + postage + applicable taxes), per item. All rates include 10% GST.</p>
+  <div class="tbl-wrap"><table class="data num">
+    <thead><tr><th>Category tier</th><th>Starter</th><th>Basic</th><th>Featured</th><th>Anchor</th></tr></thead>
+    <tbody>
+      <tr><td>Tier 1 — home appliances, technology devices</td><td>13.4%</td><td>8.03%</td><td>7.26%</td><td>6.82%</td></tr>
+      <tr><td>Tier 2 — most items</td><td>13.4%</td><td>11.44%</td><td>10.34%</td><td>9.68%</td></tr>
+      <tr><td>Tier 3 — vehicle parts &amp; accessories</td><td>13.4%</td><td>12.43%</td><td>11.22%</td><td>10.56%</td></tr>
+      <tr><td>Tier 4 — business &amp; industrial, collectables, fashion, media, sporting goods, tech accessories</td><td>13.4%</td><td>13.09%</td><td>11.77%</td><td>11.11%</td></tr>
+      <tr><td>Portion above A$4,000 per item</td><td>2.5%</td><td>2.75%</td><td>2.75%</td><td>2.75%</td></tr>
+      <tr><td>NFTs (all plans)</td><td colspan="4">5.5% flat</td></tr>
+      <tr><td>Services (all plans)</td><td colspan="4">$44.00 flat per order</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">Fixed order fee: $0.30 (Starter) / $0.33 (Basic, Featured, Anchor). The matrix above was cross-checked against all four official worked examples — Starter/Tier 2 $20 → $2.98; Basic/Tier 1 $300 → $24.42; Featured/Tier 3 $150 → $17.16; Anchor/Tier 4 $5,200 → $477.73 — each reproduced exactly.</p>
+
+  <h2>Buyer protection fee explained</h2>
+  <p>Search results for "eBay Australia fees" currently show three different headline numbers — 13%, "zero selling fees", and 13.4%. All three are real, which is exactly why they get mashed together wrongly:</p>
+  <div class="tbl-wrap"><table class="data num">
+    <thead><tr><th>The number</th><th>What it actually is</th></tr></thead>
+    <tbody>
+      <tr><td>13.4%</td><td>The Pro Starter rate — one flat percentage across all category tiers</td></tr>
+      <tr><td>11.44% / 8.03%…</td><td>Paid Pro plans (Basic and up) — lower percentages, monthly fee applies</td></tr>
+      <tr><td>$0</td><td>Casual selling: free below A$25,000 trailing 12-month sales, no Pro plan</td></tr>
+      <tr><td>Buyer-side amounts</td><td>Buyers may see their own protections/fees on some flows — never deducted from your payout</td></tr>
+    </tbody>
+  </table></div>
+  <p>There is no separate "buyer protection fee" line charged to <em>sellers</em> on eBay Australia today — if a source tells a seller to add one, it's confusing the buyer side or another market's fee.</p>
+
+  <h2>Free selling: the A$25,000 rule</h2>
+  <p>Register in Australia, run no Pro plan, and stay at or under <span class="num">A$25,000</span> in sales across the trailing 12 full calendar months → final value fee <span class="num">$0</span>. Cross A$25,000 and eBay auto-assigns Pro Starter from the 1st of the next month. Most categories get 250,000 free listings a month, so listing fees effectively never bind.</p>
+
+  <h2>GST: what's included</h2>
+  <p>Every rate on this page is <strong>GST-inclusive</strong> as published. Sellers who provide an ABN and register for tax-exempt buying are charged ex-GST — those ex-GST values are not published, so we don't derive them. eBay's seller currency conversion (payout in another currency) is 3%, rising to 3.25% from 1 November 2026. Not tax advice.</p>
+
+  <h2>Per-order &amp; insertion fees in A$</h2>
+  <p>Every Pro order pays a fixed order fee — <span class="num">$0.30</span> on Starter, <span class="num">$0.33</span> on Basic/Featured/Anchor — once per order. Overseas buyers (delivery outside Australia) add a <span class="num">1.1%</span> international sales fee for Pro sellers. Disputes cost <span class="num">$24.20</span> each; Below Standard and very-high-INAD surcharges add 5.5% (6.6% when sustained 4+ months).</p>
+
+  <h2>Selling across borders or taking PayPal?</h2>
+  <p>International sales from Australia add the 1.1% fee above. Taking PayPal on the side? US goods &amp; services runs 2.99% with no fixed fee — see our <a href="/paypal-fee-calculator/">PayPal fee calculator</a> (Australia's own PayPal rates: 2.90% + A$0.30 domestic, +1.00% cross-border).</p>
+
+  <h2>Related</h2>
+  <p><a href="/ebay-fee-calculator/">US eBay fee calculator</a> · <a href="/ebay-fee-calculator/uk/">UK calculator</a> · <a href="/paypal-fee-calculator/">PayPal fee calculator</a> · <a href="/ebay-spreadsheet-template/">Free fee &amp; profit spreadsheet</a></p>
+
+  <div class="ad-slot" data-slot="after-content"></div>
+
+  <h2>FAQ</h2>
+  <section class="faq">
+    <details open><summary>How much are eBay fees in Australia?</summary><p>Pro Starter: 13.4% plus $0.30 per order, GST-inclusive, on every category tier. Basic drops to 11.44% on most items for $27.45/month plus $0.30–0.33 per order. Casual sellers below A$25,000 in trailing 12-month sales pay 0%.</p></details>
+    <details><summary>What is eBay Australia's buyer protection fee?</summary><p>There is no seller-charged buyer protection fee on eBay Australia. Some articles mix in buyer-side amounts or another market's fee — sellers pay the FVF matrix, the fixed order fee, and (for overseas buyers) a 1.1% international sales fee.</p></details>
+    <details><summary>Are these official ebay.com.au rates?</summary><p>Yes — from eBay Australia's own Pro selling fees and casual selling pages, verified 2026-10-20, and the matrix reproduces all four official worked examples exactly.</p></details>
+    <details><summary>Is this eBay fee calculator free?</summary><p>Yes — free, no account, and the math runs entirely in your browser.</p></details>
+    <details><summary>Which categories have different final value fees?</summary><p>Four tiers: home appliances &amp; technology devices get the lowest paid-plan rates; most items are Tier 2; vehicle parts Tier 3; business &amp; industrial, collectables, fashion, media, sporting goods and tech accessories Tier 4. NFTs are 5.5% flat and Services $44 flat, on every plan.</p></details>
+  </section>
+
+  <div class="cta-compare" style="background:var(--surface); border-color:var(--line-strong)">
+    <div><div class="t" style="color:var(--ink)">Selling in A$? Track it properly</div>
+    <div class="d">Free eBay fee &amp; profit template — same sourced AU rates, works in Excel and Google Sheets.</div></div>
+    <a class="btn btn-ghost" href="/ebay-spreadsheet-template/">Get the template →</a>
+  </div>
