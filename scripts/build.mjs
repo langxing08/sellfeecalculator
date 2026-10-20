@@ -84,14 +84,15 @@ const feesHashed = `fees.${hash(feesStr)}.json`;
 writeFileSync(path.join(DIST, 'data', feesHashed), feesStr);
 assets['fees.json'] = '/data/' + feesHashed;
 
-/* ---------- R18b: UK/AU country-variant gate (moyin-batch2-outline §6.2) ----------
- * UKAU_LIVE=false (default): /uk/ /au/ pages are NOT built — no sitemap entries, no
- *   hreflang cluster, no geo chips; <!--UKAU-ON-->…<!--UKAU-OFF--> blocks are stripped.
- * Flip to true (SFC_UKAU=1 or edit) when the R17b numbers are backfilled and the
- * feerate library carries ebay_uk/ebay_au. The gate below then HARD-FAILS on any
- * leftover {R17b:…} placeholder or missing namespace — US rates can never silently
- * stand in for UK/AU (构建闸门, outline §6.2). */
-const UKAU_LIVE = process.env.SFC_UKAU === '1';
+/* ---------- R18b/R18c: UK/AU country-variant gate (moyin-batch2-outline §6.2) ----------
+ * UKAU_LIVE=true (DEFAULT since R18c 2026-10-20): /uk/ /au/ pages are built and in
+ *   the sitemap, the hreflang cluster and the US|UK|AU geo chips are live.
+ * SFC_UKAU=0 turns everything back OFF (rollback switch): pages dropped from build
+ *   and sitemap, no hreflang cluster, no geo chips; <!--UKAU-ON-->…<!--UKAU-OFF-->
+ *   blocks are stripped. The gate below HARD-FAILS on any leftover {R17b:…}
+ *   placeholder or missing ebay_uk/ebay_au namespace — US rates can never silently
+ *   stand in for UK/AU (构建闸门, outline §6.2). */
+const UKAU_LIVE = process.env.SFC_UKAU !== '0';
 const UKAU_PAGES = [
   { r: '/ebay-fee-calculator/uk/', body: 'ebay-fee-calculator-uk.html', title: 'eBay Fee Calculator UK – Exact Fees in £ by Category & Seller Type', desc: 'Exact ebay.co.uk fees in £ — category FVF (10.9% most, ex-VAT), £0.30/£0.40 per order, 0.35% regulatory operating fee. Private sellers sell free. Verified Oct 2026.', nav: null, calc: true, wa: true, crumb: ['Tools', 'eBay Fee Calculator UK'], hreflang: 'en-GB' },
   { r: '/ebay-fee-calculator/au/', body: 'ebay-fee-calculator-au.html', title: 'eBay Fee Calculator Australia – Category-Accurate Fees in A$', desc: 'ebay.com.au fees in A$: Pro plan × category tier matrix (GST-inclusive), $0.30/$0.33 order fee, 1.1% international fee. Casual sellers under A$25k sell free.', nav: null, calc: true, wa: true, crumb: ['Tools', 'eBay Fee Calculator Australia'], hreflang: 'en-AU' },
