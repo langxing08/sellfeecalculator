@@ -70,6 +70,10 @@ function copyAsset(kind, name) {
 }
 ['site.css', 'main.js', 'calculator.js', 'compare.js', 'history.js', 'waitlist.js', 'analytics.js', 'engine.js', 'geo.js', 'paypal-fx.js'].forEach(f => copyAsset('js', f));
 try { copyFileSync(path.join(ROOT, 'public', 'favicon.svg'), path.join(DIST, 'favicon.svg')); assets['favicon.svg'] = '/favicon.svg'; } catch { }
+/* IndexNow key file(s) — public/*.txt land at dist root (keyLocation URL) */
+for (const f of readdirSync(path.join(ROOT, 'public'))) {
+  if (f.endsWith('.txt')) copyFileSync(path.join(ROOT, 'public', f), path.join(DIST, f));
+}
 try {
   copyFileSync(path.join(ROOT, 'public', 'og.png'), path.join(DIST, 'og.png')); assets['og.png'] = '/og.png';
 } catch { /* og.png optional until generated */ }
