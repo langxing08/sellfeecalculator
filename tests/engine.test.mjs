@@ -403,3 +403,96 @@ test('CS-04 /etsy-fees-vs-shopify/ quick answer + break-even inputs: $50 Etsy $5
   assert.equal(sf.lines[1].amount, $(0.88));
   assert.equal($(5.20) - calc('shopify', { price: 50, plan: 'basic', billing: 'monthly', gateway: 'shopify_payments', ordersPerMonth: 30 }).lines[1].amount, $(3.45));
 });
+
+/* ---------- N · R17b UK/AU namespaces (EBUK / EBAU / PPUK / PPAU hand-worked) ----------
+ * Sources (all verified 2026-10-20, moce-ukau-facts-v1.md):
+ *  - ebay_uk: ebay.co.uk/help/.../fees-business-sellers?id=4809 (last updated 2026-09-30), rates ex-VAT
+ *  - ebay_au: ebay.com.au/help/.../ebay-stores-selling-fees-?id=4809 — EBAU-01…04 replicate the
+ *    four OFFICIAL worked examples on that page verbatim ($2.98 / $24.42 / $17.16 / $477.73)
+ *  - paypal_uk: paypal.com/uk/business/paypal-business-fees (last updated 2026-10-01)
+ *  - paypal_au: paypal.com/au/business/paypal-business-fees (last updated 2026-10-13)
+ * $() helper converts major units to cents regardless of currency — amounts are GBP/AUD pence/cents. */
+test('EBUK-01 books £100 → 9.9% FVF + £0.40 per-order + 0.35% reg fee = £10.65', () => {
+  const r = calc('ebay_uk', { price: 100, category: 'books' });
+  assert.equal(r.lines[0].amount, $(9.90));
+  assert.equal(r.lines[1].amount, $(0.40));
+  assert.equal(r.lines[2].amount, $(0.35));
+  assert.equal(r.feesTotal, $(10.65));
+  assert.equal(r.netProceeds, $(89.35));
+});
+test('EBUK-02 jewellery_watches £1,500 → 14.9% ≤£1,000 then 4% + £0.40 + £5.25 = £174.65', () => {
+  const r = calc('ebay_uk', { price: 1500, category: 'jewellery_watches' });
+  assert.equal(r.lines[0].amount, $(169.00)); // 149.00 + 20.00
+  assert.equal(r.feesTotal, $(174.65));
+  assert.equal(r.netProceeds, $(1325.35));
+});
+test('EBUK-03 clothes_shoes exactly £10.00 → £0.30 per-order branch, reg fee half-up 4p = £1.53', () => {
+  const r = calc('ebay_uk', { price: 10, category: 'clothes_shoes' });
+  assert.equal(r.lines[1].amount, $(0.30));
+  assert.equal(r.lines[2].amount, $(0.04));  // 3.5p half-up
+  assert.equal(r.feesTotal, $(1.53));
+  assert.equal(r.netProceeds, $(8.47));
+});
+test('EBUK-04 womens_bags £1,000 → £800 threshold: 12.9% then 7% + £0.40 + £3.50 = £121.10', () => {
+  const r = calc('ebay_uk', { price: 1000, category: 'womens_bags' });
+  assert.equal(r.lines[0].amount, $(117.20)); // 103.20 + 14.00
+  assert.equal(r.feesTotal, $(121.10));
+  assert.equal(r.netProceeds, $(878.90));
+});
+test('EBUK-05 vatOnFees toggle: books £100 fees £10.65 + 20% VAT £2.13 = £12.78', () => {
+  const r = calc('ebay_uk', { price: 100, category: 'books', vatOnFees: true });
+  assert.equal(r.lines[3].label.includes('VAT'), true);
+  assert.equal(r.feesTotal, $(12.78));
+  assert.equal(r.netProceeds, $(87.22));
+});
+test('EBUK-06 trainers item-price threshold: £120 item → 7% (not 11.9%), per-order still charged', () => {
+  const r = calc('ebay_uk', { price: 120, category: 'trainers' });
+  assert.equal(r.lines[0].amount, $(8.40)); // 7% × £120
+  assert.equal(r.feesTotal, $(8.40 + 0.40 + 0.42));
+  const lo = calc('ebay_uk', { price: 99.99, category: 'trainers' });
+  assert.equal(lo.lines[0].amount, $(11.90)); // 11.9% × £99.99 → 1187.88... = 11.88 half-up
+});
+test('EBAU-01 OFFICIAL EXAMPLE Starter/Tier2 $20 → $0.30 + 13.4% = $2.98 (Starter uniform 13.4%)', () => {
+  const r = calc('ebay_au', { price: 20, category: 'tier2', plan: 'starter' });
+  assert.equal(r.lines[0].amount, $(2.68));
+  assert.equal(r.feesTotal, $(2.98));
+  assert.equal(r.netProceeds, $(17.02));
+});
+test('EBAU-02 OFFICIAL EXAMPLE Basic/Tier1 $300 → $0.33 + 8.03% = $24.42', () => {
+  const r = calc('ebay_au', { price: 300, category: 'tier1', plan: 'basic' });
+  assert.equal(r.lines[0].amount, $(24.09));
+  assert.equal(r.feesTotal, $(24.42));
+});
+test('EBAU-03 OFFICIAL EXAMPLE Featured/Tier3 $150 → $0.33 + 11.22% = $17.16', () => {
+  const r = calc('ebay_au', { price: 150, category: 'tier3', plan: 'featured' });
+  assert.equal(r.feesTotal, $(17.16));
+});
+test('EBAU-04 OFFICIAL EXAMPLE Anchor/Tier4 $5,200 → 11.11% ≤$4,000 + 2.75% over + $0.33 = $477.73', () => {
+  const r = calc('ebay_au', { price: 5200, category: 'tier4', plan: 'anchor' });
+  assert.equal(r.lines[0].amount, $(477.40)); // 444.40 + 33.00
+  assert.equal(r.feesTotal, $(477.73));
+  assert.equal(r.netProceeds, $(4722.27));
+});
+test('EBAU-05 over-threshold + plan interaction: Basic/Tier2 $6,000 → 11.44% ≤4k + 2.75% over + $0.33 = $512.93', () => {
+  const r = calc('ebay_au', { price: 6000, category: 'tier2', plan: 'basic' });
+  assert.equal(r.lines[0].amount, $(512.60)); // 457.60 + 55.00
+  assert.equal(r.feesTotal, $(512.93));
+});
+test('PPUK-01 £100 G&S domestic → 2.9% + £0.30 = £3.20', () => {
+  const r = calc('paypal_uk', { price: 100 });
+  assert.equal(r.feesTotal, $(3.20));
+  assert.equal(r.netProceeds, $(96.80));
+});
+test('PPUK-02 £100 international: EEA sender +1.29% → £4.49; other sender +1.99% → £5.19', () => {
+  assert.equal(calc('paypal_uk', { price: 100, international: true, senderRegion: 'eea' }).feesTotal, $(4.49));
+  assert.equal(calc('paypal_uk', { price: 100, international: true }).feesTotal, $(5.19)); // default = other
+});
+test('PPAU-01 A$100 G&S domestic → 2.90% + A$0.30 = A$3.20; international +1.00% → A$4.20', () => {
+  assert.equal(calc('paypal_au', { price: 100 }).feesTotal, $(3.20));
+  assert.equal(calc('paypal_au', { price: 100, international: true }).feesTotal, $(4.20));
+});
+test('PPAU-02 micropayments A$8 → 5.00% + A$0.05 = A$0.45 (breaks even vs standard well below US $26.67)', () => {
+  const r = calc('paypal_au', { price: 8, method: 'micropayments' });
+  assert.equal(r.feesTotal, $(0.45));
+  assert.equal(r.netProceeds, $(7.55));
+});

@@ -1,5 +1,5 @@
 /* SellFee Calculator — fee engine (pure, integer-cents, zero DOM)
- * Data source: data/feerates.v2026.10.3.json (R7 contract moshu-contract-v1 §3)
+ * Data source: data/feerates.v2026.11.0.json (R7 contract moshu-contract-v1 §3; UK/AU namespaces R17b)
  * Canonical math (contract §3.2):
  *   order_total  = price + handling + buyer shipping + sales tax
  *   net_proceeds = price + buyer shipping − seller fees (tax is pass-through)
@@ -242,6 +242,119 @@
     lines.push({ label: 'Payment processing ' + pct(pp.rate) + ' + ' + fmt(toCents(pp.fixed)), amount: hu((price + shipping + tax) * pp.rate) + toCents(pp.fixed), source: src(pp) });
     const feesTotal = lines.reduce((a, l) => a + l.amount, 0);
     return { lines, feesTotal, orderTotal: price + shipping + tax, netProceeds: price + shipping - feesTotal, currency: M.currency };
+  };
+
+/* ===================== eBay UK / eBay AU (R17b, feerate-db v2026.11.0) =====================
+ * Same integer-cents math as the US calculator; regional differences:
+ *  - ebay_uk: business sellers; per-order £0.30/£0.40 (£10 dual tier, same shape as US),
+ *    plus a mandatory 0.35% regulatory operating fee on every order; category table is
+ *    the full 48-row UK table (ex-VAT — VAT never mixed into base rates; optional
+ *    vatOnFees toggle adds one 20% line on the fee subtotal). Trainers threshold tests
+ *    the ITEM selling price (not order total).
+ *  - ebay_au: Pro-plan matrix — FVF rate and fixed order fee both vary by plan
+ *    (starter/basic/featured/anchor); per-item marginal tiers with a reduced rate on the
+ *    portion above A$4,000. Published rates are GST-INCLUSIVE (no extra line).
+ */
+  const curFmt = (sym) => (c) => (c < 0 ? '-' + sym : sym) + (Math.abs(c) / 100).toFixed(2);
+
+  calculators.ebay_uk = function (P, inp) {
+    const gbp = curFmt('£');
+    const price = toCents(inp.price || 0), shipping = toCents(inp.shipping || 0), tax = toCents(inp.tax || 0);
+    const orderTotal = price + shipping + tax;
+    const cat = P.categories[inp.category] ? inp.category : 'everything_else';
+    const C = P.categories[cat];
+    const lines = [];
+    const S = src(C, P.name + ': fees for business sellers (official)');
+
+    if (C.special_dual_tier) {
+      const d = C.special_dual_tier;
+      // UK trainers: threshold tests the ITEM selling price, per-order fee NOT waived
+      const base = d.threshold_base === 'item_selling_price' ? price : orderTotal;
+      const r = base >= toCents(d.threshold) ? d.at_or_above.rate : d.below.rate;
+      lines.push({ label: 'Final value fee — ' + pct(r) + ' (' + C.label.split(' (')[0] + ', item price ' + (base >= toCents(d.threshold) ? '≥' : '<') + ' ' + gbp(toCents(d.threshold)) + ')', amount: hu(orderTotal * r), source: S });
+    } else {
+      const r = tierRate(C.fvf_tiers, orderTotal);
+      lines.push({ label: 'Final value fee — ' + C.label.split(' (')[0] + ' ' + pct(r) + (C.fvf_tiers.length > 1 ? ' (marginal tiers)' : ''), amount: tieredFeeCents(orderTotal, C.fvf_tiers), source: S });
+    }
+
+    const po = P.per_order_fee;
+    const perOrder = orderTotal <= toCents(po.tiers[0].up_to) ? po.tiers[0].fee : po.tiers[1].fee;
+    lines.push({ label: 'Per-order fee (order ' + (orderTotal <= toCents(po.tiers[0].up_to) ? '≤' : '>') + ' ' + gbp(toCents(po.tiers[0].up_to)) + ')', amount: toCents(perOrder), source: src(po) });
+
+    const rof = P.regulatory_operating_fee;
+    lines.push({ label: 'Regulatory operating fee ' + pct(rof.rate), amount: hu(orderTotal * rof.rate), note: 'UK-specific, charged on every business sale', source: src(rof) });
+
+    for (const sId of (inp.surcharges || [])) {
+      const s = (P.surcharges || []).find(x => x.id === sId);
+      if (s) lines.push({ label: s.label + ' (' + pct(s.rate) + ')', amount: hu(orderTotal * s.rate), source: src(s) });
+    }
+
+    let feesTotal = lines.reduce((a, l) => a + l.amount, 0);
+    if (inp.vatOnFees) {
+      const vatCents = hu(feesTotal * P.vat.rate);
+      lines.push({ label: 'VAT on seller fees ' + pct(P.vat.rate) + ' (business, ex-VAT rates)', amount: vatCents, note: 'UK business fee rates are exclusive of VAT; reclaimable if VAT-registered', source: src(P.vat) });
+      feesTotal += vatCents;
+    }
+    return { lines, feesTotal, orderTotal, netProceeds: price + shipping - feesTotal, currency: P.currency };
+  };
+
+  calculators.ebay_au = function (P, inp) {
+    const aud = curFmt('A$');
+    const price = toCents(inp.price || 0), shipping = toCents(inp.shipping || 0), tax = toCents(inp.tax || 0);
+    const orderTotal = price + shipping + tax;
+    const planId = P.plans.some(p => p.id === inp.plan) ? inp.plan : P.default_plan;
+    const plan = P.plans.find(p => p.id === planId);
+    const cat = P.categories[inp.category] ? inp.category : 'tier2';
+    const C = P.categories[cat];
+    const lines = [];
+
+    if (C.fee !== undefined) { // flat-fee category (Services)
+      lines.push({ label: C.label + ' — flat fee', amount: toCents(C.fee), source: src(C) });
+    } else if (C.rate !== undefined) { // flat-rate category (NFT), all plans
+      lines.push({ label: 'Final value fee — ' + C.label.split(' — ')[0] + ' ' + pct(C.rate), amount: hu(orderTotal * C.rate), note: 'all Pro plans', source: src(C) });
+    } else {
+      const rate = C.rates_by_plan[planId];
+      const tiers = [{ up_to: C.over_threshold, rate }, { rate: plan.over_4000_rate }];
+      lines.push({ label: 'Final value fee — ' + C.label.split(' — ')[0] + ' ' + pct(rate) + (orderTotal > toCents(C.over_threshold) ? ' then ' + pct(plan.over_4000_rate) + ' above ' + aud(toCents(C.over_threshold)) : '') + ' (' + plan.label + ')', amount: tieredFeeCents(orderTotal, tiers), note: 'GST-inclusive published rate; per-item marginal tiers', source: src(C) });
+    }
+    lines.push({ label: 'Fixed order fee (' + plan.label + ')', amount: toCents(plan.fixed_order_fee), source: src(plan) });
+
+    for (const sId of (inp.surcharges || [])) {
+      const s = (P.surcharges || []).find(x => x.id === sId);
+      if (s) lines.push({ label: s.label + ' (' + pct(s.rate) + ')', amount: hu(orderTotal * s.rate), source: src(s) });
+    }
+
+    const feesTotal = lines.reduce((a, l) => a + l.amount, 0);
+    return { lines, feesTotal, orderTotal, netProceeds: price + shipping - feesTotal, currency: P.currency };
+  };
+
+/* ===================== PayPal UK / PayPal AU (R17b) =====================
+ * Same shape as the US paypal calculator; UK cross-border is two-band by
+ * sender region (EEA +1.29% / other +1.99%), AU is a flat +1.00%.
+ */
+  calculators.paypal_uk = function (P, inp) {
+    const gbp = curFmt('£');
+    const amount = toCents((inp.price || 0) + (inp.shipping || 0));
+    const _f = P.fees.find(x => x.id === (inp.method || 'goods_services')) || P.fees[0];
+    const lines = [{ label: _f.label.split('(')[0].trim() + ' ' + pct(_f.rate) + (_f.fixed ? ' + ' + gbp(toCents(_f.fixed)) : '') + ' — UK domestic', amount: hu(amount * _f.rate) + toCents(_f.fixed || 0), source: src(_f) }];
+    if (inp.international) {
+      const cb = (P.cross_border_surcharge || []).find(x => x.id === (inp.senderRegion === 'eea' ? 'sender_eea' : 'sender_other'));
+      if (cb) lines.push({ label: cb.label + ' ' + pct(cb.rate), amount: hu(amount * cb.rate), source: src(cb) });
+    }
+    const feesTotal = lines.reduce((a, l) => a + l.amount, 0);
+    return { lines, feesTotal, orderTotal: amount, netProceeds: amount - feesTotal, currency: P.currency };
+  };
+  calculators.paypal_au = function (P, inp) {
+    const aud = curFmt('A$');
+    const amount = toCents((inp.price || 0) + (inp.shipping || 0));
+    const _f = P.fees.find(x => x.id === (inp.method || 'goods_services')) || P.fees[0];
+    const lines = [{ label: _f.label.split('(')[0].trim() + ' ' + pct(_f.rate) + (_f.fixed ? ' + ' + aud(toCents(_f.fixed)) : '') + ' — AU domestic', amount: hu(amount * _f.rate) + toCents(_f.fixed || 0), source: src(_f) }];
+    if (inp.international) {
+      const cb = (P.cross_border_surcharge || [])[0];
+      if (cb) lines.push({ label: cb.label + ' ' + pct(cb.rate), amount: hu(amount * cb.rate), source: src(cb) });
+    }
+    const feesTotal = lines.reduce((a, l) => a + l.amount, 0);
+    return { lines, feesTotal, orderTotal: amount, netProceeds: amount - feesTotal, currency: P.currency };
   };
 
 /* ===================== Shopify (store-platform reference, R14a) =====================
