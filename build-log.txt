@@ -68,3 +68,15 @@ R18b 2026-10-20 — R17b 数据已回填（commit 未含：本条为工作树提
 - build.mjs：UKAU_LIVE gate（SFC_UKAU=1；占位符/缺命名空间硬失败）、UKAU-ON/OFF 注释块、GEOCHIPS 渲染（US|UK|AU chips）、hreflang 三页互指（仅 live 时）、dist 全清重建（防 flag 状态残留部署）。
 - 入口：home matrix +PayPal 卡（原卡改 eBay + PayPal）、home 国别行、compare eBay 行 UK/AU 注记、桥页双向强链、footer Tools +PayPal alone、mobile nav +PayPal。sitemap 19（uk/au live 时 21）。
 - 测试 83/83（新增 paypal-geo.test.mjs 11 项：PP-01..04 / GEO-01..04 / WK-01..03）。三视口 320/390/1280 零溢出。本次部署仅 paypal 页（UKAU gate off）。
+
+R18c 2026-10-20 10:22 CST — UKAU 闸门开 + 全量 21 URL 上线。commit 9e3bac1，Worker Version c6a48b4e-340e-4991-a217-f19491746cf9。
+- build.mjs：UKAU_LIVE 默认 true（SFC_UKAU=0 为回滚开关）；闸门硬失败检查（{R17b} 占位/缺 ebay_uk/ebay_au 命名空间）保留。build:strict OK — 21 页 + sitemap 21 URL，pendingVerify 0，fees v2026.11.0 data_hash 5d1361f1146e；tests 83/83。
+- 三视口溢出（本地静态服务 + CDP）：/uk/ /au/ 320/390/1280 全部 scrollWidth ≤ innerWidth，零溢出。
+- 生产六项实测（sellfeecalculator.com）：
+  ① /ebay-fee-calculator/uk/ 200 "eBay Fee Calculator UK – Exact Fees in £ by Category & Seller Type"；/au/ 200 "eBay Fee Calculator Australia – Category-Accurate Fees in A$"
+  ② sitemap.xml 21 <loc>（含 uk/au）
+  ③ hreflang 三页互指各 4 条（en / en-GB / en-AU / x-default），canonicalBase 全 https
+  ④ 币种运行时验证：uk 输入 100 → "£88.35 of £100.00"（FVF 10.9% -£10.90）；au → "A$86.30 of A$100.00"（Tier 2 13.4% -A$13.40）
+  ⑤ geo 回归：生产响应头 x-sfc-geo: US、__SFC_GEO__ 注入 1 处；UK/EU 分支仅 Plausible 由单测覆盖 — GEO-01 GB→GA4 denied / GEO-02 EU 集合 / GEO-03 非EU GA4 allowed / GEO-04 缺码默认拒绝 / WK-01 GB→__SFC_GEO__="GB"+X-SFC-Geo / WK-02 US+空串 / WK-03 非 HTML 不注入（83/83 内全绿）
+  ⑥ geo-chips 三页各 1 处，US|UK|AU 互链（当前页 aria-current="page" class="on"）
+- IndexNow 全量 21 URL（生产 sitemap 提取）：api.indexnow.org/indexnow 200 + www.bing.com/indexnow 200（key 7c68599a…，keyLocation 200）。
