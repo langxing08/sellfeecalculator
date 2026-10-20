@@ -1,5 +1,5 @@
 {
-  "schema_version": "v2026.11.0",
+  "schema_version": "v2026.11.1",
   "generated_at": "2026-10-20",
   "currency_default": "USD",
   "conventions": {
@@ -36,6 +36,11 @@
       "date": "2026-10-20",
       "version": "v2026.11.0",
       "changes": "R17b UK/AU namespaces (schema-compatible with v2026.10.3, adds country/currency dimension): eBay UK (business full 48-category FVF table ex-VAT + £0.30/£0.40 per-order dual tier + 0.35% regulatory operating fee + 3-band international fee + Shop listing-fee tiers; private sellers sell free with 3% intl fee, VAT/GST kept as separate vat fields), eBay AU (Pro 4-plan x 4-tier FVF matrix incl GST with Starter uniform 13.4%, over-$4,000 marginal 2.5%/2.75%, $0.30/$0.33 fixed order fee, free-selling tier <=AU$25k/12mo at 0%; matrix cross-checked against all 4 official worked examples; non-Pro international sales fee % NOT FOUND - recorded as note, no value), PayPal UK (G&S 2.9%+£0.30, cross-border +1.29% EEA/+1.99% other, FX 3% above base) and PayPal AU (2.90%+A$0.30, cross-border +1.00%, FX 4.0% payer-side/3.0% other, micropayments 5%+A$0.05). All values from official pages only, each with URL + verified_date 2026-10-20. No US-market rate values changed."
+    },
+    {
+      "version": "v2026.11.1",
+      "date": "2026-10-20",
+      "changes": "R20b: added etsy_uk namespace for /etsy-fee-calculator/uk/ — listing $0.20 USD (FX-converted), transaction 6.5% (item+postage+gift wrap), payment processing 4% + £0.20 GBP (order total incl. postage + applicable tax; page updated 2026-10-20), UK Regulatory Operating fee 0.48% (item+postage+gift wrap; page updated 2026-10-17), Offsite Ads 15%/12% with USD $100 cap, currency conversion 2.5%, UK VAT 20% as separate optional field (charged only without VAT ID; statutory rate anchored to gov.uk — Etsy pages publish no number), Etsy Plus $10 USD/mo. NOT PUBLISHED (recorded, not modelled): UK set-up fee amount. No US-market rate values changed."
     }
   ],
   "platforms": {
@@ -2375,6 +2380,121 @@
       "notes": [
         "CFSGPDS prevails over the page on inconsistency (page-declared)."
       ]
+    },
+    "etsy_uk": {
+      "name": "Etsy UK",
+      "country": "UK",
+      "currency": "GBP",
+      "official_url": "https://help.etsy.com/hc/en-gb/articles/115014483627-What-are-the-Fees-and-Taxes-for-Selling-on-Etsy",
+      "verified_date": "2026-10-20",
+      "note": "UK sellers with UK bank account. Fixed fees (listing, Etsy Plus, Offsite Ads thresholds/cap) are USD-denominated and converted at market rate; FX disclosed per line. VAT never mixed into base rates (decision #15).",
+      "listing_fee": {
+        "fee": 0.2,
+        "currency": "USD",
+        "condition": "Charged at listing (auto-renew $0.20; multi-quantity $0.20 per additional item sold; private listing charged only on sale). USD-denominated, converted to GBP at market rate.",
+        "source": {
+          "official_url": "https://help.etsy.com/hc/en-gb/articles/115014483627-What-are-the-Fees-and-Taxes-for-Selling-on-Etsy",
+          "verified_date": "2026-10-20"
+        }
+      },
+      "transaction_fee": {
+        "rate": 0.065,
+        "base": "order total in listing currency: item price + postage + gift wrap (excludes tax collected by Etsy)",
+        "source": {
+          "official_url": "https://help.etsy.com/hc/en-gb/articles/115014483627-What-are-the-Fees-and-Taxes-for-Selling-on-Etsy",
+          "verified_date": "2026-10-20"
+        }
+      },
+      "payment_processing": {
+        "rate": 0.04,
+        "fixed": 0.2,
+        "currency": "GBP",
+        "base": "total sale price incl. postage and applicable sales tax",
+        "vat_note": "Official page: processing fees are subject to VAT where applicable",
+        "source": {
+          "official_url": "https://help.etsy.com/hc/en-gb/articles/115015628847-What-are-Payment-Processing-Fees-for-Selling-on-Etsy",
+          "verified_date": "2026-10-20",
+          "page_updated_at": "2026-10-20T08:24:43Z"
+        }
+      },
+      "regulatory_operating_fee": {
+        "rate": 0.0048,
+        "base": "item price + postage + gift wrap (excludes tax collected by Etsy)",
+        "condition": "UK-specific; charged on every order; subject to VAT where applicable",
+        "source": {
+          "official_url": "https://help.etsy.com/hc/en-gb/articles/1500011073202-What-is-a-Regulatory-Operating-Fee",
+          "verified_date": "2026-10-20",
+          "page_updated_at": "2026-10-17T19:21:24Z"
+        }
+      },
+      "offsite_ads": {
+        "tiers": [
+          {
+            "id": "below_10k",
+            "rate": 0.15,
+            "condition": "trailing 365-day sales < $10,000 USD; seller can opt out"
+          },
+          {
+            "id": "at_or_above_10k",
+            "rate": 0.12,
+            "condition": ">= $10,000 USD, mandatory, never reverts"
+          }
+        ],
+        "cap_per_order": 100.0,
+        "cap_currency": "USD",
+        "cap_note": "Cap is USD-denominated; GBP amount floats with market FX — no official GBP cap published",
+        "base": "attributed order total",
+        "source": {
+          "official_url": "https://help.etsy.com/hc/en-gb/articles/115014483627-What-are-the-Fees-and-Taxes-for-Selling-on-Etsy",
+          "verified_date": "2026-10-20"
+        }
+      },
+      "currency_conversion": {
+        "rate": 0.025,
+        "condition": "listing currency differs from payment bank account currency",
+        "source": {
+          "official_url": "https://help.etsy.com/hc/en-gb/articles/115014483627-What-are-the-Fees-and-Taxes-for-Selling-on-Etsy",
+          "verified_date": "2026-10-20"
+        }
+      },
+      "vat": {
+        "rate": 0.2,
+        "applies_to": "seller fees: transaction, payment processing, regulatory operating fee, listing, subscriptions, Offsite Ads",
+        "condition": "Charged when no UK VAT ID submitted; with VAT ID on file Etsy does not charge VAT on seller fees (invoice only). Etsy page states \"VAT may vary\" without a number — 20% anchored to the UK government official page (standard rate).",
+        "source": {
+          "official_url": "https://www.gov.uk/vat-rates",
+          "verified_date": "2026-10-20",
+          "etsy_policy_url": "https://help.etsy.com/hc/en-gb/articles/360040584433-How-VAT-Is-Collected-on-Seller-Fees"
+        }
+      },
+      "etsy_plus": {
+        "fee_per_month": 10.0,
+        "currency": "USD",
+        "note": "15 listing credits + $5 Etsy Ads credit, use-it-or-lose-it; USD-denominated, converted at market rate",
+        "source": {
+          "official_url": "https://help.etsy.com/hc/en-gb/articles/360001589928-What-is-Etsy-Plus",
+          "verified_date": "2026-10-20"
+        }
+      },
+      "square_offline": {
+        "note": "In-person Square sales NOT synced from Etsy inventory: $0.20 per transaction. Synced Square in-person sales: no Etsy transaction/processing fee.",
+        "source": {
+          "official_url": "https://help.etsy.com/hc/en-gb/articles/115014483627-What-are-the-Fees-and-Taxes-for-Selling-on-Etsy",
+          "verified_date": "2026-10-20"
+        }
+      },
+      "setup_fee": {
+        "status": "NOT_PUBLISHED",
+        "note": "One-time set-up fee amount varies by location and is only displayed/charged during shop onboarding — no official page publishes per-country amounts. Not modelled as a numeric line."
+      },
+      "deposit_fee": {
+        "status": "NOT_APPLICABLE",
+        "note": "Official deposit-fee table covers 9 countries (Indonesia, Israel, Malaysia, Mexico, Morocco, Philippines, South Africa, Türkiye, Vietnam); UK not listed.",
+        "source": {
+          "official_url": "https://help.etsy.com/hc/en-gb/articles/360002120927-What-is-Etsy-Payments",
+          "verified_date": "2026-10-20"
+        }
+      }
     }
   },
   "pending_verification": [],

@@ -1,5 +1,5 @@
 /* SellFee Calculator — fee engine (pure, integer-cents, zero DOM)
- * Data source: data/feerates.v2026.11.0.json (R7 contract moshu-contract-v1 §3; UK/AU namespaces R17b)
+ * Data source: data/feerates.v2026.11.1.json (R7 contract moshu-contract-v1 §3; UK/AU namespaces R17b; etsy_uk R20b)
  * Canonical math (contract §3.2):
  *   order_total  = price + handling + buyer shipping + sales tax
  *   net_proceeds = price + buyer shipping − seller fees (tax is pass-through)
@@ -244,7 +244,7 @@
     return { lines, feesTotal, orderTotal: price + shipping + tax, netProceeds: price + shipping - feesTotal, currency: M.currency };
   };
 
-/* ===================== eBay UK / eBay AU (R17b, feerate-db v2026.11.0) =====================
+/* ===================== eBay UK / eBay AU (R17b, feerate-db v2026.11.1) =====================
  * Same integer-cents math as the US calculator; regional differences:
  *  - ebay_uk: business sellers; per-order £0.30/£0.40 (£10 dual tier, same shape as US),
  *    plus a mandatory 0.35% regulatory operating fee on every order; category table is
@@ -355,6 +355,48 @@
     }
     const feesTotal = lines.reduce((a, l) => a + l.amount, 0);
     return { lines, feesTotal, orderTotal: amount, netProceeds: amount - feesTotal, currency: P.currency };
+  };
+
+/* ===================== Etsy UK (R20b, feerate-db v2026.11.1) =====================
+ * Same integer-pence math as the US etsy calculator; UK differences:
+ *  - payment processing 4% + £0.20 (base incl. postage + applicable tax)
+ *  - mandatory Regulatory Operating fee 0.48% on item + postage + gift wrap
+ *  - fixed fees are USD-denominated (listing $0.20, Offsite Ads $10k thresholds /
+ *    $100 cap) — converted at market FX; engine shows 1:1 GBP estimate + disclosure
+ *  - VAT 20% on seller fees ONLY when no UK VAT ID on file — optional toggle line,
+ *    never mixed into base rates (decision #15); statutory rate anchored to gov.uk
+ *  - optional 2.5% currency-conversion line (listing currency ≠ bank currency)
+ */
+  calculators.etsy_uk = function (P, inp) {
+    const gbp = curFmt('£');
+    const price = toCents(inp.price || 0), shipping = toCents(inp.shipping || 0), tax = toCents(inp.tax || 0);
+    const lines = [];
+    lines.push({ label: 'Listing fee', amount: toCents(P.listing_fee.fee), note: '$0.20 USD charged, converted to GBP at market rate — 20p shown as estimate', source: src(P.listing_fee) });
+    const txnBase = price + shipping; // item + postage + gift wrap; excludes Etsy-collected buyer tax
+    lines.push({ label: 'Transaction fee ' + pct(P.transaction_fee.rate), amount: hu(txnBase * P.transaction_fee.rate), note: 'base: item + postage + gift wrap', source: src(P.transaction_fee) });
+    const pp = P.payment_processing;
+    const procBase = price + shipping + tax;
+    lines.push({ label: 'Payment processing ' + pct(pp.rate) + ' + ' + gbp(toCents(pp.fixed)), amount: hu(procBase * pp.rate) + toCents(pp.fixed), note: 'base: order total incl. postage + applicable tax', source: src(pp) });
+    const rof = P.regulatory_operating_fee;
+    lines.push({ label: 'Regulatory operating fee ' + pct(rof.rate), amount: hu(txnBase * rof.rate), note: 'UK-specific, charged on every order; subject to VAT', source: src(rof) });
+    if (inp.offsiteAds) {
+      const oa = P.offsite_ads;
+      const rate = inp.offsiteAdsRate === '12' ? oa.tiers[1].rate : oa.tiers[0].rate;
+      const raw = hu(txnBase * rate);
+      const capped = Math.min(raw, toCents(oa.cap_per_order));
+      lines.push({ label: 'Offsite Ads ' + pct(rate) + (capped < raw ? ' (capped at $100 USD/order)' : ''), amount: capped, note: 'USD-denominated fee ($10k/365d thresholds, $100 cap) — GBP shown as 1:1 estimate, actual varies with FX', source: src(oa) });
+    }
+    if (inp.currencyConversion) {
+      const cc = P.currency_conversion;
+      lines.push({ label: 'Currency conversion ' + pct(cc.rate), amount: hu((price + shipping) * cc.rate), note: 'listing currency ≠ payment bank currency', source: src(cc) });
+    }
+    let feesTotal = lines.reduce((a, l) => a + l.amount, 0);
+    if (inp.vatOnFees) {
+      const vatCents = hu(feesTotal * P.vat.rate);
+      lines.push({ label: 'VAT on seller fees ' + pct(P.vat.rate), amount: vatCents, note: 'applies when no UK VAT ID on file; VAT-registered sellers are not charged (invoice only)', source: src(P.vat) });
+      feesTotal += vatCents;
+    }
+    return { lines, feesTotal, orderTotal: price + shipping + tax, netProceeds: price + shipping - feesTotal, currency: P.currency };
   };
 
 /* ===================== Shopify (store-platform reference, R14a) =====================

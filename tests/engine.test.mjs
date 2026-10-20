@@ -496,3 +496,54 @@ test('PPAU-02 micropayments A$8 → 5.00% + A$0.05 = A$0.45 (breaks even vs stan
   assert.equal(r.feesTotal, $(0.45));
   assert.equal(r.netProceeds, $(7.55));
 });
+
+/* ---------- O · R20b etsy_uk namespace (ETUK hand-worked; facts moce-etsyuk-facts-v1.md) ----------
+ * Sources (all verified 2026-10-20):
+ *  - help.etsy.com/hc/en-gb/articles/115014483627 (fees overview: $0.20 listing USD, 6.5% txn,
+ *    Offsite Ads 15%/12% $100 USD cap, 2.5% FX)
+ *  - help.etsy.com/hc/en-gb/articles/115015628847 (processing by bank country: UK 4% + £0.20 GBP;
+ *    page updated 2026-10-20) — UK Regulatory Operating fee 0.48% (articles/1500011073202,
+ *    updated 2026-10-17) — VAT 20% statutory (gov.uk/vat-rates; Etsy pages publish no number)
+ * Hand-work: £20 item + £3 postage → listing 20p + txn 6.5%×2300=150p + proc 4%×2300+20=112p
+ * + reg fee 0.48%×2300=11p = 293p = £2.93. $() = pence here. */
+test('ETUK-01 £20 + £3 postage → 20p + 6.5% + (4%+£0.20) + 0.48% reg = £2.93 fees, £20.07 net', () => {
+  const r = calc('etsy_uk', { price: 20, shipping: 3 });
+  assert.equal(r.lines[0].amount, $(0.20));
+  assert.equal(r.lines[1].amount, $(1.50));   // 149.5p half-up
+  assert.equal(r.lines[2].amount, $(1.12));   // 92p + 20p
+  assert.equal(r.lines[3].amount, $(0.11));   // 11.04p half-up
+  assert.equal(r.feesTotal, $(2.93));
+  assert.equal(r.netProceeds, $(20.07));
+});
+test('ETUK-02 vatOnFees toggle (no UK VAT ID): £2.93 fees + 20% VAT 59p = £3.52', () => {
+  const r = calc('etsy_uk', { price: 20, shipping: 3, vatOnFees: true });
+  assert.equal(r.lines[4].label.includes('VAT'), true);
+  assert.equal(r.feesTotal, $(3.52));
+  assert.equal(r.netProceeds, $(19.48));
+});
+test('ETUK-03 Offsite Ads 15% (sales < $10k/365d): +£3.45 → £6.38 total', () => {
+  const r = calc('etsy_uk', { price: 20, shipping: 3, offsiteAds: true });
+  assert.equal(r.lines[4].amount, $(3.45));
+  assert.equal(r.feesTotal, $(6.38));
+});
+test('ETUK-04 Offsite Ads 12% + $100 USD cap: £900 + £50 → ads capped £100.00, fees £204.71, net £745.29', () => {
+  const r = calc('etsy_uk', { price: 900, shipping: 50, offsiteAds: true, offsiteAdsRate: '12' });
+  assert.equal(r.lines[4].amount, $(100.00)); // raw 12%×£950 = £114.00 > $100 cap (1:1 estimate, FX-disclosed)
+  assert.equal(r.lines[4].label.includes('capped'), true);
+  assert.equal(r.feesTotal, $(61.75 + 38.20 + 4.56 + 0.20 + 100.00));
+  assert.equal(r.netProceeds, $(745.29));
+});
+test('ETUK-05 Etsy-collected buyer tax widens ONLY processing base: £20 + £3 + £4 tax → fees £3.09', () => {
+  const r = calc('etsy_uk', { price: 20, shipping: 3, tax: 4 });
+  assert.equal(r.lines[1].amount, $(1.50));   // txn base excludes buyer tax
+  assert.equal(r.lines[2].amount, $(1.28));   // 4%×£27 + £0.20
+  assert.equal(r.lines[3].amount, $(0.11));   // reg-fee base excludes buyer tax
+  assert.equal(r.feesTotal, $(3.09));
+  assert.equal(r.orderTotal, $(27.00));
+  assert.equal(r.netProceeds, $(19.91));
+});
+test('ETUK-06 currency-conversion toggle 2.5% (listing currency ≠ bank currency): +58p → £3.51', () => {
+  const r = calc('etsy_uk', { price: 20, shipping: 3, currencyConversion: true });
+  assert.equal(r.lines[4].amount, $(0.58));   // 57.5p half-up
+  assert.equal(r.feesTotal, $(3.51));
+});
