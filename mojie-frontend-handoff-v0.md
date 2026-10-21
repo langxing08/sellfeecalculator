@@ -98,3 +98,14 @@ cd dist && python3 -m http.server 4173   # 或 npx wrangler dev（含 worker 逻
 3. Privacy/Terms/Contact 待老板定稿
 4. `wrangler dev` 下 worker 路径（301/waitlist API）未冒烟（headless 冒烟跑在静态服务器上）；部署预览后补验 /api/waitlist 429/蜜罐行为
 5. 域名 sellfeecalculator.com DNS 接入留 R11
+
+---
+
+## R20 增补（2026-10-21，墨界）
+
+- 数据：`data/feerates.v2026.11.3.json`（唯一档；schema_version 已对齐 v2026.11.3；store_tiers=R20e）。site.config `version: v2026.11.3`。
+- 新路由 7：`/ebay-vs-poshmark-vs-mercari/`（cmp 预筛 resale4）、`/ebay-fee-calculator/trading-cards/`（calc 预置 collectible_cards）、`/etsy-1099-k/`、`/poshmark-1099/`、`/ebay-store-fees/`（article LD）、`/etsy-fee-calculator/uk/`（etsy_uk calc）、`/etsy-pricing-template/`（howto LD；waitlist feature `etsy-pricing-template`）。sitemap 21→28。
+- hreflang 双簇：ebay（en/en-GB/en-AU/x-default，随 UKAU_LIVE）+ etsy（en/en-GB/x-default，无条件）；`<!--ETCHIPS-->` 渲染 Etsy US|UK。
+- 构建闸门：etsy UK 页含 `{R20b}` 或缺 `etsy_uk` → FAIL；store 页含 `{R20e}/{moce}` 或缺 `store_tiers` → FAIL。
+- worker 白名单：SOURCE_WHITELIST +7 新路由、FEATURE_WHITELIST +`etsy-pricing-template`（与 waitlist.js SOURCE_PAGES lockstep，测试锁定）。
+- 遗留：mob-r20-content-v1.md 逐段文案回填（小卡）；store 档入引擎（compare/计算器仍非店费率，store 页/methodology 已声明）；部署另开卡（build:strict 已绿）。

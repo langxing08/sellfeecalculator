@@ -8,8 +8,12 @@ const SOURCE_WHITELIST = new Set([
   '/poshmark-fee-calculator/', '/mercari-fee-calculator/', '/ebay-paypal-fee-calculator/',
   '/paypal-fee-calculator/', '/ebay-fee-calculator/uk/', '/ebay-fee-calculator/au/',
   '/ebay-1099-k/', '/compare/', '/ebay-spreadsheet-template/', '/methodology/', '/changelog/',
+  // R20d new routes — keep in lockstep with waitlist.js SOURCE_PAGES + build.mjs routes
+  '/ebay-vs-poshmark-vs-mercari/', '/ebay-fee-calculator/trading-cards/',
+  '/etsy-1099-k/', '/poshmark-1099/', '/etsy-fee-calculator/uk/',
+  '/etsy-pricing-template/', '/ebay-store-fees/',
 ]);
-const FEATURE_WHITELIST = new Set(['fee-alert', 'template-download']); // §5.2 — exactly two
+const FEATURE_WHITELIST = new Set(['fee-alert', 'template-download', 'etsy-pricing-template']); // §5.2 — two at birth, +etsy template R20d
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const MAX_BODY = 8 * 1024;
 

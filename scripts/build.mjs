@@ -111,6 +111,32 @@ if (UKAU_LIVE) {
   }
 }
 
+/* ---------- R20d gates: etsy-UK page + store-fees page (outline §6/§4) ----------
+ * ⑥ /etsy-fee-calculator/uk/ must carry real etsy_uk numbers ({R20b:…} banned);
+ * ④ /ebay-store-fees/ must carry the verified store-subscription numbers
+ *   ({R20e}/{moce:store-tiers} banned, needs feerates v2026.11.2+).
+ * US rates can never silently stand in for UK — hard FAIL, same shape as the UKAU gate. */
+{
+  const etsyUkBody = readFileSync(path.join(ROOT, 'src/pages', 'etsy-fee-calculator-uk.html'), 'utf8');
+  if (/\{R20b[^}]*\}/i.test(etsyUkBody)) {
+    console.error('BUILD FAIL: etsy-fee-calculator-uk.html still contains {R20b:…} placeholders — backfill from feerates etsy_uk before building (outline §6 gate)');
+    process.exit(1);
+  }
+  if (!fees.platforms.etsy_uk) {
+    console.error('BUILD FAIL: etsy UK page built but feerates lacks the etsy_uk namespace (needs v2026.11.1+)');
+    process.exit(1);
+  }
+  const storeBody = readFileSync(path.join(ROOT, 'src/pages', 'ebay-store-fees.html'), 'utf8');
+  if (/\{(R20e|moce)[^}]*\}/i.test(storeBody)) {
+    console.error('BUILD FAIL: ebay-store-fees.html still contains {R20e}/{moce:store-tiers} placeholders — backfill from feerates ebay.store_tiers (v2026.11.3) before building');
+    process.exit(1);
+  }
+  if (!fees.platforms.ebay.store_tiers) {
+    console.error('BUILD FAIL: ebay-store-fees page built but feerates lacks ebay.store_tiers (needs v2026.11.3+)');
+    process.exit(1);
+  }
+}
+
 /* ---------- routes ---------- */
 const verifiedAt = latestVerified(fees); // max verified_date across rules
 function latestVerified(f) {
@@ -123,12 +149,19 @@ const routes = [
   { r: '/', body: 'home.html', title: 'eBay Fee Calculator 2026 – Category-Accurate, Source-Linked', desc: 'Calculate exact eBay seller fees by category and price tier — per-order fees, thresholds, and every rate linked to its official source. Verified Oct 2026.', nav: null, calc: true, wa: true },
   { r: '/ebay-fee-calculator/', body: 'ebay-fee-calculator.html', title: 'eBay Seller Fee Calculator – Exact FVF by Category & Price Tier', desc: 'Exact final value fee for your category and price tier — including the $0.30/$0.40 per-order fee and the $2,000 / $5,000 / $1,000 thresholds most calculators miss.', nav: 'ebay-fee-calculator', calc: true, wa: true, crumb: ['Tools', 'eBay Fee Calculator'] },
   { r: '/ebay-profit-calculator/', body: 'ebay-profit-calculator.html', title: 'eBay Profit Calculator – Net Payout After All Fees, Costs & Shipping', desc: 'See true profit after eBay fees, shipping, and item cost. Same sourced rates as our fee calculator, with margin and break-even math.', nav: null, calc: true, wa: true, crumb: ['Tools', 'eBay Profit Calculator'] },
-  { r: '/etsy-fee-calculator/', body: 'etsy-fee-calculator.html', title: 'Etsy Fee Calculator – Listing, Transaction, Processing & Offsite Ads', desc: 'The full Etsy fee stack in one calculation: $0.20 listing, 6.5% transaction, 3% + $0.25 processing, and the Offsite Ads 15%/12% tiers with the $100 cap.', nav: null, calc: true, wa: true, crumb: ['Tools', 'Etsy Fee Calculator'] },
+  { r: '/etsy-fee-calculator/', body: 'etsy-fee-calculator.html', title: 'Etsy Fee Calculator – Listing, Transaction, Processing & Offsite Ads', desc: 'The full Etsy fee stack in one calculation: $0.20 listing, 6.5% transaction, 3% + $0.25 processing, and the Offsite Ads 15%/12% tiers with the $100 cap.', nav: null, calc: true, wa: true, crumb: ['Tools', 'Etsy Fee Calculator'], hreflang: 'en' },
+  { r: '/etsy-fee-calculator/uk/', body: 'etsy-fee-calculator-uk.html', title: 'Etsy Fee Calculator UK – Exact Fees in £ by Category', desc: 'UK Etsy fee calculator: listing, transaction and processing fees in pounds, Offsite Ads explained, worked £ example. Free and source-linked.', nav: null, calc: true, wa: true, crumb: ['Tools', 'Etsy Fee Calculator UK'], hreflang: 'en-GB' },
   { r: '/poshmark-fee-calculator/', body: 'poshmark-fee-calculator.html', title: 'Poshmark Fee Calculator – $2.95 or 20%, See What You Keep', desc: 'Poshmark charges a flat $2.95 under $15 and 20% at $15 and up. One input, exact payout, sourced from Poshmark\u2019s official fee page.', nav: null, calc: true, wa: true, crumb: ['Tools', 'Poshmark Fee Calculator'] },
   { r: '/mercari-fee-calculator/', body: 'mercari-fee-calculator.html', title: 'Mercari Fee Calculator – Flat 10% Under the New Fee Structure', desc: 'Mercari\u2019s 2025 fee structure is a flat 10% selling fee — no payment processing fee. See old vs new and the buyer-side 3.6% protection fee.', nav: null, calc: true, wa: true, crumb: ['Tools', 'Mercari Fee Calculator'] },
   { r: '/ebay-paypal-fee-calculator/', body: 'ebay-paypal-fee-calculator.html', title: 'eBay + PayPal Fee Calculator – Both Fee Stacks, Side by Side', desc: 'eBay orders pay one final value fee — but off-eBay PayPal Goods & Services charges 2.99% with no fixed fee. Calculate both stacks correctly.', nav: null, calc: true, wa: true, crumb: ['Tools', 'eBay + PayPal Fee Calculator'] },
   { r: '/paypal-fee-calculator/', body: 'paypal-fee-calculator.html', title: 'PayPal Fee Calculator – Goods & Services, International, Exact Rates', desc: 'US PayPal goods & services is 2.99% with no fixed fee; cross-border adds 1.50% plus a 3–4% currency spread on your own amounts. Official sources, verified Oct 2026.', nav: null, calc: true, wa: true, fx: true, crumb: ['Tools', 'PayPal Fee Calculator'] },
   { r: '/ebay-1099-k/', body: 'ebay-1099-k.html', title: 'eBay 1099-K Thresholds 2026 – The $600 Rumor vs the Real Rules', desc: 'For 2025 and 2026 the federal 1099-K threshold is over $20,000 AND over 200 transactions. The $600 rule was repealed — but you still report income without a 1099-K.', nav: 'ebay-1099-k', crumb: ['Resources', 'eBay 1099-K'] },
+  { r: '/etsy-1099-k/', body: 'etsy-1099-k.html', title: 'Etsy 1099-K Thresholds 2026 – $600 Rumor vs Real Rules', desc: 'Does Etsy send a 1099-K? The real 2026 federal threshold is $20,000 AND 200 transactions, not $600. What counts, where to find it, what you owe either way.', nav: null, crumb: ['Resources', 'Etsy 1099-K'] },
+  { r: '/poshmark-1099/', body: 'poshmark-1099.html', title: 'Poshmark 1099 Thresholds 2026 – Forms, Limits, Real Rules', desc: 'When does Poshmark send a 1099-K? The 2026 federal threshold is $20,000 and 200 transactions, not $600. Limits, forms, state rules, what you report anyway.', nav: null, crumb: ['Resources', 'Poshmark 1099'] },
+  { r: '/ebay-vs-poshmark-vs-mercari/', body: 'ebay-vs-poshmark-vs-mercari.html', title: 'eBay vs Poshmark vs Mercari – Which Takes Less? 4 Ways', desc: 'Compare eBay, Poshmark, Mercari and Depop fees on your exact price: same item, four real payout lines, verified 2026 rates. See who takes less.', nav: null, cmp: true, wa: true, crumb: ['Compare', 'eBay vs Poshmark vs Mercari'] },
+  { r: '/ebay-fee-calculator/trading-cards/', body: 'ebay-fee-calculator-trading-cards.html', title: 'eBay Trading Cards Fee Calculator – Pokemon & Sports Cards', desc: 'eBay fee calculator preset for trading cards: 13.25% to $7,500, then 2.35%, plus the $0.40 per-order fee. Exact net payout for Pokemon and sports cards.', nav: null, calc: true, wa: true, crumb: ['Tools', 'eBay Trading Cards'] },
+  { r: '/etsy-pricing-template/', body: 'etsy-pricing-template.html', title: 'Free Etsy Pricing Template – Fee & Profit Spreadsheet', desc: 'Free Etsy pricing spreadsheet: build your price from materials, labour and Etsy\u2019s full fee stack. Excel and Google Sheets, yours for an email.', nav: null, crumb: ['Resources', 'Etsy Pricing Template'], howto: true },
+  { r: '/ebay-store-fees/', body: 'ebay-store-fees.html', title: 'eBay Store Fees 2026 – Subscription Tiers & Break-Even', desc: 'eBay store subscription tiers compared: monthly cost, final value fee discounts, and the break-even monthly sales where a store pays for itself. Verified 2026.', nav: null, crumb: ['Resources', 'eBay Store Fees'], article: true },
   { r: '/compare/', body: 'compare.html', title: 'Marketplace Fee Comparison – 8 Marketplaces + Your Store', desc: 'One input, true payout across eBay, Etsy, Poshmark, Mercari, PayPal, Whatnot, StockX, Depop — plus your own Shopify store with subscription amortized.', nav: 'compare', calc: true, wa: true, crumb: ['Compare', 'Marketplace Fee Comparison'] },
   { r: '/ebay-fees-vs-own-website/', body: 'ebay-fees-vs-own-website.html', title: 'eBay Fees vs Your Own Website: Real Costs Compared (2026)', desc: 'Line-by-line: eBay\'s 13.6% + $0.40 per order vs a Shopify store\'s $39/mo + 2.9% + 30¢. Break-even math, decision tree, all rates source-linked and verified Oct 2026.', nav: 'own-site', crumb: ['Resources', 'eBay Fees vs Your Own Website'] },
   { r: '/ebay-fees-vs-shopify/', body: 'ebay-fees-vs-shopify.html', title: 'eBay Fees vs Shopify Fees – Same Sale, Side by Side (2026)', desc: 'A $50 sale costs $7.20 in eBay fees, $1.75 in Shopify card fees — plus the plan. Five price points, break-even orders, every rate source-linked.', nav: null, crumb: ['Compare', 'eBay Fees vs Shopify'] },
@@ -147,17 +180,28 @@ if (UKAU_LIVE) {
 }
 
 /* ---------- shared chrome ---------- */
-/* hreflang alternates for the ebay-fee-calculator cluster (R18b, outline §0.2).
- * Emitted only on routes carrying r.hreflang, i.e. only while UKAU_LIVE. */
-function hreflangTags(r) {
-  if (!r.hreflang) return '';
-  const cluster = [
+/* hreflang clusters (outline §0.2).
+ * eBay cluster: emitted only on routes carrying r.hreflang, i.e. only while UKAU_LIVE.
+ * Etsy cluster (R20d, outline §6): US page is en + x-default, UK page en-GB —
+ * both unconditional (the etsy_uk namespace gate lives above). */
+const HREFLANG_CLUSTERS = [
+  { prefix: '/ebay-fee-calculator', alternates: [
     { p: '/ebay-fee-calculator/', h: 'en' },
     { p: '/ebay-fee-calculator/uk/', h: 'en-GB' },
     { p: '/ebay-fee-calculator/au/', h: 'en-AU' },
     { p: '/ebay-fee-calculator/', h: 'x-default' },
-  ];
-  return cluster.map(c => `<link rel="alternate" hreflang="${c.h}" href="${cfg.canonicalBase}${c.p}">`).join('\n') + '\n';
+  ] },
+  { prefix: '/etsy-fee-calculator', alternates: [
+    { p: '/etsy-fee-calculator/', h: 'en' },
+    { p: '/etsy-fee-calculator/uk/', h: 'en-GB' },
+    { p: '/etsy-fee-calculator/', h: 'x-default' },
+  ] },
+];
+function hreflangTags(r) {
+  if (!r.hreflang) return '';
+  const c = HREFLANG_CLUSTERS.find(x => r.r === x.prefix + '/' || r.r.startsWith(x.prefix + '/'));
+  if (!c) return '';
+  return c.alternates.map(a => `<link rel="alternate" hreflang="${a.h}" href="${cfg.canonicalBase}${a.p}">`).join('\n') + '\n';
 }
 
 function head(r) {
@@ -273,11 +317,12 @@ function footer() {
 }
 
 function scripts(r) {
-  const feesInline = r.calc ? '<script>window.__FEES__=' + feesStr + ';</script>' : '';
-  const engine = r.calc ? '<script src="' + assets['engine.js'] + '"></script>' : '';
+  const toolish = r.calc || r.cmp; // any page with an interactive fee tool needs the dataset + engine
+  const feesInline = toolish ? '<script>window.__FEES__=' + feesStr + ';</script>' : '';
+  const engine = toolish ? '<script src="' + assets['engine.js'] + '"></script>' : '';
   const calc = r.calc && r.r !== '/compare/' ? '<script src="' + assets['calculator.js'] + '"></script>' : '';
-  const cmp = r.r === '/compare/' ? '<script src="' + assets['compare.js'] + '"></script>' : '';
-  const hist = r.calc ? '<script src="' + assets['history.js'] + '"></script>' : '';
+  const cmp = (r.cmp || r.r === '/compare/') ? '<script src="' + assets['compare.js'] + '"></script>' : '';
+  const hist = toolish ? '<script src="' + assets['history.js'] + '"></script>' : '';
   const fx = r.fx ? '<script src="' + assets['paypal-fx.js'] + '"></script>' : '';
   return `
 <script>window.__SFC_PROD_HOST__=${JSON.stringify(cfg.prodHost)};window.__SFC_GA4__=${JSON.stringify(cfg.ga4Id)};window.__SFC_PLAUSIBLE__=${JSON.stringify(cfg.plausibleDomain)};window.__SFC_PLAUSIBLE_SRC__=${JSON.stringify(cfg.plausibleScriptUrl||'')};window.__SFC_VERSION__=${JSON.stringify(cfg.version)};</script>
@@ -327,6 +372,26 @@ function orgLd() {
     name: cfg.siteName, url: cfg.canonicalBase + '/',
   };
 }
+/* R20d ④: Article ld for the store-fees decision guide (no tool → no WebApplication) */
+function articleLd(r) {
+  return {
+    '@context': 'https://schema.org', '@type': 'Article',
+    headline: r.title.split('–')[0].trim(),
+    url: cfg.canonicalBase + r.r,
+    publisher: { '@type': 'Organization', name: cfg.siteName },
+    datePublished: '2026-10-21',
+  };
+}
+/* R20d ⑦: HowTo ld for the Etsy pricing template page (outline §7.3) */
+const ETSY_HOWTO_LD = {
+  '@context': 'https://schema.org', '@type': 'HowTo',
+  name: 'How to price Etsy items in 3 steps',
+  step: [
+    { '@type': 'HowToStep', name: 'Add up your costs', text: 'Materials plus labour (hours × hourly rate) plus any other per-item costs.' },
+    { '@type': 'HowToStep', name: 'Set your target profit', text: 'Decide the profit you want to keep per item before fees.' },
+    { '@type': 'HowToStep', name: 'Back out the list price', text: 'Price = (costs + target profit + $0.45 fixed fees) ÷ (1 − 0.095), where 9.5% is Etsy\'s 6.5% transaction + 3% processing slice.' },
+  ],
+};
 
 /* ---------- build pages ---------- */
 /* US|UK|AU country chips — the single linking surface for the calculator cluster
@@ -337,6 +402,17 @@ function geoChips(current) {
     { k: 'UK', p: '/ebay-fee-calculator/uk/' },
     { k: 'AU', p: '/ebay-fee-calculator/au/' },
   ];
+  return chipsHtml(items, current);
+}
+/* R20d ⑥: US|UK chips for the Etsy calculator cluster (same pattern, two markets) */
+function etsyChips(current) {
+  const items = [
+    { k: 'US', p: '/etsy-fee-calculator/' },
+    { k: 'UK', p: '/etsy-fee-calculator/uk/' },
+  ];
+  return chipsHtml(items, current);
+}
+function chipsHtml(items, current) {
   return '<div class="geo-chips" aria-label="Country">\n    '
     + items.map(i => `<a href="${i.p}"${i.k === current ? ' class="on" aria-current="page"' : ''}>${i.k}</a>`).join('')
     + '\n  </div>';
@@ -373,12 +449,18 @@ for (const r of routes) {
   if (body.includes('<!--GEOCHIPS-->')) {
     body = body.replace('<!--GEOCHIPS-->', UKAU_LIVE ? geoChips('US') : '');
   }
+  // R20d: <!--ETCHIPS--> renders the Etsy US|UK switch on the US etsy page (unconditional — cluster live at birth)
+  if (body.includes('<!--ETCHIPS-->')) {
+    body = body.replace('<!--ETCHIPS-->', etsyChips('US'));
+  }
   // R14c: site-wide result-area CTA copy (moyin-bridge-outline §5) — one replace,
   // takes effect on the 7 calculator pages (compare itself is worded in its own body)
   if (r.calc && r.r !== '/compare/') body = body.replace(/ 8 platforms/g, ' 8 marketplaces + your own store');
   const lds = [breadcrumbLd(r)];
   const fq = faqLd(body); if (fq) lds.push(fq);
   if (r.wa) lds.push(webAppLd(r));
+  if (r.article) lds.push(articleLd(r));
+  if (r.howto) lds.push(ETSY_HOWTO_LD);
   if (r.r === '/') lds.push(orgLd());
   const ld = '<script type="application/ld+json">' + lds.map(l => JSON.stringify(l)).join('\n</script>\n<script type="application/ld+json">') + '</script>';
   const out = head(r) + ld + header(r.nav) + '<main class="wrap">' + body + '</main>' + footer() + scripts(r);

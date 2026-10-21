@@ -1,0 +1,132 @@
+<div class="crumbs"><a href="/">Home</a> › Tools › Etsy Fee Calculator › UK</div>
+  <h1>Etsy Fee Calculator UK</h1>
+  <p class="hero-sub">Exact Etsy fees in £ for UK sellers — listing, transaction, payment processing and the 0.48% regulatory operating fee most calculators miss. With Offsite Ads, VAT on fees and currency conversion as optional lines.</p>
+  <div style="margin:10px 0 18px"><span class="page-badge">✓ Rates verified 2026-10-20 · v2026.11.3 — <a href="/methodology/">how we verify</a></span></div>
+
+  <div class="geo-chips" aria-label="Country">
+    <a href="/etsy-fee-calculator/">US</a><a href="/etsy-fee-calculator/uk/" class="on" aria-current="page">UK</a>
+  </div>
+
+  <section class="card calc-card" aria-label="Calculator" data-calculator="etsy_uk" data-history-ui>
+    <div class="calc-grid">
+      <div class="field">
+        <label for="uk-sale">Sale price (item) £</label>
+        <input class="inp" id="uk-sale" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="50.00" data-in="price">
+      </div>
+      <div class="field">
+        <label for="uk-ship">Postage charged to buyer £ <span class="hint">included in fee bases</span></label>
+        <input class="inp" id="uk-ship" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="4.00" data-in="shipping">
+      </div>
+      <div class="field span2" style="display:flex; align-items:center; gap:10px">
+        <input type="checkbox" id="uk-oa" data-check="offsite-ads" style="width:18px;height:18px;accent-color:var(--keep)">
+        <label for="uk-oa" style="margin:0; font-size:13.5px">Offsite Ads sale <span class="hint">adds 15%/12% — capped at $100 USD per order</span></label>
+        <select class="inp" id="uk-oa-rate" data-offsite-rate style="width:auto; min-width:200px">
+          <option value="15" selected>&lt; $10k sales / 365d — 15%</option>
+          <option value="12">≥ $10k sales / 365d — 12%</option>
+        </select>
+      </div>
+      <div class="field span2" style="display:flex; align-items:center; gap:10px">
+        <input type="checkbox" id="uk-cc" data-check="currency-conversion" style="width:18px;height:18px;accent-color:var(--keep)">
+        <label for="uk-cc" style="margin:0; font-size:13.5px">Currency conversion <span class="hint">listing currency ≠ bank currency — adds 2.5%</span></label>
+      </div>
+      <div class="field span2" style="display:flex; align-items:center; gap:10px">
+        <input type="checkbox" id="uk-vat" data-check="vat-on-fees" style="width:18px;height:18px;accent-color:var(--keep)">
+        <label for="uk-vat" style="margin:0; font-size:13.5px">No UK VAT ID on file <span class="hint">adds 20% VAT on the fee subtotal</span></label>
+      </div>
+    </div>
+    <div class="result-card">
+      <div class="result-head">
+        <strong style="font-size:14px" data-result-head>Results</strong>
+        <span class="chip-verify">Verified 2026-10-20 ↗</span>
+      </div>
+      <table class="fee-lines">
+        <thead><tr><th>Fee line</th><th style="width:110px">Amount</th></tr></thead>
+        <tbody>
+          <tr><td class="c-name">Listing fee <span class="srcline">— <a href="https://help.etsy.com/hc/en-gb/articles/115014483627-What-are-the-Fees-and-Taxes-for-Selling-on-Etsy" target="_blank" rel="noopener">Etsy UK: fees &amp; taxes (official)</a><span class="chip-verify">Verified 2026-10-20 ↗</span></span></td><td class="c-amt fee-amt">−£0.20</td></tr>
+          <tr><td class="c-name">Transaction fee 6.5% <span class="srcline">— <a href="https://help.etsy.com/hc/en-gb/articles/115014483627-What-are-the-Fees-and-Taxes-for-Selling-on-Etsy" target="_blank" rel="noopener">Etsy UK: fees &amp; taxes (official)</a><span class="chip-verify">Verified 2026-10-20 ↗</span></span></td><td class="c-amt fee-amt">−£3.51</td></tr>
+          <tr><td class="c-name">Payment processing 4% + £0.20 <span class="srcline">— <a href="https://help.etsy.com/hc/en-gb/articles/115014483627-What-are-the-Fees-and-Taxes-for-Selling-on-Etsy" target="_blank" rel="noopener">Etsy UK: fees &amp; taxes (official)</a><span class="chip-verify">Verified 2026-10-20 ↗</span></span></td><td class="c-amt fee-amt">−£2.36</td></tr>
+          <tr><td class="c-name">Regulatory operating fee 0.48% <span class="srcline">— <a href="https://help.etsy.com/hc/en-gb/articles/115014483627-What-are-the-Fees-and-Taxes-for-Selling-on-Etsy" target="_blank" rel="noopener">Etsy UK: fees &amp; taxes (official)</a><span class="chip-verify">Verified 2026-10-20 ↗</span></span></td><td class="c-amt fee-amt">−£0.26</td></tr>
+        <tr class="fee-total"><td class="c-name fee-total-lbl">Fees total</td><td class="c-amt fee-total-amt">−£6.33</td></tr>
+        </tbody>
+      </table>
+      <div class="net-row"><span class="lbl">You keep</span><span class="val">£47.67 <small>of £54.00</small></span></div>
+    </div>
+    <div class="cta-compare">
+      <div><div class="t">Selling on eBay UK too?</div>
+      <div class="d">The full table covers 8 marketplaces + your own store, one input.</div></div>
+      <a class="btn" href="/compare/">Compare platforms →</a>
+    </div>
+    <p class="errline">Fees change — <a href="#" data-waitlist-open="fee-alert">get an email when they do</a> · Found an error? <a href="mailto:contact@sellfeecalculator.com">Report it</a></p>
+  </section>
+
+  <div class="geo-answer">
+    <span class="k">Quick answer — the full UK stack on a £50 sale + £4 postage</span>
+    UK Etsy sellers pay <strong>£0.20 listing</strong> (USD-denominated, converted), <strong>6.5% transaction</strong>, <strong>4% + £0.20 payment processing</strong>, and a <strong>0.48% regulatory operating fee</strong> — £6.33 total on that order, keeping £47.67. If you have no UK VAT ID on file, add <strong>20% VAT on those fees</strong>. <a href="https://help.etsy.com/hc/en-gb/articles/115014483627-What-are-the-Fees-and-Taxes-for-Selling-on-Etsy" target="_blank" rel="noopener">Etsy UK: fees &amp; taxes (official) ↗</a> <span class="chip-verify">Verified 2026-10-20 ↗</span>
+  </div>
+
+  <h2>Every UK fee line</h2>
+  <div class="tbl-wrap"><table class="data num">
+    <thead><tr><th>Fee</th><th>Rate</th><th>Charged on</th><th>Verified</th></tr></thead>
+    <tbody>
+      <tr><td>Listing fee</td><td>$0.20 (≈£0.20)</td><td>per listing, 4 months</td><td><span class="chip-verify">2026-10-20 ↗</span></td></tr>
+      <tr><td>Transaction fee</td><td>6.5%</td><td>item + postage + gift wrap</td><td><span class="chip-verify">2026-10-20 ↗</span></td></tr>
+      <tr><td>Payment processing</td><td>4% + £0.20</td><td>order total incl. postage + applicable tax</td><td><span class="chip-verify">2026-10-20 ↗</span></td></tr>
+      <tr><td>Regulatory operating fee</td><td>0.48%</td><td>item + postage + gift wrap — UK-specific, every order</td><td><span class="chip-verify">2026-10-20 ↗</span></td></tr>
+      <tr><td>Offsite Ads (if applicable)</td><td>15% / 12%</td><td>ads-attributed orders; cap $100 USD per order</td><td><span class="chip-verify">2026-10-20 ↗</span></td></tr>
+      <tr><td>Currency conversion (if applicable)</td><td>2.5%</td><td>listing currency ≠ bank currency</td><td><span class="chip-verify">2026-10-20 ↗</span></td></tr>
+      <tr><td>VAT on seller fees</td><td>20%</td><td>fee subtotal — only when no UK VAT ID on file</td><td><span class="chip-verify">2026-10-20 ↗</span></td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Worked example — £50 item + £4 postage</h2>
+  <div class="tbl-wrap"><table class="data num">
+    <thead><tr><th>Line</th><th>Math</th><th>Amount</th></tr></thead>
+    <tbody>
+      <tr><td>Listing fee</td><td>$0.20 converted, 1:1 estimate</td><td>£0.20</td></tr>
+      <tr><td>Transaction 6.5%</td><td>£54.00 × 6.5%</td><td>£3.51</td></tr>
+      <tr><td>Processing 4% + £0.20</td><td>£54.00 × 4% + £0.20</td><td>£2.36</td></tr>
+      <tr><td>Regulatory operating 0.48%</td><td>£54.00 × 0.48%</td><td>£0.26</td></tr>
+      <tr><td><strong>Fees total</strong></td><td></td><td><strong>£6.33</strong></td></tr>
+      <tr><td><strong>You keep</strong></td><td>£54.00 − £6.33</td><td><strong>£47.67</strong></td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Offsite Ads explained</h2>
+  <p>Offsite Ads is Etsy's retargeting program: when a buyer clicks an Etsy ad on Google or elsewhere and buys from you within 30 days, that sale carries an extra fee — <strong>15%</strong> if you made under $10k in the past 365 days, <strong>12%</strong> at or above it, <strong>capped at $100 USD per order</strong>. The toggle above adds the line; the fee applies only to ads-attributed sales, not your whole shop.</p>
+
+  <h2>VAT on fees — the toggle that shouldn't be a surprise</h2>
+  <p>Because Etsy's UK entity bills fees under UK VAT rules, sellers <strong>without a UK VAT ID on file pay 20% VAT on top of every seller fee</strong>. VAT-registered businesses add their VAT number in Etsy's billing settings and instead receive VAT invoices — no VAT charged. The toggle above adds the 20% line on the fee subtotal; it never touches the base rates. Statutory rate per <a href="https://www.gov.uk/vat-rates" target="_blank" rel="noopener">gov.uk ↗</a>.</p>
+
+  <h2>Currency conversion</h2>
+  <p>If your listing currency differs from your payment bank currency (say, listing in GBP, banking in EUR), Etsy applies a <strong>2.5% conversion</strong> on the deposit. The optional toggle adds the line so cross-border sellers see the true net.</p>
+
+  <h2>UK vs US — what differs</h2>
+  <div class="tbl-wrap"><table class="data num">
+    <thead><tr><th>Fee line</th><th>US</th><th>UK</th></tr></thead>
+    <tbody>
+      <tr><td>Listing fee</td><td>$0.20</td><td>$0.20 (≈£0.20 converted)</td></tr>
+      <tr><td>Transaction fee</td><td>6.5%</td><td>6.5%</td></tr>
+      <tr><td>Payment processing</td><td>3% + $0.25</td><td><strong>4% + £0.20</strong></td></tr>
+      <tr><td>Regulatory operating fee</td><td>—</td><td><strong>0.48%</strong></td></tr>
+      <tr><td>VAT on seller fees</td><td>—</td><td>20% without UK VAT ID</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">Same fee names, different numbers — a US calculator's totals are wrong for a UK shop. <a href="/etsy-fee-calculator/">US version →</a></p>
+
+  <div class="ad-slot" data-slot="after-content" style="margin-top:20px"></div>
+
+  <h2>FAQ</h2>
+  <section class="faq">
+    <details open><summary>How much does Etsy take per sale in the UK?</summary><p>On a typical order: £0.20 listing + 6.5% transaction + 4% + £0.20 processing + 0.48% regulatory operating fee — about 12% all-in before Offsite Ads and VAT. Run your exact numbers above.</p></details>
+    <details><summary>What is the regulatory operating fee?</summary><p>A UK-specific 0.48% charge on item + postage + gift wrap, applied to every order. It exists to cover UK regulatory costs and is easy to miss when pricing.</p></details>
+    <details><summary>Do I pay VAT on Etsy fees?</summary><p>Yes — 20% on top of seller fees — unless you have a UK VAT ID on file with Etsy, in which case fees are invoiced without VAT added. The calculator toggle covers both cases.</p></details>
+    <details><summary>Why is the listing fee in dollars?</summary><p>Etsy denominates listing fees (and Offsite Ads thresholds) in USD even for UK shops; the £0.20 shown is a 1:1 estimate and your actual statement varies slightly with FX.</p></details>
+    <details><summary>Does Etsy UK charge a payment processing fee on postage?</summary><p>Yes — the 4% + £0.20 processing fee applies to the full order total including postage, while the transaction and regulatory fees apply to item + postage + gift wrap.</p></details>
+    <details><summary>Is this the same as the US Etsy calculator?</summary><p>The structure mirrors it, but processing (4% + £0.20 vs 3% + $0.25), the regulatory operating fee and VAT-on-fees make UK totals different. <a href="/etsy-fee-calculator/">US version →</a></p></details>
+  </section>
+
+  <div class="cta-compare">
+    <div><div class="t">Price for profit, not guesswork</div>
+    <div class="d">Free UK-friendly pricing template: costs in, list price out, every fee line accounted for.</div></div>
+    <a class="btn" href="/etsy-pricing-template/">Get the free template →</a>
+  </div>

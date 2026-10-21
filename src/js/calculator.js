@@ -67,6 +67,10 @@
     if (checks['international'] && checks['international'].checked) v.international = true;
     if (checks['flex'] && checks['flex'].checked) v.flex = true;
     if (checks['insertion'] && checks['insertion'].checked) v.insertionBeyondFree = true;
+    // R20d ⑥: UK-calculator toggles — wire the checkboxes the engine already understands
+    // (also fixes the dormant vat-on-fees check on the eBay UK page, live since R18b)
+    if (checks['vat-on-fees'] && checks['vat-on-fees'].checked) v.vatOnFees = true;
+    if (checks['currency-conversion'] && checks['currency-conversion'].checked) v.currencyConversion = true;
     for (const id of ['below-standard', 'very-high-inad', 'international-fee']) {
       const c = root.querySelector('[data-surcharge="' + id + '"]');
       if (c && c.checked) v.surcharges.push(id === 'international-fee' ? 'international' : id);

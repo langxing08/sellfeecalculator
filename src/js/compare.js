@@ -9,6 +9,15 @@
   const sortBtns = Array.from(root.querySelectorAll('.seg [data-sort]'));
   let sortBy = 'payout'; // payout desc (default) | fees asc
 
+  /* R20d ①: platform preset for the vs-decision page (/ebay-vs-poshmark-vs-mercari/).
+   * data-preset="resale4" keeps the same engine rows but renders only the four
+   * resale platforms — component trim, no new engine dimension (outline §1.1). */
+  const PRESET = root.getAttribute('data-preset');
+  const PRESET_ROWS = PRESET === 'resale4' ? { 'eBay': 1, 'Poshmark': 1, 'Mercari': 1, 'Depop': 1 } : null;
+  const EMPTY_MSG = PRESET === 'resale4'
+    ? 'Enter a sale price to compare all four platforms.'
+    : 'Enter a sale price to compare 8 marketplaces + your own store.';
+
   const whatnotCatFor = {
     'collectible_cards': 'tcg', 'coins': 'coins',
     'womens_bags': 'fashion', 'jewelry': 'fashion', 'athletic_shoes': 'fashion',
@@ -47,6 +56,7 @@
   function computeAll(inp) {
     const rows = [];
     const push = function (platform, sub, calc, extra) {
+      if (PRESET_ROWS && !PRESET_ROWS[platform]) return; // preset: skip off-preset platforms
       let r;
       try { r = FeeEngine.calc(calc.platform, FEES, calc.inputs); } catch (e) { console.error(e); return; }
       rows.push({ platform: platform, sub: sub, result: r, extra: extra || {}, payout: r.netProceeds - FeeEngine.toCents(inp.cost || 0) });
@@ -60,7 +70,7 @@
     push('StockX', 'verified marketplace', { platform: 'stockx', inputs: { price: inp.price, level: inp.stockxLevel } }, { link: '/compare/#stockx' });
     push('Depop', 'US default', { platform: 'depop', inputs: { price: inp.price, shipping: inp.shipping, market: inp.depopMarket } }, { link: '/compare/#depop' });
     // R14c row 9 — Your own store (Shopify Basic); FeeEngine.ownStore (not FeeEngine.calc)
-    if (FEES.platforms.shopify) {
+    if (FEES.platforms.shopify && !PRESET_ROWS) {
       try {
         const os = FeeEngine.ownStore(FEES, {
           price: inp.price, shipping: inp.shipping,
@@ -87,7 +97,7 @@
     clearTimeout(renderT);
     renderT = setTimeout(function () {
       const inp = inputs();
-      if (!(inp.price > 0)) { list.innerHTML = '<p class="hist-empty">Enter a sale price to compare 8 marketplaces + your own store.</p>'; return; }
+      if (!(inp.price > 0)) { list.innerHTML = '<p class="hist-empty">' + EMPTY_MSG + '</p>'; return; }
       const rows = computeAll(inp);
       rows.sort(function (a, b) { return sortBy === 'payout' ? b.payout - a.payout : a.result.feesTotal - b.result.feesTotal; });
       // R14c: own-store row below its break-even order count sinks to the bottom (outline §5)

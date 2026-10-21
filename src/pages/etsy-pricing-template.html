@@ -1,0 +1,74 @@
+<div class="crumbs"><a href="/">Home</a> › Resources › Etsy Pricing Template</div>
+  <h1>Free Etsy Pricing Template</h1>
+  <p class="hero-sub">Costs in, list price out. The spreadsheet back-calculates your price from materials, labour, target profit and Etsy's full fee stack — so the fee is built in, not discovered later.</p>
+  <div style="margin:10px 0 18px"><span class="page-badge">✓ Rates verified Oct 17, 2026 · v2026.11.3 — <a href="/methodology/">how we verify</a></span></div>
+
+  <div class="geo-answer">
+    <span class="k">Quick answer — the formula the template runs</span>
+    <strong>List price = (materials + labour + other costs + target profit + $0.45) ÷ (1 − 0.095)</strong> — where 9.5% is Etsy's 6.5% transaction + 3% processing slice, and $0.45 is the $0.20 listing + $0.25 processing fixed part. Price this way and your fees are already paid: whatever lands in the denominator is exactly what Etsy takes. <a href="https://www.etsy.com/legal/fees" target="_blank" rel="noopener">Etsy: fees (official) ↗</a> <span class="chip-verify">Verified 2026-10-17 ↗</span>
+  </div>
+
+  <div class="grid grid-2" style="margin-top:12px">
+    <div>
+      <h2>How it works — 3 steps</h2>
+      <div class="tbl-wrap"><table class="data">
+        <thead><tr><th>Step</th><th>What you fill in</th></tr></thead>
+        <tbody>
+          <tr><td><strong>1. Add up your costs</strong></td><td>Materials + labour (hours × rate) + other per-item costs</td></tr>
+          <tr><td><strong>2. Set your target profit</strong></td><td>What you want to keep per item before fees</td></tr>
+          <tr><td><strong>3. Read your list price</strong></td><td>The formula cell does the rest — fees included</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">The formula mirrors the calculator on this site: same sourced rates, same rounding, one click between "what I keep" and "what I list".</p>
+
+      <h2>Worked example</h2>
+      <div class="tbl-wrap"><table class="data num">
+        <thead><tr><th>Line</th><th>Amount</th></tr></thead>
+        <tbody>
+          <tr><td>Materials</td><td>$22.00</td></tr>
+          <tr><td>Labour (0.75h × $24/h)</td><td>$18.00</td></tr>
+          <tr><td>Target profit</td><td>$10.00</td></tr>
+          <tr><td><strong>List price = (22 + 18 + 10 + 0.45) ÷ 0.905</strong></td><td><strong>$55.75</strong></td></tr>
+          <tr><td>Etsy fees at $55.75</td><td>$5.74</td></tr>
+          <tr><td><strong>You keep</strong></td><td><strong>$50.01 — costs + profit (±1¢ per-line rounding; $55.74 keeps exactly $50.00)</strong></td></tr>
+        </tbody>
+      </table></div>
+    </div>
+    <div>
+      <div class="card pad" style="position:sticky; top:80px">
+        <h3 style="margin-top:0">Download</h3>
+        <p class="small">Email → instant download (.csv, opens in Excel and Google Sheets). We'll also send one email when fee rates materially change — that's the only email, no newsletter.</p>
+        <div class="card" style="min-height:120px; margin-bottom:14px; display:flex; align-items:center; justify-content:center; border-style:dashed"><span class="note">Template preview — ships the same 3-step formula and fee reference shown on this page.</span></div>
+        <button class="btn" data-waitlist-open="etsy-pricing-template" style="width:100%; justify-content:center">Get the free template</button>
+        <p class="note" style="margin-top:10px">By downloading you agree to receive rate-change alerts. Unsubscribe anytime.</p>
+      </div>
+    </div>
+  </div>
+
+  <h2>The fee stack the template accounts for</h2>
+  <div class="tbl-wrap"><table class="data num">
+    <thead><tr><th>Fee</th><th>Rate</th><th>In the formula?</th></tr></thead>
+    <tbody>
+      <tr><td>Listing fee</td><td>$0.20 per listing</td><td>✓ (the $0.45 fixed part)</td></tr>
+      <tr><td>Transaction fee</td><td>6.5%</td><td>✓ (the 9.5% slice)</td></tr>
+      <tr><td>Payment processing</td><td>3% + $0.25</td><td>✓ (both parts)</td></tr>
+      <tr><td>Offsite Ads</td><td>15% / 12%, capped at $100</td><td>— only on ads-attributed sales; shown as a reference line</td></tr>
+      <tr><td>Shipping</td><td>what you charge</td><td>reference column — fees apply to postage too</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">Full live math per order: <a href="/etsy-fee-calculator/">Etsy fee calculator</a> · UK shops: <a href="/etsy-fee-calculator/uk/">UK rates differ (4% + £0.20, +0.48% regulatory)</a>.</p>
+
+  <h2>Who it's for</h2>
+  <p>Makers who price by feel and discover Etsy's cut at month-end. The template makes the fee a design constraint: you decide the profit, the formula decides the price. If the resulting price feels too high, that's the honest cost of the item — the earlier you see it, the earlier you can rework materials, labour or the product itself.</p>
+
+  <div class="ad-slot" data-slot="after-content" style="margin-top:20px"></div>
+
+  <h2>FAQ</h2>
+  <section class="faq">
+    <details open><summary>Why divide by (1 − 0.095) instead of just adding 9.5%?</summary><p>Etsy's percentage fees are charged on your list price — so the price has to cover the fee on itself. Dividing by (1 − 0.095) solves for that self-referential price in one step. Adding 9.5% the naive way always undershoots.</p></details>
+    <details><summary>Does the template include Offsite Ads?</summary><p>Not in the base formula — Offsite Ads applies only to ads-attributed sales and is capped at $100 per order. The template includes it as a reference line so you can see the worst case on any price.</p></details>
+    <details><summary>Is it really free?</summary><p>Yes — an email gets you the .csv, plus one email if Etsy's rates materially change. No paid tier, no upsell.</p></details>
+    <details><summary>I sell on eBay too — is there a version?</summary><p>The <a href="/ebay-spreadsheet-template/">eBay fee &amp; profit spreadsheet</a> is the sibling template — same idea, eBay's fee table.</p></details>
+  </section>
+
+  <p class="notax">Template output is a pricing aid, not tax advice. Fee rates current as of Oct 17, 2026 and versioned on our <a href="/methodology/">methodology page</a>.</p>

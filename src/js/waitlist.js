@@ -10,7 +10,12 @@
   // C2: source_page enum = 12 real paths (trailing slash, site-wide baseline)
   const SOURCE_PAGES = ['/', '/ebay-fee-calculator/', '/ebay-profit-calculator/', '/etsy-fee-calculator/',
     '/poshmark-fee-calculator/', '/mercari-fee-calculator/', '/ebay-paypal-fee-calculator/', '/ebay-1099-k/',
-    '/compare/', '/ebay-spreadsheet-template/', '/methodology/', '/changelog/'];
+    '/compare/', '/ebay-spreadsheet-template/', '/methodology/', '/changelog/',
+    // R20d new routes (outline §0.1) — keep in lockstep with build.mjs routes + worker SOURCE_WHITELIST
+    '/paypal-fee-calculator/', '/ebay-fee-calculator/uk/', '/ebay-fee-calculator/au/',
+    '/ebay-vs-poshmark-vs-mercari/', '/ebay-fee-calculator/trading-cards/',
+    '/etsy-1099-k/', '/poshmark-1099/', '/etsy-fee-calculator/uk/',
+    '/etsy-pricing-template/', '/ebay-store-fees/'];
 
   function detectSourcePage() {
     let p = location.pathname;
@@ -28,22 +33,29 @@
     overlay.classList.add('open');
     const title = overlay.querySelector('h3');
     const desc = overlay.querySelector('[data-waitlist-desc]');
-    if (title) title.textContent = feature === 'template-download' ? 'Get the free spreadsheet template' : 'Get rate change alerts';
-    if (desc) desc.textContent = feature === 'template-download'
-      ? 'Enter your email and we\u2019ll send the download link. No spam — one template, one email.'
-      : 'Platforms change fees. We re-check the official pages and version every change — you get one email when rates that affect you change.';
+    // R20d ⑦: three features — eBay template, Etsy pricing template, rate alerts
+    const copy = {
+      'template-download': ['Get the free spreadsheet template', 'Enter your email and we\u2019ll send the download link. No spam — one template, one email.'],
+      'etsy-pricing-template': ['Get the free Etsy pricing template', 'Enter your email and we\u2019ll send the download link. No spam — one template, one email.'],
+      'fee-alert': ['Get rate change alerts', 'Platforms change fees. We re-check the official pages and version every change — you get one email when rates that affect you change.'],
+    }[feature] || ['Get rate change alerts', 'Platforms change fees. We re-check the official pages and version every change — you get one email when rates that affect you change.'];
+    if (title) title.textContent = copy[0];
+    if (desc) desc.textContent = copy[1];
     const email = overlay.querySelector('[data-waitlist-email]');
     if (email) setTimeout(function () { email.focus(); }, 60);
   }
   function closeModal() { if (overlay) overlay.classList.remove('open'); }
 
+  function dlKey() { return currentFeature === 'etsy-pricing-template' ? 'sfc.etsytpl.dl' : 'efc.template.dl'; }
+
   Array.from(document.querySelectorAll('[data-waitlist-open]')).forEach(function (b) {
     b.addEventListener('click', function (e) {
       e.preventDefault();
-      if (b.getAttribute('data-waitlist-open') === 'template-download' && sessionStorage.getItem('efc.template.dl')) {
-        downloadTemplate(); return;
+      const f = b.getAttribute('data-waitlist-open');
+      if ((f === 'template-download' || f === 'etsy-pricing-template') && sessionStorage.getItem(f === 'etsy-pricing-template' ? 'sfc.etsytpl.dl' : 'efc.template.dl')) {
+        downloadTemplate(f); return;
       }
-      openModal(b.getAttribute('data-waitlist-open'));
+      openModal(f);
     });
   });
   if (overlay) {
@@ -103,11 +115,11 @@
     }
     if (btn) { btn.disabled = false; btn.textContent = 'Submit'; }
     if (ok) {
-      if (state) { state.className = 'modal-state ok'; state.textContent = currentFeature === 'template-download' ? 'Success — your download is starting.' : 'Success — you\u2019re on the list.'; }
+      if (state) { state.className = 'modal-state ok'; state.textContent = currentFeature === 'fee-alert' ? 'Success — you\u2019re on the list.' : 'Success — your download is starting.'; }
       if (window.sfcTrack) window.sfcTrack('waitlist_submit', { feature: currentFeature, source_page: payload.source_page });
-      if (currentFeature === 'template-download') {
-        sessionStorage.setItem('efc.template.dl', '1');
-        downloadTemplate();
+      if (currentFeature === 'template-download' || currentFeature === 'etsy-pricing-template') {
+        sessionStorage.setItem(dlKey(), '1');
+        downloadTemplate(currentFeature);
       }
       setTimeout(closeModal, 900);
     } else {
@@ -116,8 +128,9 @@
   }
 
   /* ---------- template CSV (client-side Blob, A5) ---------- */
-  function downloadTemplate() {
+  function downloadTemplate(feature) {
     const version = window.__SFC_VERSION__ || (window.__FEES__ && window.__FEES__.schema_version) || '';
+    if (feature === 'etsy-pricing-template') { downloadEtsyTemplate(version); return; }
     const rows = [
       'SellFee Calculator — eBay fee & profit tracking template',
       'Fee data version,' + version + ',Formulas mirror sellfeecalculator.com (same sourced rates)',
@@ -145,12 +158,54 @@
       'Per-order fee,$0.30 (order <= $10) / $0.40 (above)',
       'Insertion fee,250 free listings/month,then $0.35 each',
     ];
+    saveCsv(rows, 'sellfee-ebay-fee-template.csv');
+    if (window.sfcTrack) window.sfcTrack('template_download', { template: 'ebay' });
+  }
+
+  /* R20d ⑦: Etsy pricing template — costs + target profit in, list price out.
+   * Core formula (outline §7.2): list = (cost + profit + $0.45) / (1 − 0.095),
+   * where 9.5% = 6.5% transaction + 3% processing; the 9.5% slice of the price
+   * pays itself because the denominator shrinks the base. */
+  function downloadEtsyTemplate(version) {
+    const rows = [
+      'SellFee Calculator — Etsy pricing template',
+      'Fee data version,' + version + ',Formulas mirror sellfeecalculator.com (same sourced rates)',
+      '',
+      'STEP 1 — COSTS (fill in)',
+      'Materials cost,22.00,Example: blank + thread + label',
+      'Labour (hours x rate),18.00,Example: 0.75h x $24/h',
+      'Other per-item costs,0.00,Packaging, card, thank-you note',
+      '',
+      'STEP 2 — TARGET PROFIT (fill in)',
+      'Target profit per item,10.00,What you keep before fees',
+      '',
+      'STEP 3 — LIST PRICE (formula)',
+      'List price,=(B4+B5+B6+B9+0.45)/(1-0.095),$0.20 listing + $0.25 processing = $0.45 fixed; 9.5% = transaction + processing',
+      'Etsy fees on that price,=0.2+B11*0.065+B11*0.03+0.25,listing + transaction + processing + fixed',
+      'You keep,=B11-B12,Equals materials + labour + other + target profit',
+      '',
+      'CHECK — what each fee does to your price',
+      'Listing fee,$0.20,per listing, 4 months',
+      'Transaction fee,6.5%,of item + shipping',
+      'Payment processing,3% + $0.25,of item + shipping',
+      'Offsite Ads (if applicable),15%,capped at $100 — only on ads-attributed sales',
+      '',
+      'WORKED EXAMPLE (from sellfeecalculator.com)',
+      '$22 materials + $18 labour,$10 target profit',
+      'List price,$55.75,=(22+18+0+10+0.45)/0.905',
+      'Fees,$5.74,0.20 + 6.5% + 3% + 0.25 of 55.75',
+      'You keep,$50.01,costs + target profit (per-line rounding; 55.74 keeps exactly 50.00)',
+    ];
+    saveCsv(rows, 'sellfee-etsy-pricing-template.csv');
+    if (window.sfcTrack) window.sfcTrack('template_download', { template: 'etsy' });
+  }
+
+  function saveCsv(rows, filename) {
     const blob = new Blob([rows.join('\n') + '\n'], { type: 'text/csv' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = 'sellfee-ebay-fee-template.csv';
+    a.download = filename;
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
-    if (window.sfcTrack) window.sfcTrack('template_download');
   }
 })();

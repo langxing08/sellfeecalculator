@@ -1,0 +1,93 @@
+<div class="crumbs"><a href="/">Home</a> › Tools › eBay Trading Cards</div>
+  <h1>eBay Trading Cards Fee Calculator</h1>
+  <p class="hero-sub">Pokemon or sports cards: 13.25% up to $7,500, 2.35% above it, plus the $0.40 per-order fee. Exact payout before you list the slab.</p>
+  <div style="margin:10px 0 18px"><span class="page-badge">✓ Rates verified Oct 21, 2026 · v2026.11.3 — <a href="/methodology/">how we verify</a></span></div>
+
+  <section class="card calc-card" aria-label="Calculator" data-calculator="ebay" data-category="collectible_cards" data-profit="1">
+    <div class="calc-grid">
+      <div class="field"><label for="tc-sale">Sale price</label>
+        <input class="inp" id="tc-sale" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="100.00" data-in="price"></div>
+      <div class="field"><label for="tc-ship">Shipping charged to buyer</label>
+        <input class="inp" id="tc-ship" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="0.00" data-in="shipping"></div>
+      <div class="field"><label for="tc-cost">Your card cost <span class="hint">optional — shows margin</span></label>
+        <input class="inp" id="tc-cost" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="0.00" data-in="cost"></div>
+      <div class="field span2"><span class="note">Preset to the trading-cards category: 13.25% of the first $7,500 of the order total, 2.35% above, plus the per-order fee. Includes graded cards, TCG and sports.</span></div>
+    </div>
+    <div class="result-card">
+      <div class="result-head">
+        <strong style="font-size:14px" data-result-head>Results</strong>
+        <span class="chip-verify">Verified 2026-10-17 ↗</span>
+      </div>
+      <table class="fee-lines">
+        <thead><tr><th>Fee line</th><th style="width:110px">Amount</th></tr></thead>
+        <tbody>
+          <tr><td class="c-name">Final value fee — trading cards <span class="srcline">— <a href="https://www.ebay.com/help/selling/fees-credits-invoices/selling-fees?id=4822" target="_blank" rel="noopener">eBay: selling fees (official)</a><span class="chip-verify">Verified 2026-10-17 ↗</span></span></td><td class="c-amt fee-amt">−$13.25</td></tr>
+          <tr><td class="c-name">Per order <span class="srcline">— <a href="https://www.ebay.com/help/selling/fees-credits-invoices/selling-fees?id=4822" target="_blank" rel="noopener">eBay: selling fees (official)</a><span class="chip-verify">Verified 2026-10-17 ↗</span></span></td><td class="c-amt fee-amt">−$0.40</td></tr>
+        <tr class="fee-total"><td class="c-name fee-total-lbl">Fees total</td><td class="c-amt fee-total-amt">−$13.65</td></tr>
+        </tbody>
+      </table>
+      <div class="net-row"><span class="lbl">You keep</span><span class="val">$86.35 <small> of $100.00</small></span></div>
+    </div>
+    <div class="cta-compare">
+      <div><div class="t">Cross-shopping Whatnot?</div>
+      <div class="d">Whatnot grades cards by its own ladder — one input, ranked by true payout.</div></div>
+      <a class="btn" href="/compare/">Compare platforms →</a>
+    </div>
+    <p class="errline">Fees change — <a href="#" data-waitlist-open="fee-alert">get an email when they do</a> · Found an error? <a href="mailto:contact@sellfeecalculator.com">Report it</a></p>
+  </section>
+
+  <div class="geo-answer">
+    <span class="k">Quick answer — the cards rate is 13.25%, not 13.6%</span>
+    eBay bills <strong>Trading Cards (Sports and Non-Sports)</strong> at <strong>13.25%</strong> of the order total up to <strong>$7,500</strong>, then <strong>2.35%</strong> on the excess, plus a <strong>$0.40 per-order fee</strong> ($0.30 if the whole order is $10 or less). That's 0.35 points below the most-categories rate. <a href="https://www.ebay.com/help/selling/fees-credits-invoices/selling-fees?id=4822" target="_blank" rel="noopener">eBay: selling fees (official) ↗</a> <span class="chip-verify">Verified 2026-10-17 ↗</span>
+  </div>
+
+  <h2>The trading-cards rate table</h2>
+  <div class="tbl-wrap"><table class="data num">
+    <thead><tr><th>Fee</th><th>Rate</th><th>Notes</th><th>Verified</th></tr></thead>
+    <tbody>
+      <tr><td>Final value fee — first $7,500</td><td>13.25%</td><td>of total order amount (item + shipping)</td><td><span class="chip-verify">2026-10-17 ↗</span></td></tr>
+      <tr><td>Final value fee — above $7,500</td><td>2.35%</td><td>on the portion over $7,500, per order</td><td><span class="chip-verify">2026-10-17 ↗</span></td></tr>
+      <tr><td>Per order</td><td>$0.40</td><td>$0.30 when the order total is $10 or less</td><td><span class="chip-verify">2026-10-17 ↗</span></td></tr>
+      <tr><td>Insertion fee</td><td>$0 / $0.35</td><td>250 free listings/month, then $0.35 each</td><td><span class="chip-verify">2026-10-17 ↗</span></td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">Independent card-fee calculators agree on the same tier shape (13.25% → 2.35% at $7,500): <a href="https://cardflipcalc.com/" target="_blank" rel="noopener">CardFlipCalc ↗</a>. We re-derive every number from eBay's own help page, not from third-party tools.</p>
+
+  <h2>Worked examples — watch the $7,500 breakpoint</h2>
+  <div class="tbl-wrap"><table class="data num">
+    <thead><tr><th>Order total</th><th>FVF math</th><th>Per order</th><th>Fees total</th><th>You keep</th></tr></thead>
+    <tbody>
+      <tr><td>$100</td><td>100 × 13.25% = 13.25</td><td>$0.40</td><td>$13.65</td><td>$86.35</td></tr>
+      <tr><td>$500</td><td>500 × 13.25% = 66.25</td><td>$0.40</td><td>$66.65</td><td>$433.35</td></tr>
+      <tr><td>$7,500</td><td>7,500 × 13.25% = 993.75</td><td>$0.40</td><td>$994.15</td><td>$6,505.85</td></tr>
+      <tr><td>$10,000</td><td>993.75 + (2,500 × 2.35% = 58.75)</td><td>$0.40</td><td>$1,052.90</td><td>$8,947.10</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">The breakpoint applies <strong>per order</strong>, not per card — a single high-card order pays 13.25% only on its first $7,500.</p>
+
+  <h2>Per-order fee and listing fees</h2>
+  <p>The $0.40 per-order fee applies once per order regardless of how many cards ship in it — bundling several cards into one sale is the cheapest structure on eBay. You still pay it on orders of $10 or less, just at $0.30. Insertion: 250 free listings per month across all categories, then $0.35 each — a heavy card-lister burns through that faster than a casual seller.</p>
+
+  <h2>Store subscribers pay less on cards</h2>
+  <p>A Basic or higher eBay Store changes the cards rate to <strong>12.35% up to $2,500</strong>, then 2.35% — 0.9 points cheaper, but with a much lower breakpoint. On a $7,500 card order: no-store fees are $994.15, Basic-store fees are $426.65 — a $567.50 difference. Whether a subscription pays for itself is a monthly-volume question: <a href="/ebay-store-fees/">store tiers &amp; break-even →</a></p>
+
+  <h2>Pokemon vs sports cards — same tier</h2>
+  <div class="check-row" style="margin:6px 0 10px"><span class="chip-verify">Pokemon / TCG</span> <span class="chip-verify">Sports cards</span> <span class="chip-verify">Graded &amp; raw</span></div>
+  <p>eBay bills Sports, Non-Sport and CCG (collectible card games) under one <em>Trading Cards</em> category at the same 13.25% rate — your Charizard and your rookie card pay identically. The label on the slab changes the price, not the percentage.</p>
+
+  <div class="ad-slot" data-slot="after-content" style="margin-top:20px"></div>
+
+  <h2>FAQ</h2>
+  <section class="faq">
+    <details open><summary>Why is the trading-cards rate 13.25% instead of 13.6%?</summary><p>eBay's fee table gives Trading Cards (Sports and Non-Sports) a category rate 0.35 points below "most categories." The calculator above is preset to it.</p></details>
+    <details><summary>What counts as a trading card on eBay?</summary><p>Sports cards, Non-Sport cards and collectible card games (Pokemon, Magic, etc.), graded or raw. Supplies and sealed wax sell under the same category rate; memorabilia with a card attached can be classified differently.</p></details>
+    <details><summary>Does the $7,500 breakpoint apply per card or per order?</summary><p>Per order. Each order's first $7,500 pays 13.25%; only the excess above that pays 2.35%.</p></details>
+    <details><summary>Is there a per-order fee on card sales?</summary><p>Yes — $0.40 per order ($0.30 if the order total is $10 or less). One order with five cards pays it once.</p></details>
+    <details><summary>Do eBay Store subscribers pay a lower cards rate?</summary><p>Yes — 12.35% up to $2,500 then 2.35%. Whether it's worth the subscription depends on volume: <a href="/ebay-store-fees/">see the break-even table</a>.</p></details>
+  </section>
+
+  <div class="cta-compare">
+    <div><div class="t">Track your flips</div>
+    <div class="d">Free spreadsheet: buy price, fee lines, margin per card — same sourced formulas.</div></div>
+    <a class="btn" href="/ebay-spreadsheet-template/">Get the free template →</a>
+  </div>
