@@ -109,3 +109,6 @@ cd dist && python3 -m http.server 4173   # 或 npx wrangler dev（含 worker 逻
 - 构建闸门：etsy UK 页含 `{R20b}` 或缺 `etsy_uk` → FAIL；store 页含 `{R20e}/{moce}` 或缺 `store_tiers` → FAIL。
 - worker 白名单：SOURCE_WHITELIST +7 新路由、FEATURE_WHITELIST +`etsy-pricing-template`（与 waitlist.js SOURCE_PAGES lockstep，测试锁定）。
 - 遗留：mob-r20-content-v1.md 逐段文案回填（小卡）；store 档入引擎（compare/计算器仍非店费率，store 页/methodology 已声明）；部署另开卡（build:strict 已绿）。
+
+## 2026-10-21 补记：R20 文案回填（commit 284e9e6）
+mob-r20-content-v1 + mob-storefees-content-v1 成文包已逐段落入 7 页并打 ⑧ 速答 patch；tests 104/104、build:strict 28 页全绿；③⑤ 联盟位空置（decisions #12）、核验锁保留；面包屑 Taxes/Guides/Tools 归位并支持三级。详见 build-log.txt 同日段落。部署未做（另卡）。
