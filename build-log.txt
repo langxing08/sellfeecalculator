@@ -91,3 +91,21 @@ R20 2026-10-21 ~21:0x CST — R20 页面批次落地（7 新页 + 引擎接线 +
 - build:strict OK — 28 页 + sitemap 28 URL，pendingVerify 0。hreflang：etsy 两页各 3 条、ebay 簇 4 条。Article/HowTo LD 落 dist。
 - 浏览器实测（本地静态服务 :8791）：vs 页四行预筛排序正确；etsy UK 页默认 £6.33/£47.67、VAT 开→+£1.27（20%×633）、FX 开→+£1.35（2.5%×54）；cards 页 $100→13.65/86.35。三页交互全绿。
 - 遗留：① 文案为大纲口径成文（Title/H1/meta 与 mob-r20-content-v1.md 一致，硬数字全部同源一致）——mob 成文包逐段回填为后续小卡；② store 档未入引擎（compare/计算器仍非店费率，store 页已声明）；③ 部署未做（本批只到 build:strict + commit，沿 R18b 先例，上线另开卡）。
+
+R20g 2026-10-21 19:54 CST — R20 批次部署上生产 + IndexNow 重提（commit 5aa0a09）。
+- 构建：npm run build OK — 28 页 + 404 + affiliate-disclosure；feerates v2026.11.3（data_hash 703e32b909a6，pending 0）；sitemap 28 URL。
+- 部署：npx wrangler deploy — Worker Version ID 33033a41-9c69-45dc-9c56-a34283e0ca12，36 assets 上传，triggers sellfeecalculator.com/* + www（SFC_UKAU 等闸门保持默认开，未动 vars/secrets）。
+- 生产实测：
+  ① 七新页全 200，title 逐字：
+     /ebay-vs-poshmark-vs-mercari/ "eBay vs Poshmark vs Mercari – Which Takes Less? 4 Ways"
+     /ebay-fee-calculator/trading-cards/ "eBay Trading Cards Fee Calculator – Pokemon & Sports Cards"
+     /etsy-1099-k/ "Etsy 1099-K Thresholds 2026 – $600 Rumor vs Real Rules"
+     /poshmark-1099/ "Poshmark 1099 Thresholds 2026 – Forms, Limits, Real Rules"
+     /etsy-fee-calculator/uk/ "Etsy Fee Calculator UK – Exact Fees in £ by Category"
+     /etsy-pricing-template/ "Free Etsy Pricing Template – Fee & Profit Spreadsheet"
+     /ebay-store-fees/ "eBay Store Fees 2026 – Subscription Tiers & Break-Even"
+  ④ /ebay-store-fees/ 回本表渲染：4 表在线，table2=五档 Break-even sales/month（Starter 月/年、Basic≈$3,100/月 等），$7,500 卡单对照表（No store $994.15 vs Basic Store $426.65，省 $567.50）逐格在页。
+  ⑤ /etsy-fee-calculator/uk/：£ 符号 62 处；hreflang etsy 簇 3 条（en→etsy-fee-calculator/、en-GB→/uk/、x-default→主站），canonical 自指 /uk/。
+  sitemap.xml 28 <loc>；footer 版本号 v2026.11.3（首页 3 处命中）。
+- IndexNow 重提全量 28 URL（生产 sitemap 同源清单）：keyLocation 200（key 7c68599a…txt 内容逐字匹配）；api.indexnow.org/indexnow → HTTP 200；www.bing.com/indexnow → HTTP 200。双回执空 body 即受理（IndexNow 协议 200=accepted）。
+- 无回滚需求：全链绿，未触发失败即停条款。
