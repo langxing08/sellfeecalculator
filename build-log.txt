@@ -109,3 +109,14 @@ R20g 2026-10-21 19:54 CST — R20 批次部署上生产 + IndexNow 重提（comm
   sitemap.xml 28 <loc>；footer 版本号 v2026.11.3（首页 3 处命中）。
 - IndexNow 重提全量 28 URL（生产 sitemap 同源清单）：keyLocation 200（key 7c68599a…txt 内容逐字匹配）；api.indexnow.org/indexnow → HTTP 200；www.bing.com/indexnow → HTTP 200。双回执空 body 即受理（IndexNow 协议 200=accepted）。
 - 无回滚需求：全链绿，未触发失败即停条款。
+
+## 2026-10-21 · R20 文案回填（t_96213a4f，墨界）
+- 源：mob-r20-content-v1.md（①②③⑤⑥⑦+⑧patch）+ mob-storefees-content-v1.md（④）逐段落入 7 页 + 主计算器 ⑧ 增强
+- Title/H1/meta 与成文包一致（路由表 R20d 已同源；⑤ H1 补 "-K"、④ H1 改 "Tiers, Discounts & Break-Even"、①⑥⑦ 副题照抄）
+- 数字零改动：tests 104/104 全绿（r20.test.mjs 15 项锁定全过）；产物级逐格对照脚本 50 项 + 补充 80 项全过（含 ④ 回本表 7×5 全格、① 四向 fee/net 全格、⑥ £23/£150/VAT、⑧ 五行表）
+- ③⑤ 联盟位按 decisions #12 改为结构预留+空置（撤 QuickBooks/FreshBooks 虚链卡，换站内税季资源 + HTML 注释标记冻结位）；{内容核验:etsy/poshmark-官方-help} 锁以 HTML 注释保留，正文不写点击路径不编 URL
+- ⑥ VAT 独立 toggle 未混基础费率；结果区 compare CTA 换成 pricing template（batch2 规则）；USD 计价项均带 FX 披露
+- ⑧ FAQPage 4→8（schema 自动提取实测 8 条）；泛问句改写 + $100/$300/$400/Pokemon 四条；速答块换 $14.00/$86.00 句式；store FAQ 回本口径同步 ~$2,500（年付）
+- 面包屑：breadcrumbLd 扩展支持带 URL 中间级；税页归 Taxes（含 ebay-1099-k 一并对齐）、store 归 Guides、template 归 Tools；②⑥ 三级链（…> eBay/Etsy Fee Calculator > 子页）
+- 验证：npm test 104/104；npm run build:strict 28 页 + sitemap 28 URL 全绿；dist 产物抽查含锚点链接、chip-verify、FAQ schema、hreflang 集群
+- 注：正文日期按站点既有 token 约定随数据集渲染（2026-10-17→当前 verifiedAt 2026-10-21；Oct 20/18 保留原值）

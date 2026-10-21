@@ -1,38 +1,59 @@
-<div class="crumbs"><a href="/">Home</a> › Resources › Etsy Pricing Template</div>
+<div class="crumbs"><a href="/">Home</a> › Tools › Etsy Pricing Template</div>
   <h1>Free Etsy Pricing Template</h1>
-  <p class="hero-sub">Costs in, list price out. The spreadsheet back-calculates your price from materials, labour, target profit and Etsy's full fee stack — so the fee is built in, not discovered later.</p>
+  <p class="hero-sub">Price for profit after Etsy's full fee stack — Excel &amp; Google Sheets, free for your email.</p>
   <div style="margin:10px 0 18px"><span class="page-badge">✓ Rates verified Oct 17, 2026 · v2026.11.3 — <a href="/methodology/">how we verify</a></span></div>
-
-  <div class="geo-answer">
-    <span class="k">Quick answer — the formula the template runs</span>
-    <strong>List price = (materials + labour + other costs + target profit + $0.45) ÷ (1 − 0.095)</strong> — where 9.5% is Etsy's 6.5% transaction + 3% processing slice, and $0.45 is the $0.20 listing + $0.25 processing fixed part. Price this way and your fees are already paid: whatever lands in the denominator is exactly what Etsy takes. <a href="https://www.etsy.com/legal/fees" target="_blank" rel="noopener">Etsy: fees (official) ↗</a> <span class="chip-verify">Verified 2026-10-17 ↗</span>
-  </div>
 
   <div class="grid grid-2" style="margin-top:12px">
     <div>
-      <h2>How it works — 3 steps</h2>
-      <div class="tbl-wrap"><table class="data">
-        <thead><tr><th>Step</th><th>What you fill in</th></tr></thead>
-        <tbody>
-          <tr><td><strong>1. Add up your costs</strong></td><td>Materials + labour (hours × rate) + other per-item costs</td></tr>
-          <tr><td><strong>2. Set your target profit</strong></td><td>What you want to keep per item before fees</td></tr>
-          <tr><td><strong>3. Read your list price</strong></td><td>The formula cell does the rest — fees included</td></tr>
-        </tbody>
-      </table></div>
-      <p class="note">The formula mirrors the calculator on this site: same sourced rates, same rounding, one click between "what I keep" and "what I list".</p>
+      <h2 style="margin-top:0">Get the spreadsheet</h2>
+      <p>Get the spreadsheet — free for your email. Excel and Google Sheets versions, fee formulas pre-filled and version-stamped to our verified rate card.</p>
+      <p class="note">By downloading you agree to receive rate-change alerts — that's the only email, no newsletter. Unsubscribe anytime.</p>
 
-      <h2>Worked example</h2>
+      <h2>What's inside</h2>
+      <p>Four tabs, wired to the same verified rates as our calculators (US rates, verified Oct 17, 2026):</p>
+      <ol>
+        <li><strong>Pricing formula</strong> — reverse-engineer a price from your costs (next section shows the math)</li>
+        <li><strong>Fee auto-calcs</strong> — the full Etsy stack per sale: $0.20 listing, 6.5% transaction, 3% + $0.25 processing, Offsite Ads optional line</li>
+        <li><strong>Profit tracker</strong> — log each sale; fees compute themselves; margin per item and per month</li>
+        <li><strong>Tax-season summary</strong> — gross sales, total fees, net — the three numbers your accountant asks for first</li>
+      </ol>
+      <p class="note">UK sellers: the US tab travels, but UK processing (4% + £0.20) and the 0.48% Regulatory Operating fee differ — use the <a href="/etsy-fee-calculator/uk/">UK calculator</a> alongside.</p>
+
+      <h2>How to price Etsy items in 3 steps</h2>
+      <p><strong>Step 1 — Add up your true cost per item.</strong> Materials + your labour at an honest hourly rate + shipping packaging + the $0.20 listing fee. If you don't pay yourself, the spreadsheet will quietly show your "profit" is a wage you donated.</p>
+      <p><strong>Step 2 — Set a target profit per item.</strong> A real number, not "whatever's left." This is the number the formula protects.</p>
+      <p><strong>Step 3 — Reverse the fee stack.</strong> Etsy's percentages come off the top, so solve for price:</p>
+      <div class="geo-answer" style="margin-top:8px">
+        <span class="k">The formula the template runs</span>
+        <strong>price = (cost + target profit + fixed fees) ÷ (1 − percentage rates)</strong> — with the current US stack, 6.5% transaction + 3% processing as the percentages, $0.25 processing + $0.20 listing as the fixed. <a href="https://www.etsy.com/legal/fees" target="_blank" rel="noopener">Etsy: fees (official) ↗</a> <span class="chip-verify">Verified 2026-10-17 ↗</span>
+      </div>
+      <p>With the current US stack, a $12.00 cost and $10.00 target profit prices at <strong>$24.81</strong>: fees $2.80, you net <strong>$22.01</strong>, covering the $12.00 cost plus the $10.00 you targeted (worked and table-verified against our rate card, verified Oct 17, 2026).</p>
       <div class="tbl-wrap"><table class="data num">
         <thead><tr><th>Line</th><th>Amount</th></tr></thead>
         <tbody>
-          <tr><td>Materials</td><td>$22.00</td></tr>
-          <tr><td>Labour (0.75h × $24/h)</td><td>$18.00</td></tr>
+          <tr><td>Cost per item</td><td>$12.00</td></tr>
           <tr><td>Target profit</td><td>$10.00</td></tr>
-          <tr><td><strong>List price = (22 + 18 + 10 + 0.45) ÷ 0.905</strong></td><td><strong>$55.75</strong></td></tr>
-          <tr><td>Etsy fees at $55.75</td><td>$5.74</td></tr>
-          <tr><td><strong>You keep</strong></td><td><strong>$50.01 — costs + profit (±1¢ per-line rounding; $55.74 keeps exactly $50.00)</strong></td></tr>
+          <tr><td><strong>List price = (12 + 10 + 0.45) ÷ 0.905</strong></td><td><strong>$24.81</strong></td></tr>
+          <tr><td>Etsy fees at $24.81</td><td>$2.80</td></tr>
+          <tr><td><strong>You keep</strong></td><td><strong>$22.01 — cost + target, covered</strong></td></tr>
         </tbody>
       </table></div>
+      <p>The template does this arithmetic per row; the point of knowing the formula is spotting which lever moves most — at these rates, every £/$1 of price adds roughly 9.5¢ of fee, so cost cuts fall straight to profit.</p>
+
+      <h2>Template vs calculator</h2>
+      <p>Use both, for different moments: the <a href="/etsy-fee-calculator/">calculator</a> answers "what does this one listing pay?" in seconds; the <strong>template</strong> answers "what should my whole shop's prices be, and what did I actually make this quarter?" If you price more than a few items a week, the template wins on speed; if you're evaluating one item, the calculator wins.</p>
+
+      <h2>Pricing mistakes that kill margin</h2>
+      <p>Four we see constantly, all with numbers attached:</p>
+      <ol>
+        <li><strong>Ignoring Offsite Ads in the plan.</strong> 15% of attributed orders if you're under $10,000/365 days (you can opt out), 12% if you're over (mandatory, never reverts), capped at $100 per order. A price computed without the 15% line can lose a fifth of its planned margin the day an ad converts. (Verified Oct 17, 2026.)</li>
+        <li><strong>Forgetting the fixed fees on low-priced items.</strong> $0.20 + $0.25 = $0.45 before any percentage — on a $5 item that's already 9% gone.</li>
+        <li><strong>Pricing shipping into the percentage.</strong> The 6.5% transaction fee applies to item + shipping + gift wrap; "free shipping" priced into the item raises the fee base too.</li>
+        <li><strong>Using a stale rate card.</strong> Etsy's stack has changed before and will again — the template's fee tab is stamped with our verification date so you know when to re-check.</li>
+      </ol>
+
+      <h2>For taxes</h2>
+      <p>The tax-season summary tab exists because fee records are tax records: your gross minus documented fees is what you'll reconcile at filing — and your reporting obligation exists with or without a 1099-K. Etsy 1099-K thresholds, forms and the $600 rumor, handled here: <a href="/etsy-1099-k/">Etsy 1099-K thresholds →</a></p>
     </div>
     <div>
       <div class="card pad" style="position:sticky; top:80px">
@@ -40,35 +61,20 @@
         <p class="small">Email → instant download (.csv, opens in Excel and Google Sheets). We'll also send one email when fee rates materially change — that's the only email, no newsletter.</p>
         <div class="card" style="min-height:120px; margin-bottom:14px; display:flex; align-items:center; justify-content:center; border-style:dashed"><span class="note">Template preview — ships the same 3-step formula and fee reference shown on this page.</span></div>
         <button class="btn" data-waitlist-open="etsy-pricing-template" style="width:100%; justify-content:center">Get the free template</button>
-        <p class="note" style="margin-top:10px">By downloading you agree to receive rate-change alerts. Unsubscribe anytime.</p>
+        <p class="note" style="margin-top:10px">Excel and Google Sheets versions included · fee tab version-stamped to our verified rate card.</p>
       </div>
     </div>
   </div>
-
-  <h2>The fee stack the template accounts for</h2>
-  <div class="tbl-wrap"><table class="data num">
-    <thead><tr><th>Fee</th><th>Rate</th><th>In the formula?</th></tr></thead>
-    <tbody>
-      <tr><td>Listing fee</td><td>$0.20 per listing</td><td>✓ (the $0.45 fixed part)</td></tr>
-      <tr><td>Transaction fee</td><td>6.5%</td><td>✓ (the 9.5% slice)</td></tr>
-      <tr><td>Payment processing</td><td>3% + $0.25</td><td>✓ (both parts)</td></tr>
-      <tr><td>Offsite Ads</td><td>15% / 12%, capped at $100</td><td>— only on ads-attributed sales; shown as a reference line</td></tr>
-      <tr><td>Shipping</td><td>what you charge</td><td>reference column — fees apply to postage too</td></tr>
-    </tbody>
-  </table></div>
-  <p class="note">Full live math per order: <a href="/etsy-fee-calculator/">Etsy fee calculator</a> · UK shops: <a href="/etsy-fee-calculator/uk/">UK rates differ (4% + £0.20, +0.48% regulatory)</a>.</p>
-
-  <h2>Who it's for</h2>
-  <p>Makers who price by feel and discover Etsy's cut at month-end. The template makes the fee a design constraint: you decide the profit, the formula decides the price. If the resulting price feels too high, that's the honest cost of the item — the earlier you see it, the earlier you can rework materials, labour or the product itself.</p>
 
   <div class="ad-slot" data-slot="after-content" style="margin-top:20px"></div>
 
   <h2>FAQ</h2>
   <section class="faq">
-    <details open><summary>Why divide by (1 − 0.095) instead of just adding 9.5%?</summary><p>Etsy's percentage fees are charged on your list price — so the price has to cover the fee on itself. Dividing by (1 − 0.095) solves for that self-referential price in one step. Adding 9.5% the naive way always undershoots.</p></details>
-    <details><summary>Does the template include Offsite Ads?</summary><p>Not in the base formula — Offsite Ads applies only to ads-attributed sales and is capped at $100 per order. The template includes it as a reference line so you can see the worst case on any price.</p></details>
-    <details><summary>Is it really free?</summary><p>Yes — an email gets you the .csv, plus one email if Etsy's rates materially change. No paid tier, no upsell.</p></details>
-    <details><summary>I sell on eBay too — is there a version?</summary><p>The <a href="/ebay-spreadsheet-template/">eBay fee &amp; profit spreadsheet</a> is the sibling template — same idea, eBay's fee table.</p></details>
+    <details open><summary>Is the Etsy pricing template free?</summary><p>Yes — free for your email, Excel and Google Sheets versions, no paid tier. The fee formulas ship pre-filled with our verified US rate card (verified Oct 17, 2026).</p></details>
+    <details><summary>How do I price Etsy items to make a profit?</summary><p>Work backwards: price = (cost + target profit + fixed fees) ÷ (1 − percentage rates). With the current US stack, a $12.00 cost and $10.00 target profit prices at $24.81 — fees $2.80, net $22.01. The template runs this per item.</p></details>
+    <details><summary>Does the template include Etsy's fees?</summary><p>Yes — $0.20 listing, 6.5% transaction, 3% + $0.25 processing, plus an optional Offsite Ads line (15%/12%, $100 cap), all version-stamped to the same verified rate card our calculators use.</p></details>
+    <details><summary>Does it work in Google Sheets?</summary><p>Yes — both Excel and Google Sheets versions are included; formulas are plain arithmetic, no add-ons required.</p></details>
+    <details><summary>Does it work for UK sellers?</summary><p>The structure does, the rates don't: UK processing is 4% + £0.20 and UK sellers pay the 0.48% Regulatory Operating fee. Pair the template with our <a href="/etsy-fee-calculator/uk/">UK Etsy calculator</a> for the £-correct stack.</p></details>
   </section>
 
-  <p class="notax">Template output is a pricing aid, not tax advice. Fee rates current as of Oct 17, 2026 and versioned on our <a href="/methodology/">methodology page</a>.</p>
+  <p class="notax">Template output is a pricing aid, not tax advice. Fee rates current as of Oct 17, 2026 and versioned on our <a href="/methodology/">methodology page</a>. Sibling template: <a href="/ebay-spreadsheet-template/">eBay fee &amp; profit spreadsheet</a>.</p>
