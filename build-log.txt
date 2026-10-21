@@ -120,3 +120,13 @@ R20g 2026-10-21 19:54 CST — R20 批次部署上生产 + IndexNow 重提（comm
 - 面包屑：breadcrumbLd 扩展支持带 URL 中间级；税页归 Taxes（含 ebay-1099-k 一并对齐）、store 归 Guides、template 归 Tools；②⑥ 三级链（…> eBay/Etsy Fee Calculator > 子页）
 - 验证：npm test 104/104；npm run build:strict 28 页 + sitemap 28 URL 全绿；dist 产物抽查含锚点链接、chip-verify、FAQ schema、hreflang 集群
 - 注：正文日期按站点既有 token 约定随数据集渲染（2026-10-17→当前 verifiedAt 2026-10-21；Oct 20/18 保留原值）
+
+## 2026-10-21 · R20h 文案回填批次部署上生产（t_2e74349a，墨界）
+- 部署：HEAD 094b39b（284e9e6 回填 + 094b39b addendum），工作区干净；npm run build（feerates v2026.11.3 校验 OK，28 页 + 404 + affiliate-disclosure，sitemap 28 URL）→ wrangler deploy
+- Worker Version b9ba6ab0-c109-4098-a82e-09feef04be16（100%），部署时间 2026-10-21T12:04:28Z = 20:04 CST；路由 sellfeecalculator.com/* + www 不变，URL 集 28 无新增，未重提 IndexNow
+- 生产实测：
+  ① 主计算器 + 七新页全 200（curl，title 逐字）：/ebay-fee-calculator/、/ebay-fee-calculator/trading-cards/、/etsy-1099-k/、/poshmark-1099/、/ebay-vs-poshmark-vs-mercari/、/etsy-fee-calculator/uk/、/etsy-pricing-template/、/ebay-store-fees/
+  ⑦ 主计算器速答表在线：$9.99 行（$9.99|$1.66|$8.33，13.6%+$0.30 per-order ≤$10.00）在页，表恰 5 数据行（$9.99/$100/$300/$400/$100 store 行）
+  ④ store 页回本文案段抽查：\"pays for itself around $2,500 in monthly sales\"、\"the Basic-tier break-even on yearly billing\"、\"13.6% to 12.7%\"（含 <strong> 包裹及 → 箭头变体）均在页
+  footer 版本 v2026.11.3（主计算器 + store 页双命中）
+- 无回滚需求：全链绿，未触发失败即停条款
