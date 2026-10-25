@@ -15,7 +15,10 @@ vm.createContext(ctx);
 vm.runInContext(engineSrc, ctx);
 const FeeEngine = ctx.window.FeeEngine || ctx.FeeEngine;
 
-const fees = JSON.parse(readFileSync(new URL('../data/feerates.v2026.11.3.json', import.meta.url), 'utf8'));
+// discover the single production feerates JSON (same rule as engine.test.mjs / validate-feerates.mjs)
+import { readdirSync as _rd } from 'node:fs';
+const _feesFile = _rd(new URL('../data', import.meta.url)).filter(f => /^feerates\..+\.json$/.test(f) && !f.includes('SCAFFOLD'))[0];
+const fees = JSON.parse(readFileSync(new URL('../data/' + _feesFile, import.meta.url), 'utf8'));
 const usd = (c) => '$' + (c / 100).toFixed(2);
 const gbp = (c) => '£' + (c / 100).toFixed(2);
 

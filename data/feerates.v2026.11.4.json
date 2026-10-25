@@ -1,6 +1,6 @@
 {
-  "schema_version": "v2026.11.3",
-  "generated_at": "2026-10-20",
+  "schema_version": "v2026.11.4",
+  "generated_at": "2026-10-25T08:12:43Z",
   "currency_default": "USD",
   "conventions": {
     "rates": "decimal fractions, e.g. 0.136 = 13.6%",
@@ -51,6 +51,11 @@
       "version": "v2026.11.3",
       "date": "2026-10-21",
       "changes": "R20e: real-browser (desktop Chrome) re-verification of eBay US Store subscription tiers. Renamed platforms.ebay.store_subscription → platforms.ebay.store_tiers. All 5 tiers (monthly/yearly fees, insertion allocations) and the 27-row Basic+ store FVF table re-captured from three official pages (help id=4809, export.ebay.com, Seller Center) — zero numeric deltas vs v2026.11.2. Key structural fact re-confirmed: Starter FVF = non-store table (no discount); Basic/Premium/Anchor/Enterprise share ONE store FVF table (most: 12.7% ≤$2,500 → 2.35%; breakpoint drops $7,500→$2,500). No other platforms touched."
+    },
+    {
+      "date": "2026-10-25",
+      "version": "v2026.11.4",
+      "changes": "Added tiktok_shop (US): single referral fee 6% standard / 5% jewelry+pre-owned / 6%+3% or 5%+3% marginal above $10,000 (collectibles & pre-owned), base = customer payment + platform discount - tax incl. customer-paid shipping; official definition covers ALL seller fees except shipping and tax (no separate per-order processing fee — 8% rumor not on official page, still 6% as of page dated 10/08/2026); new-seller promo 3% x 30 days; refund administration fee 20% of the SKU's referral fee capped $5/SKU. Added grailed (global USD): seller fee 9% >=$120 / 6% min $1.99 <$120 (since 2026-05-20), base = listing + buyer-charged shipping when not using Grailed Label; payment processing 3x2 matrix (Stripe-onboarded domestic 3.49%+$0.49 default; international 4.99%+$0.49; +$0.50 for not-onboarded fixed legs) — processing fee base not stated officially, modelled on full transaction amount and flagged as assumption. No existing rate values changed. All TikTok/Grailed rates verified from official pages 2026-10-23."
     }
   ],
   "platforms": {
@@ -3156,6 +3161,164 @@
           "verified_date": "2026-10-20"
         }
       }
+    },
+    "tiktok_shop": {
+      "name": "TikTok Shop",
+      "country": "US",
+      "currency": "USD",
+      "official_url": "https://seller-us.tiktok.com/university/essay?knowledge_id=5988482086864682&lang=en",
+      "verified_date": "2026-10-23",
+      "note": "Single referral fee covers all TikTok Shop seller fees except shipping and tax (official definition) — no separate per-order payment processing fee exists. 3rd-party claims of an 8% standard rate (Aug 2026) are NOT on the official page: still 6%, page dated 10/08/2026, verified 2026-10-23. Full T1 category table (~150 L2 rows) verified 2026-10-23; below overrides cover every rate fork that exists (6%/5%/5%+3%/6%+3%).",
+      "referral_fee": {
+        "base": "customer payment + platform discount - tax (includes shipping fee paid by customer)",
+        "default_rate": 0.06,
+        "category_overrides": [
+          {
+            "match": "Jewelry subcats: Diamond, Gold, Jade, Platinum/Carat Gold, Ruby/Sapphire/Emerald",
+            "rate": 0.05,
+            "source": {
+              "official_url": "https://seller-us.tiktok.com/university/essay?knowledge_id=5988482086864682&lang=en",
+              "verified_date": "2026-10-23"
+            }
+          },
+          {
+            "match": "Pre-Owned (all subcats)",
+            "rate": 0.05,
+            "over_10k_rate": 0.03,
+            "over_10k_note": "portion of referral-fee base above $10,000 charged 3%",
+            "source": {
+              "official_url": "https://seller-us.tiktok.com/university/essay?knowledge_id=5988482086864682&lang=en",
+              "verified_date": "2026-10-23"
+            }
+          },
+          {
+            "match": "Collectibles (Cultural/Entertainment/Sports/Trading Cards)",
+            "rate": 0.06,
+            "over_10k_rate": 0.03,
+            "over_10k_note": "portion of referral-fee base above $10,000 charged 3%",
+            "source": {
+              "official_url": "https://seller-us.tiktok.com/university/essay?knowledge_id=5988482086864682&lang=en",
+              "verified_date": "2026-10-23"
+            }
+          }
+        ],
+        "new_seller_promo": {
+          "rate": 0.03,
+          "duration_days": 30,
+          "trigger": "first sale GMV>0 within 60 days of onboarding; effective within 48h after first order",
+          "source": {
+            "official_url": "https://seller-us.tiktok.com/university/essay?knowledge_id=5988482086864682&lang=en",
+            "verified_date": "2026-10-23"
+          }
+        },
+        "includes": "all TikTok Shop fees except shipping and tax (no separate per-order processing fee)",
+        "source": {
+          "official_url": "https://seller-us.tiktok.com/university/essay?knowledge_id=5988482086864682&lang=en",
+          "verified_date": "2026-10-23"
+        }
+      },
+      "refund_administration_fee": {
+        "rate": 0.2,
+        "base": "referral fee of the refunded SKU",
+        "cap_per_sku": 5.0,
+        "cap_effective": "2025-05-15",
+        "exemptions": [
+          "buy-now-refund-later creator sample refunds",
+          "eligible pre-shipment auto-cancellations"
+        ],
+        "source": {
+          "official_url": "https://seller-us.tiktok.com/university/essay?knowledge_id=5982454398175018&lang=en",
+          "verified_date": "2026-10-23"
+        }
+      },
+      "per_order_processing_fee": null,
+      "per_order_processing_fee_note": "NONE by official definition (referral fee 'encompasses all TikTok Shop fees, with the exception of shipping and tax'); do NOT model a separate processing line",
+      "not_modelled": [
+        "creator/affiliate commission (seller-set 1%-80%)",
+        "FBT fulfillment",
+        "ads",
+        "withdrawal fees",
+        "settlement period tiers"
+      ]
+    },
+    "grailed": {
+      "name": "Grailed",
+      "country": "US (single global USD schedule)",
+      "currency": "USD",
+      "official_url": "https://support.grailed.com/hc/en-us/articles/30282580172045-What-are-the-fees",
+      "verified_date": "2026-10-23",
+      "note": "Single worldwide USD fee schedule; no listing fee, free for buyers. No billed-via-GOAT differential exists in official docs (GOAT's own fee pages are a separate platform, out of scope).",
+      "seller_fee": {
+        "base": "sale price = listing price + buyer-charged shipping (if NOT using Grailed Label); listing price only if using Grailed Label",
+        "tiers": [
+          {
+            "id": "standard",
+            "if": "sale_price >= 120",
+            "rate": 0.09
+          },
+          {
+            "id": "reduced",
+            "if": "sale_price < 120",
+            "rate": 0.06,
+            "minimum_fee": 1.99,
+            "effective": "sales on/after 2026-05-20"
+          }
+        ],
+        "note": "applies to domestic and international; promotional commission rates may apply (separate unpublished terms); no listing fee",
+        "source": {
+          "official_url": "https://support.grailed.com/hc/en-us/articles/30282580172045-What-are-the-fees",
+          "verified_date": "2026-10-23"
+        }
+      },
+      "payment_processing": {
+        "base": "full transaction amount incl. buyer shipping [ASSUMPTION — official page does not state the base; consistent third-party reading, disclosed on page]",
+        "levels": [
+          {
+            "id": "stripe_onboarded",
+            "domestic": {
+              "rate": 0.0349,
+              "fixed": 0.49
+            },
+            "international": {
+              "rate": 0.0499,
+              "fixed": 0.49
+            }
+          },
+          {
+            "id": "stripe_not_onboarded",
+            "domestic": {
+              "rate": 0.0349,
+              "fixed": 0.99
+            },
+            "international": {
+              "rate": 0.0549,
+              "fixed": 0.99
+            }
+          },
+          {
+            "id": "non_stripe_country",
+            "domestic": {
+              "rate": 0.0499,
+              "fixed": 0.49
+            },
+            "international": {
+              "rate": 0.0499,
+              "fixed": 0.49
+            }
+          }
+        ],
+        "default_level": "stripe_onboarded",
+        "grailed_goat_billing_fork": "NONE — official help center publishes a single fee schedule; no billed-via-GOAT differential exists in official docs",
+        "source": {
+          "official_url": "https://support.grailed.com/hc/en-us/articles/30299544492301-Does-Grailed-charge-a-payment-processing-fee",
+          "verified_date": "2026-10-23"
+        }
+      },
+      "not_modelled": [
+        "promotional commission rates (unpublished)",
+        "Grailed Label cost (seller logistics cost, not a Grailed fee)",
+        "payout timing"
+      ]
     }
   },
   "pending_verification": [],
