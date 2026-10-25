@@ -130,3 +130,13 @@ R20g 2026-10-21 19:54 CST — R20 批次部署上生产 + IndexNow 重提（comm
   ④ store 页回本文案段抽查：\"pays for itself around $2,500 in monthly sales\"、\"the Basic-tier break-even on yearly billing\"、\"13.6% to 12.7%\"（含 <strong> 包裹及 → 箭头变体）均在页
   footer 版本 v2026.11.3（主计算器 + store 页双命中）
 - 无回滚需求：全链绿，未触发失败即停条款
+
+## 2026-10-25 · R21f P2 五页批次部署上生产（t_2476e760，墨帅补验执行）
+- 部署：HEAD c71de03（R21e 五平台计算器 + engine 接线 + Resources nav + 内链），工作树干净；npm run build（feerates v2026.11.4 校验 OK：17 platforms ~242 源锚点 pending 0；33 页 + 404 + affiliate-disclosure，sitemap 33 URL）→ wrangler deploy
+- Worker Version d0c524c6-c342-4672-bb9b-6a9e1f4f1253；路由 sellfeecalculator.com/* + www 不变；URL 集 28→33
+- 生产实测：
+  ① 五新页全 200（curl，title 逐字）：/tiktok-shop-fee-calculator/、/grailed-fee-calculator/、/whatnot-fee-calculator/、/depop-fee-calculator/、/stockx-fee-calculator/
+  ② sitemap.xml 33 <loc>
+  ③ footer 徽章 "✓ Rates verified · v2026.11.4" 在线（首页+新页双命中）；五页 placeholder 扫描唯一命中为费率备注原文（"cost = user input, default TBD"），非占位；engine/calculator 资产正确挂载
+- IndexNow 重提全量 33 URL（生产 sitemap 同源清单）：keyLocation 200（key 7c68599a…txt 内容逐字匹配）；api.indexnow.org/indexnow → HTTP 200；www.bing.com/indexnow → HTTP 200（协议 200=accepted）
+- 无回滚需求：全链绿，未触发失败即停条款
