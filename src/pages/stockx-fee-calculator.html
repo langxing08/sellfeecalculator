@@ -1,0 +1,109 @@
+<div class="crumbs"><a href="/">Home</a> › Tools › StockX Fee Calculator</div>
+  <h1>StockX Fee Calculator</h1>
+  <p class="hero-sub">9% + 3% + shipping — exact payout at your seller level. Three fee lines, the $5 minimum, the Level ladder, and the 2026 Flex restructure, all modeled.</p>
+  <div style="margin:10px 0 18px"><span class="page-badge">✓ Rates verified Oct 23, 2026 · v2026.11.4 — <a href="/methodology/">how we verify</a></span></div>
+
+  <section class="card calc-card" aria-label="Calculator" data-calculator="stockx" data-level="l1" data-platform-name="StockX">
+    <div class="calc-grid">
+      <div class="field"><label for="s-sale">Sale price (payout base)</label>
+        <input class="inp" id="s-sale" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="100.00" data-in="price"></div>
+      <div class="field"><label for="s-lvl">Seller level</label>
+        <select class="inp" id="s-lvl" data-in="level">
+          <option value="l1" selected>Level 1 — 9% (default)</option>
+          <option value="l2">Level 2 — 8.5%</option>
+          <option value="l3">Level 3 — 8%</option>
+          <option value="l4">Level 4 — 7.5%</option>
+          <option value="l5">Level 5 — 7%</option>
+        </select></div>
+      <div class="field span2"><span class="note">US standard (seller-pays-label) flow: transaction fee on the final sale price with a $5 minimum, plus 3% payment processing, plus the $5 US shipping label. Toggle Flex for the 2026 restructured flow.</span></div>
+    </div>
+    <div class="check-row" style="margin-top:4px"><input type="checkbox" id="s-flex" data-check="flex" style="width:18px;height:18px;accent-color:var(--keep)"><label for="s-flex" style="margin:0;font-size:13.5px">Flex sale — no $5 shipping line, same commission &amp; processing</label></div>
+    <div class="result-card">
+      <div class="result-head">
+        <strong style="font-size:14px" data-result-head>Results</strong>
+        <span class="chip-verify">Verified 2026-10-17 ↗</span>
+      </div>
+      <table class="fee-lines">
+        <thead><tr><th>Fee line</th><th style="width:110px">Amount</th></tr></thead>
+        <tbody>
+          <tr><td class="c-name">Transaction fee 9% (Level 1) <span class="srcline">— <a href="https://stockx.com/help/articles/What-are-StockXs-fees-for-sellers" target="_blank" rel="noopener">StockX: fees for sellers (official)</a><span class="chip-verify">Verified 2026-10-17 ↗</span></span></td><td class="c-amt fee-amt">−$9.00</td></tr>
+          <tr><td class="c-name">Payment processing 3% <span class="srcline">— <a href="https://stockx.com/help/articles/What-are-StockXs-fees-for-sellers" target="_blank" rel="noopener">StockX: fees for sellers (official)</a><span class="chip-verify">Verified 2026-10-17 ↗</span></span></td><td class="c-amt fee-amt">−$3.00</td></tr>
+          <tr><td class="c-name">Shipping (US, seller-paid label) <span class="srcline">— <a href="https://stockx.com/news/updates-to-the-stockx-seller-program" target="_blank" rel="noopener">StockX: seller program update (official)</a><span class="chip-verify">Verified 2026-10-17 ↗</span></span></td><td class="c-amt fee-amt">−$5.00</td></tr>
+        <tr class="fee-total"><td class="c-name fee-total-lbl">Fees total</td><td class="c-amt fee-total-amt">−$17.00</td></tr>
+        </tbody>
+      </table>
+      <div class="net-row"><span class="lbl">You keep</span><span class="val">$83.00 <small>of $100.00</small></span></div>
+    </div>
+    <div class="cta-compare">
+      <div><div class="t">StockX or eBay for this pair?</div>
+      <div class="d">One input, ranked by true payout across 8 marketplaces.</div></div>
+      <a class="btn" href="/compare/">Compare platforms →</a>
+    </div>
+    <p class="errline">Found an error? <a href="mailto:contact@sellfeecalculator.com">Report it</a></p>
+  </section>
+
+  <div class="geo-answer">
+    <span class="k">Quick answer</span>
+    StockX takes a <strong>9% transaction fee at Level 1</strong> (minimum $5), <strong>3% payment processing</strong>, and the <strong>$5 US shipping label</strong> — a $100 sale nets $83.00. Levels step down to 7% as your quarterly volume grows — per StockX's official seller fee pages, verified Oct 17, 2026. <a href="https://stockx.com/help/articles/What-are-StockXs-fees-for-sellers" target="_blank" rel="noopener">StockX: fees for sellers (official) ↗</a>
+  </div>
+
+  <h2>The three fee lines</h2>
+  <p>Most competitor calculators print one 9% line and stop. The real payout is three lines:</p>
+  <div class="tbl-wrap"><table class="data num">
+    <thead><tr><th>Line</th><th>Rate</th><th>Base / rule</th><th>Verified</th></tr></thead>
+    <tbody>
+      <tr><td>Transaction fee</td><td>9% (L1) → 7% (L5)</td><td>final sale price · $5 minimum</td><td><span class="chip-verify">2026-10-17 ↗</span></td></tr>
+      <tr><td>Payment processing</td><td>3%</td><td>final sale price</td><td><span class="chip-verify">2026-10-17 ↗</span></td></tr>
+      <tr><td>Shipping (US standard flow)</td><td>$5</td><td>seller-paid label, $4→$5 as of 2026-03-01</td><td><span class="chip-verify">2026-10-17 ↗</span></td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Seller levels: how to pay less</h2>
+  <div class="tbl-wrap"><table class="data num">
+    <thead><tr><th>Level</th><th>Rate</th><th>Unlock (per calendar quarter)</th></tr></thead>
+    <tbody>
+      <tr><td>Level 1</td><td>9%</td><td>default</td></tr>
+      <tr><td>Level 2</td><td>8.5%</td><td>12 sales or $1,500</td></tr>
+      <tr><td>Level 3</td><td>8%</td><td>40 sales or $5,000</td></tr>
+      <tr><td>Level 4</td><td>7.5%</td><td>200 sales or $25,000</td></tr>
+      <tr><td>Level 5</td><td>7%</td><td>800 sales or $100,000</td></tr>
+    </tbody>
+  </table></div>
+  <p>StockX recomputes levels on a <strong>calendar-quarter</strong> schedule (unlock applies for the current + next quarter) — unlike Whatnot's rolling 4-week window, a big December doesn't lift you in January. And no, there is no discount code that changes seller fees: promo codes are buyer-side marketing and never enter this math.</p>
+
+  <h2>The $5 minimum fee</h2>
+  <p>The transaction fee never drops below $5 — which binds below <strong>$55.56</strong> at Level 1 (where 9% &lt; $5). A $50 sale pays the full $5 minimum, not $4.50. Cheap items carry a structurally higher effective rate: fees on that $50 pair total $11.50 (23%). Regional minimums differ ($7 CA, €5 EU, £4.50 UK); this page models US rates only.</p>
+
+  <h2>Worked examples: $50 to $1,000</h2>
+  <div class="tbl-wrap"><table class="data num">
+    <thead><tr><th>Price</th><th>Transaction (9%, $5 min)</th><th>Processing (3%)</th><th>Shipping</th><th>Total fees</th><th>You keep</th></tr></thead>
+    <tbody>
+      <tr><td>$50</td><td>$5.00 (min applies)</td><td>$1.50</td><td>$5.00</td><td>$11.50</td><td>$38.50</td></tr>
+      <tr><td>$100</td><td>$9.00</td><td>$3.00</td><td>$5.00</td><td>$17.00</td><td>$83.00</td></tr>
+      <tr><td>$200</td><td>$18.00</td><td>$6.00</td><td>$5.00</td><td>$29.00</td><td>$171.00</td></tr>
+      <tr><td>$1,000</td><td>$90.00</td><td>$30.00</td><td>$5.00</td><td>$125.00</td><td>$875.00</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">Level 1, US standard flow. Net = sale price − three fee lines (StockX payout口径, buyer-side costs excluded). Flex sales run a different fee-line set — see below.</p>
+
+  <h2>What about Flex?</h2>
+  <p>The 2026-03-01 Flex restructure removed the $5 fulfillment fee and the 1% Quick Sale Discount; Flex sales now carry the <strong>same transaction + 3% processing</strong> with no shipping line, and storage is free for your first 30 days (then tiered by dwell time — not modelled, because it depends on how long your item sits). Toggle "Flex sale" above to drop the $5 shipping line.</p>
+
+  <h2>StockX vs eBay for collectibles</h2>
+  <p>Structure again: StockX tiers by <em>seller level</em> (calendar quarter), eBay tiers by <em>category and price</em>. On a $200 sneaker: StockX Level 1 keeps $29.00, eBay athletic shoes keep $16.00 (8% at $150+, per-order fee waived) — but StockX handles authentication and the buyer relationship. For trading cards, the <a href="/ebay-fee-calculator/trading-cards/">eBay cards calculator</a> and the <a href="/whatnot-fee-calculator/">Whatnot calculator</a> cover the other two big venues. Line them all up in the <a href="/compare/">compare tool</a>.</p>
+
+  <h2>Track your flips</h2>
+  <p>Buy-in, fees, payout: the <a href="/ebay-profit-calculator/">profit calculator methodology</a> and the <a href="/ebay-spreadsheet-template/">free spreadsheet template</a> track the full flip math, platform-agnostic.</p>
+
+  <div class="ad-slot" data-slot="after-content"></div>
+
+  <h2>FAQ</h2>
+  <section class="faq">
+    <details open><summary>Why are StockX fees so high?</summary><p>It's three stacked lines, not one: 9% transaction (Level 1), 3% payment processing, and the $5 US shipping label — 17% all-in on a $100 sale before you reach Level 2+ discounts. Single-line calculators understate it; the ladder is the only real lever (8.5% at 12 sales or $1,500/quarter).</p></details>
+    <details><summary>How do I get lower StockX seller fees?</summary><p>Sell more within a calendar quarter: Level 2 unlocks at 12 sales or $1,500 (8.5%), stepping to Level 5's 7% at 800 sales or $100,000. Unlocks apply to the current and next quarter. There is no seller discount code.</p></details>
+    <details><summary>What's StockX's minimum fee?</summary><p>$5 per sale on the transaction fee. Below $55.56 at Level 1, the minimum binds — a $50 sale pays $5.00, not $4.50. Regional minimums differ (CA $7, EU €5, UK £4.50); this calculator is US-only.</p></details>
+    <details><summary>Is StockX or eBay better for selling?</summary><p>Fees are close at typical sneaker prices; structures differ (level ladder vs category tiers). StockX brings authentication-backed buyers and no shipping math of your own; eBay reaches more categories with variable rates. Run the same price through both in the <a href="/compare/">compare tool</a>.</p></details>
+    <details><summary>Does Flex change my fees?</summary><p>After the 2026-03 restructure: no fulfillment fee, no 1% Quick Sale Discount, no shipping line — same commission by level plus 3% processing. Storage beyond the first 30 free days costs extra by dwell time, which we deliberately don't model.</p></details>
+  </section>
+
+  <p class="errline">Found an error? <a href="mailto:contact@sellfeecalculator.com">Report it</a></p>

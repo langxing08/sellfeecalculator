@@ -137,6 +137,29 @@ if (UKAU_LIVE) {
   }
 }
 
+/* ---------- R21e gates: tiktok-shop + grailed pages (moyin-r21-outline §1-2) ----------
+ * ① /tiktok-shop-fee-calculator/ and ② /grailed-fee-calculator/ render every number
+ * from platforms.{tiktok_shop,grailed} (feerates v2026.11.4, R21c). {R21b:…}/{R21c:…}
+ * placeholders are banned, and the namespaces must be present once the pages are in
+ * the sitemap — no silent skeleton numbers (same shape as the R20d gate). */
+{
+  const gated = [
+    ['tiktok-shop-fee-calculator.html', 'tiktok_shop'],
+    ['grailed-fee-calculator.html', 'grailed'],
+  ];
+  for (const [body, ns] of gated) {
+    const b = readFileSync(path.join(ROOT, 'src/pages', body), 'utf8');
+    if (/\{R21[bc][^}]*\}/i.test(b)) {
+      console.error(`BUILD FAIL: ${body} still contains {R21b:…} placeholders — backfill from feerates v2026.11.4 before building`);
+      process.exit(1);
+    }
+    if (!fees.platforms[ns]) {
+      console.error(`BUILD FAIL: ${body} built but feerates lacks the ${ns} namespace (needs v2026.11.4+)`);
+      process.exit(1);
+    }
+  }
+}
+
 /* ---------- routes ---------- */
 const verifiedAt = latestVerified(fees); // max verified_date across rules
 function latestVerified(f) {
@@ -167,6 +190,12 @@ const routes = [
   { r: '/ebay-fees-vs-shopify/', body: 'ebay-fees-vs-shopify.html', title: 'eBay Fees vs Shopify Fees – Same Sale, Side by Side (2026)', desc: 'A $50 sale costs $7.20 in eBay fees, $1.75 in Shopify card fees — plus the plan. Five price points, break-even orders, every rate source-linked.', nav: null, crumb: ['Compare', 'eBay Fees vs Shopify'] },
   { r: '/etsy-fees-vs-shopify/', body: 'etsy-fees-vs-shopify.html', title: 'Etsy vs Shopify Fees: Which Is Cheaper Per Sale? (2026)', desc: 'Etsy takes $2.35 on a $20 sale; Shopify\'s card fee is $0.88 plus the plan. Full Etsy stack with Offsite Ads, head-to-head tables, break-even counts.', nav: null, crumb: ['Compare', 'Etsy vs Shopify Fees'] },
   { r: '/shopify-fee-calculator/', body: 'shopify-fee-calculator.html', title: 'Shopify Fee Calculator – Card Fees + Plan Cost, Per Sale', desc: 'Shopify\'s real per-sale cost: 2.9% + $0.30 card fee (Basic) plus your plan amortized. Three plans, monthly or yearly, from shopify.com/pricing.', nav: null, calc: true, wa: true, crumb: ['Tools', 'Shopify Fee Calculator'] },
+  /* R21e P2 batch (moyin-r21-outline-v1 §1-5) — five platform tool pages, all US, no hreflang */
+  { r: '/tiktok-shop-fee-calculator/', body: 'tiktok-shop-fee-calculator.html', title: 'TikTok Shop Fee Calculator – US Seller Fees & Payout (2026)', desc: 'TikTok Shop fee calculator for US sellers: commission by category, per-order fees, exact net payout. 2026 official rates with verification dates.', nav: 'tiktok-shop', calc: true, wa: true, crumb: ['Tools', 'TikTok Shop Fee Calculator'] },
+  { r: '/grailed-fee-calculator/', body: 'grailed-fee-calculator.html', title: 'Grailed Fee Calculator 2026 – Fees & Net Payout', desc: 'Grailed fee calculator: selling fee plus payment processing on your exact price. Exact net payout, billed-via differences, verified 2026 rates and dates.', nav: 'grailed', calc: true, wa: true, crumb: ['Tools', 'Grailed Fee Calculator'] },
+  { r: '/whatnot-fee-calculator/', body: 'whatnot-fee-calculator.html', title: 'Whatnot Fee Calculator – Commission Tiers & Payout', desc: 'Whatnot fee calculator: commission by category (8% sports, 4% coins) on item price, plus 2.9% + $0.30 processing. Exact payout, verified rates.', nav: 'whatnot', calc: true, wa: true, crumb: ['Tools', 'Whatnot Fee Calculator'] },
+  { r: '/depop-fee-calculator/', body: 'depop-fee-calculator.html', title: 'Depop Fee Calculator 2026 – US Seller Fees & Payout', desc: 'Depop fee calculator for US sellers: 0% selling fee, 3.3% + $0.45 payments fee, exact net payout. See how Depop compares to eBay and Poshmark.', nav: 'depop', calc: true, wa: true, crumb: ['Tools', 'Depop Fee Calculator'] },
+  { r: '/stockx-fee-calculator/', body: 'stockx-fee-calculator.html', title: 'StockX Fee Calculator – Seller Fees, Levels & Payout', desc: 'StockX fee calculator: 9% Level 1 transaction fee, 3% processing, $5 shipping, $5 minimum — your exact payout at every seller level, verified 2026.', nav: 'stockx', calc: true, wa: true, crumb: ['Tools', 'StockX Fee Calculator'] },
   { r: '/ebay-spreadsheet-template/', body: 'ebay-spreadsheet-template.html', title: 'Free eBay Spreadsheet Template – Fees, Profit & Inventory Tracker', desc: 'Free eBay fee and profit tracking spreadsheet — same sourced rates as our calculator, works in Excel and Google Sheets. Email for the download.', nav: 'ebay-spreadsheet-template', crumb: ['Resources', 'Spreadsheet Template'] },
   { r: '/methodology/', body: 'methodology.html', title: 'Fee Methodology – How We Calculate Every Rate', desc: 'Official sources only, category-level precision, versioned rate library with regression tests, and a clear list of what we don\u2019t model.', nav: 'methodology', crumb: ['Resources', 'Methodology'] },
   { r: '/changelog/', body: 'changelog.html', title: 'Fee Rate Changelog – Every Change, Versioned', desc: 'Every rate change is versioned, dated, and logged. Current library: v' + cfg.version.slice(1) + ', verified ' + verifiedAt + '.', nav: null, crumb: ['Resources', 'Fee Rate Changelog'] },
@@ -231,6 +260,12 @@ ${og}
 
 function header(activeNav) {
   const on = k => (activeNav === k ? ' class="on"' : '');
+  /* R21e nav收编 (card t_00465ec4): the five new platform calculators + the two
+   * longest-standing guide links fold into one "Resources" dropdown so the desktop
+   * nav stays a single line (单行纪律). The dropdown marks itself active for any
+   * page it contains. Mobile drawer keeps every link visible as before. */
+  const RESOURCES_KEYS = ['own-site', 'ebay-spreadsheet-template', 'tiktok-shop', 'grailed', 'whatnot', 'stockx', 'depop'];
+  const resOn = RESOURCES_KEYS.includes(activeNav);
   return `
 <header class="site-head">
   <div class="wrap head-row">
@@ -238,9 +273,21 @@ function header(activeNav) {
     <nav class="main-nav" aria-label="Primary">
       <a${on('ebay-fee-calculator')} href="/ebay-fee-calculator/">eBay Fee Calculator</a>
       <a${on('compare')} href="/compare/">Compare Platforms</a>
-      <a${on('own-site')} href="/ebay-fees-vs-own-website/">eBay vs Own Site</a>
+      <div class="nav-drop"${resOn ? ' data-on' : ''}>
+        <button class="drop-toggle" type="button" aria-haspopup="true">Resources <span class="caret" aria-hidden="true">▾</span></button>
+        <div class="drop-menu">
+          <div class="drop-h">Fee calculators</div>
+          <a${on('tiktok-shop') ? ' class="on"' : ''} href="/tiktok-shop-fee-calculator/">TikTok Shop</a>
+          <a${on('grailed') ? ' class="on"' : ''} href="/grailed-fee-calculator/">Grailed</a>
+          <a${on('whatnot') ? ' class="on"' : ''} href="/whatnot-fee-calculator/">Whatnot</a>
+          <a${on('stockx') ? ' class="on"' : ''} href="/stockx-fee-calculator/">StockX</a>
+          <a${on('depop') ? ' class="on"' : ''} href="/depop-fee-calculator/">Depop</a>
+          <div class="drop-h">Guides</div>
+          <a href="/ebay-fees-vs-own-website/">eBay vs your own website</a>
+          <a href="/ebay-spreadsheet-template/">Spreadsheet template</a>
+        </div>
+      </div>
       <a${on('ebay-1099-k')} href="/ebay-1099-k/">1099-K &amp; Taxes</a>
-      <a${on('ebay-spreadsheet-template')} href="/ebay-spreadsheet-template/">Spreadsheet</a>
       <a${on('methodology')} href="/methodology/">Methodology</a>
     </nav>
     <button class="nav-toggle" data-nav-toggle aria-label="Menu" aria-expanded="false">☰</button>
@@ -252,6 +299,11 @@ function header(activeNav) {
     <a href="/etsy-fee-calculator/">Etsy Fee Calculator</a>
     <a href="/poshmark-fee-calculator/">Poshmark Fee Calculator</a>
     <a href="/mercari-fee-calculator/">Mercari Fee Calculator</a>
+    <a href="/tiktok-shop-fee-calculator/">TikTok Shop Fee Calculator</a>
+    <a href="/grailed-fee-calculator/">Grailed Fee Calculator</a>
+    <a href="/whatnot-fee-calculator/">Whatnot Fee Calculator</a>
+    <a href="/stockx-fee-calculator/">StockX Fee Calculator</a>
+    <a href="/depop-fee-calculator/">Depop Fee Calculator</a>
     <a href="/ebay-paypal-fee-calculator/">eBay + PayPal Fees</a>
     <a href="/paypal-fee-calculator/">PayPal Fee Calculator</a>
     <a href="/compare/">Compare Platforms</a>
@@ -288,7 +340,7 @@ function footer() {
       </div>
     </div>
     <div class="foot-bottom">
-      <span>© 2026 ${cfg.siteName} · sellfeecalculator.com · not affiliated with eBay, Etsy, Poshmark, Mercari, PayPal, Whatnot, StockX or Depop</span>
+      <span>© 2026 ${cfg.siteName} · sellfeecalculator.com · not affiliated with eBay, Etsy, Poshmark, Mercari, PayPal, Whatnot, StockX, Depop, Grailed or TikTok Shop</span>
       <span class="num" data-fee-badge>Rates verified ${verifiedAt} · ${cfg.version}</span>
     </div>
   </div>

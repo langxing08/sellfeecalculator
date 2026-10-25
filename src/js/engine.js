@@ -244,6 +244,89 @@
     return { lines, feesTotal, orderTotal: price + shipping + tax, netProceeds: price + shipping - feesTotal, currency: M.currency };
   };
 
+  /* ===================== TikTok Shop (R21e, feerate-db v2026.11.4) =====================
+   * One referral fee covers ALL TikTok Shop seller fees except shipping and tax
+   * (official definition) — there is no separate per-order payment processing fee,
+   * so we never render one (structure纠偏 vs competitor calculators).
+   * Base = customer payment incl. buyer-paid shipping (platform discounts / buyer
+   * tax pass-through not modelled). Category forks (feerates category_overrides):
+   *   most 6% · fine jewelry 5% · pre-owned 5% (+3% above $10k) · collectibles 6% (+3% above $10k)
+   * New-seller promo: flat 3% for the first 30 days (optional toggle).
+   * Refund administration fee (20% of referral fee, $5 cap) exists but only applies
+   * to refunded SKUs — not modelled per sale (not_modelled contract). */
+  const TTS_CATS = [
+    { key: 'most', label: 'most categories', match: null },
+    { key: 'jewelry', label: 'fine jewelry', match: 'Jewelry' },
+    { key: 'pre_owned', label: 'Pre-Owned', match: 'Pre-Owned' },
+    { key: 'collectibles', label: 'Collectibles', match: 'Collectibles' },
+  ];
+  function ttsOverride(R, catKey) {
+    const c = TTS_CATS.find(x => x.key === catKey);
+    if (!c || !c.match) return null;
+    return R.category_overrides.find(o => String(o.match || '').startsWith(c.match)) || null;
+  }
+  calculators.tiktok_shop = function (P, inp) {
+    const price = toCents(inp.price || 0), shipping = toCents(inp.shipping || 0);
+    const base = price + shipping; // customer payment incl. buyer-paid shipping
+    const R = P.referral_fee;
+    const catKey = TTS_CATS.some(x => x.key === inp.category) ? inp.category : 'most';
+    const cat = TTS_CATS.find(x => x.key === catKey);
+    const o = ttsOverride(R, catKey);
+    let rate, over = null, note = 'base: customer payment incl. buyer-paid shipping — one fee covers all TikTok Shop seller fees except shipping & tax (no separate processing fee)';
+    if (inp.newSellerPromo && R.new_seller_promo) {
+      rate = R.new_seller_promo.rate;
+      note = 'new-seller promo: ' + pct(rate) + ' for your first ' + R.new_seller_promo.duration_days + ' days — ' + note;
+    } else {
+      rate = o ? o.rate : R.default_rate;
+      over = (o && o.over_10k_rate !== undefined) ? o.over_10k_rate : null;
+    }
+    const tiers = over !== null ? [{ up_to: 10000, rate }, { rate: over }] : [{ rate }];
+    const label = 'Commission ' + pct(rate)
+      + (over !== null && base > toCents(10000) ? ' + ' + pct(over) + ' above ' + fmt(toCents(10000)) : '')
+      + ' (' + cat.label + ')';
+    const lines = [{ label, amount: tieredFeeCents(base, tiers), note, source: src(inp.newSellerPromo ? R.new_seller_promo : (o || R), 'TikTok Shop: referral fee (official)') }];
+    const feesTotal = lines[0].amount;
+    return { lines, feesTotal, orderTotal: base, netProceeds: base - feesTotal };
+  };
+
+  /* ===================== Grailed (R21e, feerate-db v2026.11.4) =====================
+   * Two fee lines only: selling fee (9% at ≥$120, else 6% with a $1.99 minimum,
+   * effective 2026-05-20) + payment processing (3 levels × domestic/international;
+   * default stripe_onboarded 3.49% + $0.49 domestic). The $120 tier boundary is a
+   * real cliff: $119 nets MORE than $120 (GR-05 hand-worked).
+   * Commission base: listing price with Grailed Label (default), listing + buyer
+   * shipping without. Processing base: full transaction incl. buyer shipping
+   * (ASSUMPTION disclosed on page). No listing fee; free for buyers. */
+  calculators.grailed = function (P, inp) {
+    const price = toCents(inp.price || 0), shipping = toCents(inp.shipping || 0);
+    const useLabel = inp.grailedLabel !== false; // default: using Grailed Label
+    const saleBase = useLabel ? price : price + shipping;
+    const txnBase = price + shipping;
+    const lines = [];
+    const tiers = P.seller_fee.tiers;
+    const standard = tiers.find(t => t.id === 'standard') || tiers[0];
+    const reduced = tiers.find(t => t.id === 'reduced') || tiers[1];
+    const thM = String(standard.if || '').match(/>=\s*\$?([\d.]+)/);
+    const th = toCents(thM ? thM[1] : 120);
+    let comm;
+    if (saleBase >= th) {
+      comm = hu(saleBase * standard.rate);
+      lines.push({ label: 'Selling fee ' + pct(standard.rate) + ' (sale ≥ ' + fmt(th) + ')', amount: comm, note: 'base: ' + (useLabel ? 'listing price (Grailed Label)' : 'listing price + buyer shipping (no Label)'), source: src(P.seller_fee) });
+    } else {
+      comm = hu(saleBase * reduced.rate);
+      const minFee = reduced.minimum_fee !== undefined ? toCents(reduced.minimum_fee) : null;
+      const minApplied = minFee !== null && comm < minFee;
+      if (minApplied) comm = minFee;
+      lines.push({ label: 'Selling fee ' + pct(reduced.rate) + ' (sale < ' + fmt(th) + ')' + (minApplied ? ' — ' + fmt(minFee) + ' minimum applied' : ''), amount: comm, note: 'base: ' + (useLabel ? 'listing price (Grailed Label)' : 'listing price + buyer shipping (no Label)'), source: src(P.seller_fee) });
+    }
+    const PP = P.payment_processing;
+    const lvl = PP.levels.find(l => l.id === (inp.level || PP.default_level)) || PP.levels[0];
+    const geo = inp.international ? lvl.international : lvl.domestic;
+    lines.push({ label: 'Payment processing ' + pct(geo.rate) + ' + ' + fmt(toCents(geo.fixed)) + (inp.international ? ' — international buyer' : ''), amount: hu(txnBase * geo.rate) + toCents(geo.fixed), note: 'base: full transaction incl. buyer shipping — Grailed does not publish the exact base, this is the consistent reading (disclosed assumption)', source: src(PP) });
+    const feesTotal = lines.reduce((a, l) => a + l.amount, 0);
+    return { lines, feesTotal, orderTotal: txnBase, netProceeds: txnBase - feesTotal };
+  };
+
 /* ===================== eBay UK / eBay AU (R17b, feerate-db v2026.11.1) =====================
  * Same integer-cents math as the US calculator; regional differences:
  *  - ebay_uk: business sellers; per-order £0.30/£0.40 (£10 dual tier, same shape as US),

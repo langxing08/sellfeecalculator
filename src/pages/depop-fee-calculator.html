@@ -1,0 +1,95 @@
+<div class="crumbs"><a href="/">Home</a> › Tools › Depop Fee Calculator</div>
+  <h1>Depop Fee Calculator</h1>
+  <p class="hero-sub">0% selling fee — see what actually comes out of your payout. US sellers pay payment processing only; the buyer-side marketplace fee is shown for what it is: a conversion note, not your cost.</p>
+  <div style="margin:10px 0 18px"><span class="page-badge">✓ Rates verified Oct 23, 2026 · v2026.11.4 — <a href="/methodology/">how we verify</a></span></div>
+
+  <section class="card calc-card" aria-label="Calculator" data-calculator="depop" data-market="us" data-platform-name="Depop">
+    <div class="calc-grid">
+      <div class="field"><label for="d-sale">Item price</label>
+        <input class="inp" id="d-sale" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="50.00" data-in="price"></div>
+      <div class="field"><label for="d-ship">Shipping charged to buyer <span class="hint">optional</span></label>
+        <input class="inp" id="d-ship" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="0.00" data-in="shipping"></div>
+      <div class="field"><label for="d-tax">Sales tax collected <span class="hint">optional</span></label>
+        <input class="inp" id="d-tax" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="0.00" data-in="tax"></div>
+      <div class="field"><label for="d-mkt">Market</label>
+        <select class="inp" id="d-mkt" data-in="market">
+          <option value="us" selected>US (USD)</option>
+          <option value="uk">UK (GBP)</option>
+          <option value="row">Rest of world (USD)</option>
+        </select></div>
+      <div class="field span2"><span class="note">US Depop Payments processing (3.3% + $0.45 via Stripe) applies to item + shipping + tax. Selling fee is a structural $0.00 since July 2024 — the calculator still prints the line, because "where did the 10% go" is the question it answers.</span></div>
+    </div>
+    <div class="result-card">
+      <div class="result-head">
+        <strong style="font-size:14px" data-result-head>Results</strong>
+        <span class="chip-verify">Verified 2026-10-18 ↗</span>
+      </div>
+      <table class="fee-lines">
+        <thead><tr><th>Fee line</th><th style="width:110px">Amount</th></tr></thead>
+        <tbody>
+          <tr><td class="c-name">Marketplace commission (US) 0% <span class="srcline">— <a href="https://www.depop.com/help/seller-fees-and-charges" target="_blank" rel="noopener">Depop: seller fees &amp; charges (official)</a><span class="chip-verify">Verified 2026-10-18 ↗</span></span></td><td class="c-amt">$0.00</td></tr>
+          <tr><td class="c-name">Payment processing 3.3% + $0.45 <span class="srcline">— <a href="https://www.depop.com/help/seller-fees-and-charges" target="_blank" rel="noopener">Depop: seller fees &amp; charges (official)</a><span class="chip-verify">Verified 2026-10-18 ↗</span></span></td><td class="c-amt fee-amt">−$2.10</td></tr>
+        <tr class="fee-total"><td class="c-name fee-total-lbl">Fees total</td><td class="c-amt fee-total-amt">−$2.10</td></tr>
+        </tbody>
+      </table>
+      <div class="net-row"><span class="lbl">You keep</span><span class="val">$47.90 <small>of $50.00</small></span></div>
+    </div>
+    <div class="cta-compare">
+      <div><div class="t">Cheapest on paper — still cheapest with your numbers?</div>
+      <div class="d">One input, 8 marketplaces + your own store, ranked by payout.</div></div>
+      <a class="btn" href="/compare/">Compare platforms →</a>
+    </div>
+    <p class="errline">Found an error? <a href="mailto:contact@sellfeecalculator.com">Report it</a></p>
+  </section>
+
+  <div class="geo-answer">
+    <span class="k">Quick answer</span>
+    Depop US charges <strong>no selling fee since July 2024</strong> — sellers pay <strong>3.3% + $0.45</strong> Depop Payments processing on item + shipping + tax. A $50 item nets $47.90; a $200 item nets $192.95. Buyers see a separate marketplace fee of up to 5% + $1, which affects conversion, not your payout — per Depop's official seller fees page, verified Oct 18, 2026. <a href="https://www.depop.com/help/seller-fees-and-charges" target="_blank" rel="noopener">Depop: seller fees &amp; charges (official) ↗</a>
+  </div>
+
+  <h2>Depop fee rates</h2>
+  <div class="tbl-wrap"><table class="data num">
+    <thead><tr><th>Fee</th><th>Rate</th><th>Base / note</th><th>Verified</th></tr></thead>
+    <tbody>
+      <tr><td>Selling fee (US)</td><td>$0</td><td>removed July 2024 (local-currency USD trades)</td><td><span class="chip-verify">2026-10-18 ↗</span></td></tr>
+      <tr><td>Depop Payments processing</td><td>3.3% + $0.45</td><td>via Stripe · item + shipping + tax</td><td><span class="chip-verify">2026-10-18 ↗</span></td></tr>
+      <tr><td>Buyer-side marketplace fee</td><td>≤5% + $1</td><td>buyer pays at checkout — conversion note, not a seller fee</td><td><span class="chip-verify">2026-10-18 ↗</span></td></tr>
+      <tr><td>Listing fee</td><td>$0</td><td>—</td><td><span class="chip-verify">2026-10-18 ↗</span></td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">The old "Depop takes 10%" memory is a year stale: monetization moved to the buyer side. Your cost is one processing line — but the buyer's marketplace fee is real at their checkout, which can cool offers.</p>
+
+  <h2>Worked examples: low to high</h2>
+  <div class="tbl-wrap"><table class="data num">
+    <thead><tr><th>Price</th><th>Payments fee (3.3% + $0.45)</th><th>Total fees</th><th>You keep</th></tr></thead>
+    <tbody>
+      <tr><td>$14.99</td><td>$0.94</td><td>$0.94</td><td>$14.05</td></tr>
+      <tr><td>$50</td><td>$2.10</td><td>$2.10</td><td>$47.90</td></tr>
+      <tr><td>$200</td><td>$7.05</td><td>$7.05</td><td>$192.95</td></tr>
+      <tr><td>$500</td><td>$16.95</td><td>$16.95</td><td>$483.05</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">Demo basis: pure sale price (no buyer shipping or tax entered). The real processing base is item + shipping + tax — enter them in the tool area for the exact line. Same rows appear in the <a href="/ebay-vs-poshmark-vs-mercari/">four-platform head-to-head</a>; the numbers cross-check.</p>
+
+  <h2>Depop vs eBay vs Poshmark</h2>
+  <p>Same $50 item: <strong>Depop $2.10</strong> · <strong>Mercari $5.00</strong> · <strong>eBay $7.20</strong> · <strong>Poshmark $10.00</strong>. For US fashion sellers Depop is the fee floor, full stop. Two structural caveats: Poshmark's buyer pays shipping (your net comparison should count that), and eBay's rate swings by category — electronics can undercut the most-categories line. The full same-price table with basis notes lives in the <a href="/ebay-vs-poshmark-vs-mercari/">eBay vs Poshmark vs Mercari vs Depop head-to-head</a>, and the <a href="/compare/">compare tool</a> runs your real number.</p>
+
+  <h2>Selling on Depop UK?</h2>
+  <p>The UK selling fee is also 0% — removed March 2024 for GBP trades — with processing at <strong>2.9% + £0.30</strong> on item + shipping + tax. A £50 item nets £48.25. Switch the market selector above to UK. Australia and Canada: fee schedules differ by region and settlement currency; check Depop's official help pages rather than a US calculator — we don't publish unverified numbers.</p>
+
+  <h2>Fees into profit</h2>
+  <p>A 4.2% all-in fee only matters against your buy-in and shipping cost. The <a href="/ebay-profit-calculator/">profit calculator methodology</a> works platform-agnostic (Depop "earnings" = payout − cost − label), and the <a href="/ebay-spreadsheet-template/">free spreadsheet template</a> tracks it per sale. Selling at volume? <a href="/ebay-1099-k/">The real 1099-K thresholds for 2026</a> — marketplace-agnostic rules, not Depop-specific.</p>
+
+  <div class="ad-slot" data-slot="after-content"></div>
+
+  <h2>FAQ</h2>
+  <section class="faq">
+    <details open><summary>Does Depop charge seller fees in the US?</summary><p>No selling fee: it was removed in July 2024 for US sellers (local-currency USD trades). What remains is Depop Payments processing at 3.3% + $0.45 on item + shipping + tax. If you still read "10%" somewhere, that's either the buyer-side marketplace fee or a stale page — verified against Depop's official seller fees page, Oct 18, 2026.</p></details>
+    <details><summary>What are Depop fees in the UK?</summary><p>0% selling fee (removed March 2024, GBP trades) + 2.9% + £0.30 processing on item + shipping + tax. A £50 item nets £48.25. Switch the market selector above.</p></details>
+    <details><summary>Does Depop charge buyers fees?</summary><p>Yes — a buyer-side marketplace fee of up to 5% + $1 at their checkout. It affects conversion (what buyers will offer), not your payout, so it's a note on this page rather than a fee line.</p></details>
+    <details><summary>Is Depop cheaper than eBay?</summary><p>For US sellers, yes at most price points: $2.10 vs $7.20 on a $50 item. eBay can win in specific low-rate categories and at high prices where its category tiers drop. Run your exact price in the <a href="/compare/">compare tool</a> or the <a href="/ebay-vs-poshmark-vs-mercari/">four-platform table</a>.</p></details>
+    <details><summary>What does Depop take on a $50 sale?</summary><p>$2.10 — 3.3% ($1.65) + $0.45. You keep $47.90. That's the entire seller-side stack; there is no commission on top.</p></details>
+    <details><summary>Depop or Grailed for designer pieces?</summary><p>Fees favor Depop ($2.10 vs Grailed's $5.24 at $50), but Grailed's designer-first audience often sells archive pieces faster and higher. See the <a href="/grailed-fee-calculator/">Grailed calculator</a> for the same price.</p></details>
+  </section>
+
+  <p class="errline">Found an error? <a href="mailto:contact@sellfeecalculator.com">Report it</a></p>

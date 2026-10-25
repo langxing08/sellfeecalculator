@@ -1,0 +1,99 @@
+<div class="crumbs"><a href="/">Home</a> › Tools › Grailed Fee Calculator</div>
+  <h1>Grailed Fee Calculator</h1>
+  <p class="hero-sub">Selling fee plus payment processing on your exact price — with the $120 tier cliff, the $1.99 minimum, and international rates modeled line by line.</p>
+  <div style="margin:10px 0 18px"><span class="page-badge">✓ Rates verified Oct 23, 2026 · v2026.11.4 — <a href="/methodology/">how we verify</a></span></div>
+
+  <section class="card calc-card" aria-label="Calculator" data-calculator="grailed" data-level="stripe_onboarded" data-platform-name="Grailed">
+    <div class="calc-grid">
+      <div class="field"><label for="g-sale">Listing price</label>
+        <input class="inp" id="g-sale" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="150.00" data-in="price"></div>
+      <div class="field"><label for="g-ship">Shipping charged to buyer <span class="hint">optional</span></label>
+        <input class="inp" id="g-ship" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="0.00" data-in="shipping"></div>
+      <div class="field"><label for="g-lvl">Payout account</label>
+        <select class="inp" id="g-lvl" data-in="level">
+          <option value="stripe_onboarded" selected>Connected to Stripe (most US sellers)</option>
+          <option value="stripe_not_onboarded">Not onboarded to Stripe</option>
+          <option value="non_stripe_country">Non-Stripe country</option>
+        </select></div>
+      <div class="field span2"><span class="note">With Grailed Label (default) the selling fee applies to your listing price only; without it, buyer-charged shipping joins the fee base. Grailed publishes one worldwide USD fee schedule — there is no billed-via-GOAT differential.</span></div>
+    </div>
+    <div class="check-row" style="margin-top:4px"><input type="checkbox" id="g-label" data-check="grailed-label" checked style="width:18px;height:18px;accent-color:var(--keep)"><label for="g-label" style="margin:0;font-size:13.5px">Using Grailed Label (fee base = listing price)</label></div>
+    <div class="check-row"><input type="checkbox" id="g-intl" data-check="international" style="width:18px;height:18px;accent-color:var(--keep)"><label for="g-intl" style="margin:0;font-size:13.5px">International buyer (higher processing rate)</label></div>
+    <div class="result-card">
+      <div class="result-head">
+        <strong style="font-size:14px" data-result-head>Results</strong>
+        <span class="chip-verify">Verified 2026-10-23 ↗</span>
+      </div>
+      <table class="fee-lines">
+        <thead><tr><th>Fee line</th><th style="width:110px">Amount</th></tr></thead>
+        <tbody>
+          <tr><td class="c-name">Selling fee 9% (sale ≥ $120) <span class="srcline">— <a href="https://support.grailed.com/hc/en-us/articles/30282580172045-What-are-the-fees" target="_blank" rel="noopener">Grailed: what are the fees (official)</a><span class="chip-verify">Verified 2026-10-23 ↗</span></span></td><td class="c-amt fee-amt">−$13.50</td></tr>
+          <tr><td class="c-name">Payment processing 3.49% + $0.49 <span class="srcline">— <a href="https://support.grailed.com/hc/en-us/articles/30299544492301-Does-Grailed-charge-a-payment-processing-fee" target="_blank" rel="noopener">Grailed: payment processing fee (official)</a><span class="chip-verify">Verified 2026-10-23 ↗</span></span></td><td class="c-amt fee-amt">−$5.73</td></tr>
+        <tr class="fee-total"><td class="c-name fee-total-lbl">Fees total</td><td class="c-amt fee-total-amt">−$19.23</td></tr>
+        </tbody>
+      </table>
+      <div class="net-row"><span class="lbl">You keep</span><span class="val">$130.77 <small>of $150.00</small></span></div>
+    </div>
+    <div class="cta-compare">
+      <div><div class="t">Grailed, Depop or eBay for this piece?</div>
+      <div class="d">One input, ranked by true payout across 8 marketplaces.</div></div>
+      <a class="btn" href="/compare/">Compare platforms →</a>
+    </div>
+    <p class="errline">Found an error? <a href="mailto:contact@sellfeecalculator.com">Report it</a></p>
+  </section>
+
+  <div class="geo-answer">
+    <span class="k">Quick answer</span>
+    Grailed charges a <strong>9% selling fee at $120 and up</strong>, or <strong>6% with a $1.99 minimum below $120</strong> (effective May 20, 2026), plus payment processing of 3.49% + $0.49 for Stripe-connected US sellers. A $150 jacket keeps $130.77; a $80 tee keeps $71.92 — per Grailed's official help pages, verified Oct 23, 2026. <a href="https://support.grailed.com/hc/en-us/articles/30282580172045-What-are-the-fees" target="_blank" rel="noopener">Grailed: what are the fees (official) ↗</a>
+  </div>
+
+  <h2>Grailed fee rates</h2>
+  <div class="tbl-wrap"><table class="data num">
+    <thead><tr><th>Fee</th><th>Rate</th><th>Base / condition</th><th>Verified</th></tr></thead>
+    <tbody>
+      <tr><td>Selling fee — standard</td><td>9%</td><td>sale price ≥ $120</td><td><span class="chip-verify">2026-10-23 ↗</span></td></tr>
+      <tr><td>Selling fee — reduced</td><td>6% · $1.99 min</td><td>sale price &lt; $120 (since 2026-05-20)</td><td><span class="chip-verify">2026-10-23 ↗</span></td></tr>
+      <tr><td>Payment processing — Stripe onboarded</td><td>3.49% + $0.49</td><td>US domestic · 4.99% + $0.49 international</td><td><span class="chip-verify">2026-10-23 ↗</span></td></tr>
+      <tr><td>Payment processing — not onboarded</td><td>3.49% + $0.99</td><td>5.49% + $0.99 international</td><td><span class="chip-verify">2026-10-23 ↗</span></td></tr>
+      <tr><td>Payment processing — non-Stripe country</td><td>4.99% + $0.49</td><td>domestic and international</td><td><span class="chip-verify">2026-10-23 ↗</span></td></tr>
+      <tr><td>Listing fee</td><td>$0</td><td>free for buyers too</td><td><span class="chip-verify">2026-10-23 ↗</span></td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">Billed via Grailed or GOAT? Grailed's help center publishes a single fee schedule — there is no billed-via-GOAT differential in official docs. Processing base is the full transaction including buyer shipping; Grailed doesn't publish the exact base, so we disclose that reading here.</p>
+
+  <h2>The $120 cliff — price your listings around it</h2>
+  <p>The 6%→9% jump at $120 is a genuine non-monotonic cliff: a $119 sale nets <strong>$107.22</strong>, a $120 sale nets <strong>$104.52</strong>. Crossing the line with a ~$115–$119 item can cost you money — list at $119 or push well past $135 where the 9% tier earns it back.</p>
+
+  <h2>Worked examples</h2>
+  <div class="tbl-wrap"><table class="data num">
+    <thead><tr><th>Price</th><th>Selling fee</th><th>Processing (3.49% + $0.49)</th><th>Total fees</th><th>You keep</th></tr></thead>
+    <tbody>
+      <tr><td>$50</td><td>$3.00 (6%)</td><td>$2.24</td><td>$5.24</td><td>$44.76</td></tr>
+      <tr><td>$80</td><td>$4.80 (6%)</td><td>$3.28</td><td>$8.08</td><td>$71.92</td></tr>
+      <tr><td>$150</td><td>$13.50 (9%)</td><td>$5.73</td><td>$19.23</td><td>$130.77</td></tr>
+      <tr><td>$500</td><td>$45.00 (9%)</td><td>$17.94</td><td>$62.94</td><td>$437.06</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">Domestic buyer, Stripe onboarded, Grailed Label (fee base = listing price). The $1.99 minimum binds under ~$34: a $25 tee pays the $1.99 minimum, not 6% ($1.50).</p>
+
+  <h2>Grailed vs Depop vs eBay for fashion</h2>
+  <p>Same $150 jacket, three fee stacks, all from the same versioned library: <strong>Grailed $19.23</strong> (9% + processing), <strong>Depop US $5.40</strong> (0% selling fee + 3.3% + $0.45), <strong>eBay $20.80</strong> (13.6% + $0.40). Depop is the fee floor for US fashion sellers, but Grailed's audience is designer and menswear-first — fee-chasing a $300 archive piece into the wrong marketplace costs more than 9%. Run your own number on the <a href="/depop-fee-calculator/">Depop calculator</a>, the <a href="/ebay-fee-calculator/">eBay calculator</a>, or the <a href="/compare/">compare tool</a>.</p>
+
+  <h2>Shipping &amp; payouts on Grailed</h2>
+  <p>With Grailed Label, shipping is arranged in-app and the buyer's shipping charge doesn't change your selling-fee base. Off-label, buyer-charged shipping joins the fee base — model it in the shipping field. Payouts go to your connected account; payout timing isn't a fee and isn't modelled. See Grailed's official help pages for label pricing in your region.</p>
+
+  <h2>Track your Grailed flips</h2>
+  <p>Buy price, fees, sell price, shipping — the <a href="/ebay-profit-calculator/">profit calculator methodology</a> works for any platform, and the <a href="/ebay-spreadsheet-template/">free spreadsheet template</a> tracks it per flip. Turning a hobby into volume? <a href="/ebay-1099-k/">Check the real 1099-K thresholds</a> before tax season.</p>
+
+  <div class="ad-slot" data-slot="after-content"></div>
+
+  <h2>FAQ</h2>
+  <section class="faq">
+    <details open><summary>Does Grailed charge seller fees?</summary><p>Yes: 9% on sales of $120 and up, 6% (with a $1.99 minimum) below $120, plus payment processing of 3.49% + $0.49 if you're onboarded to Stripe. No listing fee. Verified against Grailed's help center, Oct 23, 2026.</p></details>
+    <details><summary>What are Grailed buyer fees?</summary><p>None — Grailed is free for buyers. All fees sit on the seller side of the transaction.</p></details>
+    <details><summary>Grailed vs eBay fees?</summary><p>On a $150 jacket: Grailed $19.23 vs eBay $20.80 (most categories). Grailed's 9% + processing is close to eBay's 13.6% + $0.40 at fashion price points, but the structures differ — eBay's fee base includes buyer shipping, Grailed's (with Label) doesn't. Compare with your real price <a href="/compare/">here</a>.</p></details>
+    <details><summary>Grailed vs Depop for sellers?</summary><p>US sellers: Depop is far cheaper (0% selling fee + 3.3% + $0.45 → $5.40 on $150 vs Grailed's $19.23), but Grailed's designer/menswear audience often delivers higher sell-through on archive and grail pieces. Full stacks on the <a href="/depop-fee-calculator/">Depop calculator</a>.</p></details>
+    <details><summary>Is Grailed free for sellers now?</summary><p>No — the 6%/9% selling fee plus processing still applies. What did change: the reduced tier went to 6% with a $1.99 minimum (May 20, 2026), and there is no billed-via-GOAT differential — one worldwide USD schedule.</p></details>
+  </section>
+
+  <p class="errline">Found an error? <a href="mailto:contact@sellfeecalculator.com">Report it</a></p>

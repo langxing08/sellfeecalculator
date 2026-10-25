@@ -21,6 +21,8 @@
     market: root.getAttribute('data-market') || 'US',
     tier: root.getAttribute('data-tier') || 'standard',
     level: root.getAttribute('data-level') || 'L1',
+    // R21e: pretty platform name for the results head (falls back to the raw key)
+    platformName: root.getAttribute('data-platform-name') || '',
   };
   const tbody = root.querySelector('.fee-lines tbody');
   const headLabel = root.querySelector('[data-result-head]');
@@ -66,6 +68,9 @@
     }
     if (checks['international'] && checks['international'].checked) v.international = true;
     if (checks['flex'] && checks['flex'].checked) v.flex = true;
+    // R21e: TikTok Shop new-seller 3% promo toggle; Grailed Label toggle (base fork)
+    if (checks['new-seller'] && checks['new-seller'].checked) v.newSellerPromo = true;
+    if (checks['grailed-label']) v.grailedLabel = checks['grailed-label'].checked;
     if (checks['insertion'] && checks['insertion'].checked) v.insertionBeyondFree = true;
     // R20d ⑥: UK-calculator toggles — wire the checkboxes the engine already understands
     // (also fixes the dormant vat-on-fees check on the eBay UK page, live since R18b)
@@ -93,7 +98,7 @@
         const cats = FEES.platforms[platform] && FEES.platforms[platform].categories;
         const catLabel = cats && cats[v_cat()] && FeeEngine.ebayCatDisplay
           ? FeeEngine.ebayCatDisplay(v_cat(), cats[v_cat()]) : '';
-        headLabel.textContent = 'Results — ' + (catLabel || platform) + ', ' + fmtMoney(result.orderTotal);
+        headLabel.textContent = 'Results — ' + (catLabel || opts.platformName || platform) + ', ' + fmtMoney(result.orderTotal);
       }
       if (netVal) {
         netVal.innerHTML = fmtMoney(result.netProceeds);
