@@ -140,3 +140,15 @@ R20g 2026-10-21 19:54 CST — R20 批次部署上生产 + IndexNow 重提（comm
   ③ footer 徽章 "✓ Rates verified · v2026.11.4" 在线（首页+新页双命中）；五页 placeholder 扫描唯一命中为费率备注原文（"cost = user input, default TBD"），非占位；engine/calculator 资产正确挂载
 - IndexNow 重提全量 33 URL（生产 sitemap 同源清单）：keyLocation 200（key 7c68599a…txt 内容逐字匹配）；api.indexnow.org/indexnow → HTTP 200；www.bing.com/indexnow → HTTP 200（协议 200=accepted）
 - 无回滚需求：全链绿，未触发失败即停条款
+
+## R22b 墨界｜内链优化落地+部署（2026-11-17）
+方案：moyin-interlink-v1.md §③（墨帅已核验）。范围：P0 全 5 条 + P1 全条 + P2/#17 收敛。
+- commit a26546e（9 files：scripts/build.mjs + 8 页正文）
+- 【组件 #1】build.mjs 新增底部 "Related calculators" 卡片块（26 路由 × ≤3 槽，复用 .matrix/.plat-card，注入 FAQ 后正文尾）+ 双守门：槽位与正文链重复即 BUILD FAIL、正文去重内链超限即 BUILD FAIL（文章页 ≤10、目录页 / 与 /compare/ ≤15，#17 红线代码化）
+- 【逐页 P0】compare 矩阵补 tiktok/grailed 卡（#2）；ebay 主页 FAQ "cheaper alternatives" → whatnot+depop（#3）；stockx→griled 互喂（#4）；vs-poshmark 页 → whatnot（#5，depop 原有）
+- 【P1 核验】#6 vs 三角、#8 1099 集群、#9 PayPal 集群、#10 store-fees→profit 均已落（本批补 etsy-fees-vs-shopify→ebay-fees-vs-shopify、store-fees→profit、uk→trading-cards）
+- 【#17】home 36→15、compare 20→15 正文去重链；槽位再平衡：profit→{uk,au}、store-fees→au、ebay-paypal→{uk,cards}、etsy-1099→etsy-uk，geo 二级页回补至基线
+- 验证：npm test 118/118 全绿；build:strict 33 页 + 404 + affiliate-disclosure；title/H1 34 页 HEAD 对比零变化；320/390/768/1280 四视口 × 6 页溢出抽测 24/24 零溢出（CDP emulation）
+- 链图（正文入链 before→after，r22b-graph.mjs）：tiktok 2→21、grailed 2→14、stockx 4→18、whatnot 4→14、depop 6→14（五新页全部 ≥12 ✓）；uk 7→7、au 5→5、trading-cards 7→6、etsy-uk 4→3；methodology 31 不变
+- 部署：wrangler deploy → Worker Version 55cc05d7-4b20-4f43-8939-1221943bc6a3（sellfeecalculator.com）
+- 生产抽验：7 页 200+title 逐字；Related 块文章页渲染（目录页按设计无）；compare 五新平台卡 3-4 链各在页；profit 页 uk/au 卡在页；sitemap 33 <loc> 无增量 → IndexNow 不重提（按卡口径）
