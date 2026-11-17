@@ -482,6 +482,75 @@ function chipsHtml(items, current) {
 }
 
 let built = 0;
+
+/* ---------- R22b: bottom "Related calculators" card block (moyin-interlink-v1 §③ #1) ----------
+ * FT-style bottom-of-page cards (after the FAQ, before the errline/notax tail) that feed
+ * in-links to the pages outside nav/footer. Reuses the existing .matrix/.plat-card
+ * component, ≤3 slots per page. RED LINE enforced by the gate below: article pages keep
+ * ≤10 distinct in-body internal links, directory pages (/, /compare/) ≤15 (#17).
+ * Slot config must never duplicate a link already present in the page body (build FAILs). */
+const REL_CARDS = {
+  tiktok:    { p: '/tiktok-shop-fee-calculator/', n: 'TikTok Shop', d: '6% referral · no per-order fee' },
+  grailed:   { p: '/grailed-fee-calculator/', n: 'Grailed', d: '9% ≥ $120 · $1.99 minimum' },
+  stockx:    { p: '/stockx-fee-calculator/', n: 'StockX', d: 'L1 9% + 3% · $5 minimums' },
+  whatnot:   { p: '/whatnot-fee-calculator/', n: 'Whatnot', d: '8% sports · 2.9% + $0.30' },
+  depop:     { p: '/depop-fee-calculator/', n: 'Depop', d: '0% selling · 3.3% + $0.45' },
+  ebayuk:    { p: '/ebay-fee-calculator/uk/', n: 'eBay UK', d: 'ebay.co.uk fees in £' },
+  ebayau:    { p: '/ebay-fee-calculator/au/', n: 'eBay Australia', d: 'ebay.com.au fees in A$' },
+  etsyuk:    { p: '/etsy-fee-calculator/uk/', n: 'Etsy UK', d: '4% + £0.20 · +0.48% reg fee' },
+  cards:     { p: '/ebay-fee-calculator/trading-cards/', n: 'Trading cards', d: '13.25% cards tier ladder' },
+};
+const RELATED = {
+  '/ebay-1099-k/':                  ['tiktok', 'grailed', 'stockx'],
+  '/ebay-fees-vs-shopify/':         ['tiktok', 'whatnot', 'stockx'],
+  '/ebay-paypal-fee-calculator/':   ['grailed', 'ebayuk', 'cards'],
+  '/ebay-spreadsheet-template/':    ['tiktok', 'whatnot', 'grailed'],
+  '/etsy-1099-k/':                  ['tiktok', 'stockx', 'etsyuk'],
+  '/etsy-fees-vs-shopify/':         ['tiktok', 'depop', 'stockx'],
+  '/etsy-pricing-template/':        ['tiktok', 'whatnot', 'depop'],
+  '/mercari-fee-calculator/':       ['tiktok', 'whatnot', 'stockx'],
+  '/paypal-fee-calculator/':        ['grailed', 'stockx', 'whatnot'],
+  '/poshmark-1099/':                ['whatnot', 'stockx', 'depop'],
+  '/poshmark-fee-calculator/':      ['tiktok', 'grailed', 'stockx'],
+  '/shopify-fee-calculator/':       ['tiktok', 'grailed', 'whatnot'],
+  '/ebay-fee-calculator/au/':       ['tiktok', 'grailed', 'stockx'],
+  '/etsy-fee-calculator/uk/':       ['tiktok', 'grailed', 'stockx'],
+  '/depop-fee-calculator/':         ['tiktok', 'stockx'],
+  '/ebay-fees-vs-own-website/':     ['whatnot', 'stockx'],
+  '/ebay-profit-calculator/':       ['ebayuk', 'ebayau'],
+  '/ebay-store-fees/':              ['tiktok', 'ebayau'],
+  '/grailed-fee-calculator/':       ['tiktok', 'stockx'],
+  '/tiktok-shop-fee-calculator/':   ['grailed', 'stockx'],
+  '/whatnot-fee-calculator/':       ['grailed', 'depop'],
+  '/stockx-fee-calculator/':        ['tiktok', 'depop'],
+  '/ebay-fee-calculator/uk/':       ['tiktok', 'depop'],
+  '/ebay-vs-poshmark-vs-mercari/':  ['tiktok'],
+  '/etsy-fee-calculator/':          ['depop'],
+  '/ebay-fee-calculator/trading-cards/': ['tiktok'],
+};
+function relatedBlock(route, body) {
+  const keys = RELATED[route];
+  if (!keys || !keys.length) return '';
+  for (const k of keys) {
+    if (REL_CARDS[k].p === route) { console.error(`BUILD FAIL: RELATED config links ${route} to itself`); process.exit(1); }
+    if (body.includes(`href="${REL_CARDS[k].p}"`)) { console.error(`BUILD FAIL: RELATED slot ${k} duplicates a body link on ${route}`); process.exit(1); }
+  }
+  const cards = keys.map(k => { const c = REL_CARDS[k]; return `    <a class="plat-card" href="${c.p}"><b>${c.n}</b><div class="pc-rate">${c.d}</div></a>`; }).join('\n');
+  return `\n  <section class="related" aria-label="Related calculators">\n  <h2>Related calculators</h2>\n  <div class="matrix">\n${cards}\n  </div>\n  </section>\n`;
+}
+/* R22b red-line gate: distinct in-body internal links, self-links excluded.
+ * Article pages ≤10, directory pages (/, /compare/) ≤15 (moyin-interlink-v1 §③ #17). */
+function bodyLinkGate(route, body) {
+  const zone = (body.match(/<main[^>]*>([\s\S]*)<\/main>/) || [])[1] || '';
+  const hrefs = [...new Set([...zone.matchAll(/<a\s[^>]*href="(\/[^"#]*)"/g)].map(m => m[1]))]
+    .filter(h => h !== route && h !== route.replace(/\/$/, ''));
+  const limit = (route === '/' || route === '/compare/') ? 15 : 10;
+  if (hrefs.length > limit) {
+    console.error(`BUILD FAIL (R22b link gate): ${route} has ${hrefs.length} distinct in-body internal links (limit ${limit}): ${hrefs.join(' ')}`);
+    process.exit(1);
+  }
+}
+
 for (const r of routes) {
   let body = readFileSync(path.join(ROOT, 'src/pages', r.body), 'utf8');
   // Normalize hardcoded literals in page bodies to build tokens FIRST (single
@@ -519,6 +588,17 @@ for (const r of routes) {
   // R14c: site-wide result-area CTA copy (moyin-bridge-outline §5) — one replace,
   // takes effect on the 7 calculator pages (compare itself is worded in its own body)
   if (r.calc && r.r !== '/compare/') body = body.replace(/ 8 platforms/g, ' 8 marketplaces + your own store');
+  // R22b: bottom related-calculators card block — inject after the FAQ, right before
+  // the final errline/notax paragraph; pages without that tail get it appended at the end.
+  {
+    const blk = relatedBlock(r.r, body);
+    if (blk) {
+      const tail = body.lastIndexOf('<p class="errline"');
+      const tail2 = body.lastIndexOf('<p class="notax"');
+      const at = Math.max(tail, tail2);
+      body = at >= 0 ? body.slice(0, at) + blk + body.slice(at) : body + blk;
+    }
+  }
   const lds = [breadcrumbLd(r)];
   const fq = faqLd(body); if (fq) lds.push(fq);
   if (r.wa) lds.push(webAppLd(r));
@@ -527,6 +607,7 @@ for (const r of routes) {
   if (r.r === '/') lds.push(orgLd());
   const ld = '<script type="application/ld+json">' + lds.map(l => JSON.stringify(l)).join('\n</script>\n<script type="application/ld+json">') + '</script>';
   const out = head(r) + ld + header(r.nav) + '<main class="wrap">' + body + '</main>' + footer() + scripts(r);
+  bodyLinkGate(r.r, out); // R22b red line: in-body internal-link budget (≤10 article / ≤15 directory)
   const file = r.r === '/' ? '/index.html' : r.r + 'index.html';
   mkdirSync(DIST + path.dirname(file), { recursive: true });
   writeFileSync(DIST + file, out);
