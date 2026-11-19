@@ -213,3 +213,11 @@ R20g 2026-10-21 19:54 CST — R20 批次部署上生产 + IndexNow 重提（comm
   - changelog 新行 + src/pages/changelog.html 追加 v2026.11.5 行；mercari 页 badge/chips、paypal 页 micropayments chip 更新 2026-11-19；「new 2025 structure」文案（home/compare/mercari/engine label）核对无误，不动
   - tests：r21/r24/r25 指到 v2026.11.5，新增 tests/r25e.test.mjs（7 例：平价算术、note 锁定、2025 日期、无残留 2026-01-06、文案对齐、版本卫生）
   - npm test 147/147 PASS；npm run build:strict OK（33 页 + llms.txt 26 条 v2026.11.5 · verified 2026-11-19 · pending 0 · data_hash dad682865319）；dist 抽查 changelog/mercari/paypal/首页徽章渲染正确
+
+## R25f 2026-11-19 20:3x CST — commit 0f6c59c → prod deploy 2fe1b005-238f-4cb6-9a81-4be83d109f10
+- 四页深度回填（mob-depth2-content-v1 锚点逐段）：etsy（E-1..E-6）/poshmark（P-1a..f）/mercari（M-1..M-6，M-0 弃用）/paypal（PP-1..PP-5）；四新 H2 #listing-renewal/#fee-not-included/#restructure-2025/#micropayments；FAQ 各 +2 自动入 FAQPage JSON-LD；lead-answer 四句换直答句（build.mjs DIRECT，feerates 派生 pm100/mc100/pp100/PPCHK）
+- 唯一偏离锚点文档（feerates v2026.11.5/R25e 强制）：mercari restructure = January 6, 2025——M-0 四处 2025→2026 改写不适用（现行文案本就正确），M-1/M-4 写 2025，顺带修复 live lead-answer 的 "January 2026 restructure" 旧错
+- Oct 18, 2026 字面量并入 {{VERIFIED_PRETTY}} 规范化（单一日期源）；Title/H1/hero-sub 零变化（测试逐字锁定）；内链零新增（etsy 10/posh 8/mercari 8/paypal 9 不变）
+- 验证：npm test 159/159（新增 tests/r25f.test.mjs 12 例）；build:strict OK 33 页；词数（大纲 §1.1 口径）1220/1231/1265/1415 全落带（1100-1250/1100-1250/1200-1350/1350-1470）；视口 320/390/768/1280 ×4 页 16/16 零横向溢出（本地 serve + CDP）
+- 数字抽验：Offsite Ads 三态 90.05/75.05/78.05、cap 623.55、mercari 2025-01-06（×2）+ January 6, 2025（×6）、零 2026 残留、pp 平价点 $20.00（页面不引 26.67）；26.67 双口径仅存 feerates note + changelog（带比较对象）
+- 部署：wrangler deploy → Version 2fe1b005；生产抽验 4 页 HTTP 200、badge "Rates verified Nov 19, 2026 · v2026.11.5" 4/4、lead-answer 直答句 4/4、词数同 dist；sitemap 33 URL 集不变 → 未重提 IndexNow
