@@ -188,3 +188,14 @@ R20g 2026-10-21 19:54 CST — R20 批次部署上生产 + IndexNow 重提（comm
   - title/desc 修剪上线：ebay 57/153、uk 52/152、home 59/154（抽查）全 ≤60/≤160
   - etsy-uk 320px（线上实测 CDP）：doc scrollWidth=320、滚动容器外溢出 0 —— R24d 修复无回归
   - 深度词数：home main 1418 ∈ [1380,1480] ✓；ebay 主页 main 1840，超 R24c 带 [1750,1820] 20 词——漂移精确=新 FAQ 文本 62 词（1778+62=1840 逐词吻合），主文案零改动，带宽系 F-1 前口径，建议墨音下批重定带
+
+## R25b 墨界｜llms.txt 构建自动化（2026-11-19，可部署未部署——墨帅复测口径）
+范围：.card-r25b-body.md。/llms.txt 从手维文件（R24d 上线稿）改为构建自动生成。
+- 【生成】build.mjs 新增 llms.txt 生成段：数据源=routes 数组（=sitemap 真源）+ 各页 meta description（r.desc 单一真源）+ feerates 版本锚（cfg.version + verifiedAt，头部 version-controlled (v2026.11.4, rates verified Oct 23, 2026)）；分组结构照现版 5 组（eBay / Other marketplaces / Payments & comparisons / Tax & tools / Trust），组内顺序与标题逐一复刻
+- 【闸门】双重覆盖闸（普通/strict 都生效）：LLMS_GROUPS 列了不存在的路由→FAIL（下线页自动出）；sitemap 路由不在组也不在 LLMS_EXCLUDE→FAIL（新增页自动进，漏页不可能静默发生）；重复列表→FAIL。排除集=首页+4 篇 vs 长尾指南+2 法务页（照现版口径，注释写明理由）
+- 【文件迁移】public/llms.txt（手维）git mv → tests/fixtures/llms-r24d-baseline.txt（现版冻结基线）；dist/llms.txt 为唯一生成产物，public/*.txt 拷贝环不再涉 llms
+- 【R24 口径不变】llms.txt 不进 sitemap.xml、robots.txt 零声明（r25 测试断言）
+- 【测试】tests/r25.test.mjs 8 测：①26 条 URL 序列与现版基线完全一致（防漏页/乱序）②5 组标题及顺序一致 ③条目标题零漂移（2 条合并行拆分并还原全称：Etsy UK / Poshmark 1099 Guide）④每条 annotation==该页渲染后 meta description（单一真源校验）⑤头部版本锚 ⑥覆盖==sitemap−排除集 ⑦robots/sitemap/公开目录三重口径 ⑧闸门行为测试（tmp 副本注入未覆盖新路由→FAIL 点名；删除组内条目而路由仍在→FAIL 点名；未改控制组→BUILD OK）
+- 验证：npm test 140/140（+8）；npm run build:strict 过（33 页 + 404 + affiliate-disclosure，fees v2026.11.4 pending 0）
+- diff 摘要（生成版 vs 现版，scratch/r25b-llms-diff.txt，70 行）：①头部 +verifiedAt 锚 ②26 条 annotation 由手写短语换成 meta description 真源（内容变长，URL/标题/顺序零变化）③2 条合并行（etsy+UK、etsy-1099+poshmark）拆为 4 条独立行——即除版本/日期锚与注解真源切换外，页面条目集合与基线一致
+- 纯静态文件，无回归面；未部署（无 wrangler 操作），部署后 llms.txt 内容随本 commit 更新，墨帅复测

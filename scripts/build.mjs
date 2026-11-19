@@ -800,6 +800,106 @@ function prettyDate(iso) {
   writeFileSync(path.join(ROOT, 'scripts', '.lastmod.json'), JSON.stringify(LASTMOD_STORE, null, 1) + '\n');
 }
 
+/* ---------- R25b: llms.txt build automation ----------
+ * Was a hand-maintained public/llms.txt (R24d, moyin-seo-geo-audit-v1 §5 draft).
+ * The site is 33 pages and growing — the file is now GENERATED here from the same
+ * truth the rest of the site uses: the routes array (= the sitemap), each route's
+ * meta description (r.desc) and the feerates version + verifiedAt anchor.
+ * Rules (card R25b): a new route enters llms.txt via LLMS_GROUPS, a retired route
+ * must leave it; llms.txt itself stays OUT of the sitemap and robots.txt adds no
+ * declaration (R24口径). Gates below hard-FAIL on any coverage gap, so a page can
+ * never silently miss the file (防漏页). */
+const LLMS_GROUPS = [
+  { h: 'eBay', pages: [
+    ['/ebay-fee-calculator/', 'eBay Fee Calculator (US)'],
+    ['/ebay-fee-calculator/uk/', 'eBay Fee Calculator UK'],
+    ['/ebay-fee-calculator/au/', 'eBay Fee Calculator Australia'],
+    ['/ebay-profit-calculator/', 'eBay Profit Calculator'],
+    ['/ebay-store-fees/', 'eBay Store Fees'],
+    ['/ebay-fee-calculator/trading-cards/', 'Trading Cards Fee Calculator'],
+  ] },
+  { h: 'Other marketplaces', pages: [
+    ['/etsy-fee-calculator/', 'Etsy Fee Calculator'],
+    ['/etsy-fee-calculator/uk/', 'Etsy Fee Calculator UK'],
+    ['/poshmark-fee-calculator/', 'Poshmark Fee Calculator'],
+    ['/mercari-fee-calculator/', 'Mercari Fee Calculator'],
+    ['/tiktok-shop-fee-calculator/', 'TikTok Shop Fee Calculator'],
+    ['/whatnot-fee-calculator/', 'Whatnot Fee Calculator'],
+    ['/depop-fee-calculator/', 'Depop Fee Calculator'],
+    ['/grailed-fee-calculator/', 'Grailed Fee Calculator'],
+    ['/stockx-fee-calculator/', 'StockX Fee Calculator'],
+  ] },
+  { h: 'Payments & comparisons', pages: [
+    ['/paypal-fee-calculator/', 'PayPal Fee Calculator'],
+    ['/ebay-paypal-fee-calculator/', 'eBay + PayPal Calculator'],
+    ['/shopify-fee-calculator/', 'Shopify Fee Calculator'],
+    ['/compare/', 'All Platform Comparison'],
+  ] },
+  { h: 'Tax & tools', pages: [
+    ['/ebay-1099-k/', 'eBay 1099-K Guide'],
+    ['/etsy-1099-k/', 'Etsy 1099-K Guide'],
+    ['/poshmark-1099/', 'Poshmark 1099 Guide'],
+    ['/ebay-spreadsheet-template/', 'eBay Spreadsheet Template'],
+    ['/etsy-pricing-template/', 'Etsy Pricing Template'],
+  ] },
+  { h: 'Trust', pages: [
+    ['/methodology/', 'Methodology'],
+    ['/changelog/', 'Changelog'],
+  ] },
+];
+/* Deliberately not listed (mirrors the live R24d draft口径): the homepage (llms.txt
+ * lists inner pages, the site itself needs no directory entry), the four long-tail
+ * editorial vs-guides, and the two legal pages. Anything NOT here and NOT in a group
+ * fails the build — new pages must be assigned, never silently skipped. */
+const LLMS_EXCLUDE = new Set([
+  '/',
+  '/ebay-vs-poshmark-vs-mercari/',
+  '/ebay-fees-vs-own-website/',
+  '/ebay-fees-vs-shopify/',
+  '/etsy-fees-vs-shopify/',
+  '/privacy/',
+  '/terms/',
+]);
+{
+  const byPath = new Map(routes.map(r => [r.r, r]));
+  const listed = [];
+  for (const g of LLMS_GROUPS) for (const [p] of g.pages) {
+    if (!byPath.has(p)) {
+      console.error(`BUILD FAIL (R25b): llms.txt group "${g.h}" lists ${p} but no such route exists — remove it (下线页自动出) or fix the path`);
+      process.exit(1);
+    }
+    if (listed.includes(p)) {
+      console.error(`BUILD FAIL (R25b): ${p} listed twice in LLMS_GROUPS`);
+      process.exit(1);
+    }
+    listed.push(p);
+  }
+  for (const r of routes) {
+    if (!listed.includes(r.r) && !LLMS_EXCLUDE.has(r.r)) {
+      console.error(`BUILD FAIL (R25b): route ${r.r} is in the sitemap but covered by no llms.txt group nor LLMS_EXCLUDE — add it to LLMS_GROUPS (新增页自动进) or LLMS_EXCLUDE with a reason`);
+      process.exit(1);
+    }
+  }
+  const out = [
+    `# ${cfg.siteName} (${cfg.siteDomain})`,
+    '',
+    `> Free fee and profit calculators for online sellers. Every rate is sourced`,
+    `> from official platform fee pages, version-controlled (${cfg.version}, rates`,
+    `> verified ${prettyDate(verifiedAt)}) and date-stamped. See /methodology/ for how rates are verified.`,
+    '',
+  ];
+  for (const g of LLMS_GROUPS) {
+    out.push(`## ${g.h}`);
+    for (const [p, name] of g.pages) {
+      out.push(`- [${name}](${cfg.canonicalBase}${p}): ${byPath.get(p).desc}`);
+    }
+    out.push('');
+  }
+  out.pop(); // trailing newline handled by join
+  writeFileSync(DIST + '/llms.txt', out.join('\n') + '\n');
+  console.log(`  llms.txt: ${listed.length} pages generated (v${cfg.version.slice(1)} · verified ${verifiedAt})`);
+}
+
 console.log(`BUILD OK — ${built} pages + 404 + affiliate-disclosure`);
 console.log(`  fees: ${feesFile} → ${assets['fees.json']} (version ${fees.schema_version}${SCAFFOLD_MODE ? ' [SCAFFOLD]' : ''})`);
 console.log(`  verifiedAt: ${verifiedAt} · pendingVerify entries: ${pending.length}${STRICT ? ' (strict)' : ''}`);
