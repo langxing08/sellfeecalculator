@@ -174,3 +174,10 @@ R20g 2026-10-21 19:54 CST — R20 批次部署上生产 + IndexNow 重提（comm
 - 验证：npm test 132/132（新增 r24.test.mjs 9 测：lead-answer 全量/数字抽验/verified 日期/og 全页/llms/noindex/lastmod 两建语义/内链锚/深度数字）；build:strict 33 页；34 页 × 320/390/768/1280 = 136 组合溢出 0（CDP emulation，修复后全绿）；词数 home 1419∈[1380,1480]、ebay 1778∈[1750,1820]；数字抽验 $15.63/$12.00/$1,032.15 在页（r24 测试断言）；scratch/verify_r24c_mobi.mjs 32 pass/1 格式伪失败（$6459.60 vs $6,459.60，逗号格式，数值同）
 - commit f0db1bc（12 files，+427/−15）。未部署：wrangler/生产零操作，等墨帅核验（URL 集不变，部署后 IndexNow 不重提）
 - 遗留：⑧ F-1 FAQ 八问+T-5 title/desc 修剪等 R24e 交付合入；预存杂音——多页 page-badge 仍写 "verified Oct 18, 2026" 配 v2026.11.4（构建 normalizer 只映射 10-17 字面量），建议下卡统一收口
+
+## R24f 墨界｜F-1 FAQ 八问落地 + T-5 meta 修剪 + R24 批统一部署（2026-11-19）
+范围：.card-r24f-body.md（合并卡）+ mob-faq-trim-v1.md（墨笔交付，墨帅已核验 8/8 引擎复算）。
+- 【F-1】八平台页各插 1 问 worked-example FAQ（details HTML 逐字照 mob-faq-trim-v1 §1，插入位置照文档锚定）：ebay($200)/etsy($50)/poshmark($30)/mercari($40)/tiktok($25)/whatnot($50)/depop($30)/grailed($100)；日期字面量 Oct 17, 2026 经构建 normalizer 归一为 verifiedAt 2026-10-23；FAQPage JSON-LD 由 faqLd() 从渲染后 details 自动并入（scratch/r24f_verify.py 断言 8/8 jsonld=true）
+- 【T-5】title 8 页修剪（全部 ≤60：57/55/52/58/55/57/54/57）+ desc 5 页修剪（全部 ≤160：153/152/148/155/154）；uk/paypal/own-website 三条 desc 改 `verified ${DATE}.` 模板串——const DATE 上移至 UKAU_PAGES/routes 之前（mob-faq-trim-v1 §2.3②推荐方案 a，G-2 彻底化），node --check 过
+- 验证：npm test 132/132；build:strict 33 页 + 404 + affiliate-disclosure（fees v2026.11.4，pending 0）；dist 复核 scratch/r24f_verify.py ALL PASS（FAQ render 8/8 + dateNorm 8/8 + jsonld 8/8 + meta 长度 13/13 + DATE 注入 3/3）；320px CDP 抽测 8 页 doc scrollWidth=320、滚动容器外溢出元素 0（.tbl-wrap 横向滚动属预期设计）
+- 部署：R24 批统一部署（含 f0db1bc 链）→ wrangler deploy → 见下方 Worker Version；URL 集 33 条与生产 diff 为空（部署前核对）→ IndexNow 不重提
