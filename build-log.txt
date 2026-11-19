@@ -161,3 +161,16 @@ R20g 2026-10-21 19:54 CST — R20 批次部署上生产 + IndexNow 重提（comm
 - 前后 curl 对比（生产）：
   - before：http://sellfeecalculator.com/ → 200；http://…/ebay-fee-calculator/ → 200（红点复现）
   - after：http://（apex/子页含 query/www/js 资产）→ 301 Location https:// 同路径同查询；curl -sIL 跟随 → HTTP/2 200；https 抽 5 页（/、ebay 主、etsy-uk、compare、methodology）全 200；X-SFC-Geo: US 头在页（geo 逻辑无损）
+
+## R24d 墨界｜GEO/SEO 批次：lead-answer+lastmod+og:image+llms.txt（2026-11-19，未部署——墨帅统一核验部署）
+范围：.card-r24d-body.md + 运营追加 ⑦（og:image）⑧（R24e FAQ/title 修剪，等交付未落）。含并行 agent 的 R24c 深度文案（home/ebay 主页，本树全量验证后随本 commit 入库）。
+- 【G-1】build.mjs 新增 DIRECT 模板映射：27 条 FAQ 路由 H1 下注入 feerates 驱动的 lead-answer（费率/固定费/例算数字全部读 JSON，零手抄；'/' 与 /ebay-fee-calculator/ 由 R24c 文案自带）+ 构建闸门：29 个 FAQ 页恰好 1 条且紧贴 H1，非 FAQ 页 0 条
+- 【T-2】sitemap lastmod 改为每页内容哈希联动（scripts/.lastmod.json，gitignored）：无改动重建 sitemap 字节不变；改一页仅该页 bump（tmp 副本两建法实测 + r24 测试固化）
+- 【T-3】affiliate-disclosure 真实路由保留、robots 改 noindex,follow
+- 【⑦】og-card.png（src/assets/，1200×630）全站注入 og:image + og:image:width/height + twitter:image（绝对 URL）；--strict 下资产缺失即 BUILD FAIL
+- 【⑹】llms.txt（墨音审计 §5 草稿逐字）随 public/*.txt 落 dist 根，不入 sitemap
+- 【内链】#12 changelog v2026.11.4 行回链五新工具页；#14 etsy-pricing→shopify（锚 "pricing for your own Shopify store"）；#16 spreadsheet→profit（锚 "the calculator behind the spreadsheet"）；#15/#17 前批已落
+- 【320px 修复】etsy-uk 计算器溢出 67px（预存缺陷）：.calc-grid>*{min-width:0} + Offsite Ads select max-width:100% + 该 flex 行 flex-wrap:wrap——纯布局修复，交互零改动
+- 验证：npm test 132/132（新增 r24.test.mjs 9 测：lead-answer 全量/数字抽验/verified 日期/og 全页/llms/noindex/lastmod 两建语义/内链锚/深度数字）；build:strict 33 页；34 页 × 320/390/768/1280 = 136 组合溢出 0（CDP emulation，修复后全绿）；词数 home 1419∈[1380,1480]、ebay 1778∈[1750,1820]；数字抽验 $15.63/$12.00/$1,032.15 在页（r24 测试断言）；scratch/verify_r24c_mobi.mjs 32 pass/1 格式伪失败（$6459.60 vs $6,459.60，逗号格式，数值同）
+- commit f0db1bc（12 files，+427/−15）。未部署：wrangler/生产零操作，等墨帅核验（URL 集不变，部署后 IndexNow 不重提）
+- 遗留：⑧ F-1 FAQ 八问+T-5 title/desc 修剪等 R24e 交付合入；预存杂音——多页 page-badge 仍写 "verified Oct 18, 2026" 配 v2026.11.4（构建 normalizer 只映射 10-17 字面量），建议下卡统一收口
