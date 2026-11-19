@@ -181,3 +181,10 @@ R20g 2026-10-21 19:54 CST — R20 批次部署上生产 + IndexNow 重提（comm
 - 【T-5】title 8 页修剪（全部 ≤60：57/55/52/58/55/57/54/57）+ desc 5 页修剪（全部 ≤160：153/152/148/155/154）；uk/paypal/own-website 三条 desc 改 `verified ${DATE}.` 模板串——const DATE 上移至 UKAU_PAGES/routes 之前（mob-faq-trim-v1 §2.3②推荐方案 a，G-2 彻底化），node --check 过
 - 验证：npm test 132/132；build:strict 33 页 + 404 + affiliate-disclosure（fees v2026.11.4，pending 0）；dist 复核 scratch/r24f_verify.py ALL PASS（FAQ render 8/8 + dateNorm 8/8 + jsonld 8/8 + meta 长度 13/13 + DATE 注入 3/3）；320px CDP 抽测 8 页 doc scrollWidth=320、滚动容器外溢出元素 0（.tbl-wrap 横向滚动属预期设计）
 - 部署：R24 批统一部署（含 f0db1bc 链）→ wrangler deploy → 见下方 Worker Version；URL 集 33 条与生产 diff 为空（部署前核对）→ IndexNow 不重提
+- 生产实测（2026-11-19，Worker Version 5fead495-ae94-413d-a0a5-c1479cfc38d1）：
+  - 八页 FAQ：8/8 新问在页（details+JSON-LD "name" 双在），日期全部归一 verified Oct 23, 2026；到手数字抽验 $172.40 / $90.02 / $28.56 在页
+  - lead-answer（f0db1bc 链）：grailed 页 lead-answer 在页；noindex affiliate noindex,follow ✓；og:image 绝对 URL ✓；llms.txt 200 ✓；http→https 301 仍生效 ✓
+  - lastmod：本批改动页（ebay 主/uk/au/paypal/1099-k/spreadsheet/八平台页）= 2026-11-19，未动页不 bump（T-2 语义）
+  - title/desc 修剪上线：ebay 57/153、uk 52/152、home 59/154（抽查）全 ≤60/≤160
+  - etsy-uk 320px（线上实测 CDP）：doc scrollWidth=320、滚动容器外溢出 0 —— R24d 修复无回归
+  - 深度词数：home main 1418 ∈ [1380,1480] ✓；ebay 主页 main 1840，超 R24c 带 [1750,1820] 20 词——漂移精确=新 FAQ 文本 62 词（1778+62=1840 逐词吻合），主文案零改动，带宽系 F-1 前口径，建议墨音下批重定带
