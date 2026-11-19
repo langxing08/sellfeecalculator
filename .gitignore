@@ -3,3 +3,4 @@ dist/
 .last-build.json
 .wrangler/
 .card-r8fix-body.md
+scripts/.lastmod.json

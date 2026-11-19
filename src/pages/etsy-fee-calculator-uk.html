@@ -17,10 +17,10 @@
         <label for="uk-ship">Postage charged to buyer £ <span class="hint">included in fee bases</span></label>
         <input class="inp" id="uk-ship" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="4.00" data-in="shipping">
       </div>
-      <div class="field span2" style="display:flex; align-items:center; gap:10px">
+      <div class="field span2" style="display:flex; align-items:center; gap:10px; flex-wrap:wrap">
         <input type="checkbox" id="uk-oa" data-check="offsite-ads" style="width:18px;height:18px;accent-color:var(--keep)">
         <label for="uk-oa" style="margin:0; font-size:13.5px">Offsite Ads sale <span class="hint">adds 15%/12% — capped at $100 USD per order</span></label>
-        <select class="inp" id="uk-oa-rate" data-offsite-rate style="width:auto; min-width:200px">
+        <select class="inp" id="uk-oa-rate" data-offsite-rate style="width:auto; min-width:200px; max-width:100%">
           <option value="15" selected>&lt; $10k sales / 365d — 15%</option>
           <option value="12">≥ $10k sales / 365d — 12%</option>
         </select>

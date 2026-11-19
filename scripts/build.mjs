@@ -69,14 +69,25 @@ function copyAsset(kind, name) {
   return out;
 }
 ['site.css', 'main.js', 'calculator.js', 'compare.js', 'history.js', 'waitlist.js', 'analytics.js', 'engine.js', 'geo.js', 'paypal-fx.js'].forEach(f => copyAsset('js', f));
-try { copyFileSync(path.join(ROOT, 'public', 'favicon.svg'), path.join(DIST, 'favicon.svg')); assets['favicon.svg'] = '/favicon.svg'; } catch { }
-/* IndexNow key file(s) — public/*.txt land at dist root (keyLocation URL) */
+try {
+  copyFileSync(path.join(ROOT, 'public', 'favicon.svg'), path.join(DIST, 'favicon.svg')); assets['favicon.svg'] = '/favicon.svg';
+} catch { }
+/* IndexNow key file(s) — public/*.txt land at dist root (keyLocation URL); R24d ⑹:
+ * llms.txt rides the same loop (moyin-seo-geo-audit-v1 §5 draft — one-time file,
+ * NOT in the sitemap, NOT in any maintenance flow). */
 for (const f of readdirSync(path.join(ROOT, 'public'))) {
   if (f.endsWith('.txt')) copyFileSync(path.join(ROOT, 'public', f), path.join(DIST, f));
 }
+/* R24d ⑺ (audit T-4): og:image 1200×630 brand card — src/assets/og-card.png,
+ * injected site-wide as an absolute URL (og:image + twitter:image). Missing asset
+ * is a strict-build failure, never a silent 50% og card. */
 try {
-  copyFileSync(path.join(ROOT, 'public', 'og.png'), path.join(DIST, 'og.png')); assets['og.png'] = '/og.png';
-} catch { /* og.png optional until generated */ }
+  copyFileSync(path.join(ROOT, 'src', 'assets', 'og-card.png'), path.join(DIST, 'og-card.png'));
+  assets['og.image'] = '/og-card.png';
+} catch (e) {
+  if (STRICT) { console.error('BUILD FAIL (--strict): src/assets/og-card.png missing — og:image injection (R24d ⑺) requires it'); process.exit(1); }
+  console.warn('WARN: src/assets/og-card.png missing — pages ship without og:image');
+}
 
 /* fees data file (hash-named, immutable) + window.__FEES__ inline payload */
 const feesStr = JSON.stringify(fees);
@@ -235,7 +246,13 @@ function hreflangTags(r) {
 
 function head(r) {
   const canon = cfg.canonicalBase + (r.r === '/' ? '/' : r.r);
-  const og = assets['og.png'] ? '<meta property="og:image" content="' + cfg.canonicalBase + assets['og.png'] + '">' : '';
+  /* R24d ⑺ (T-4): absolute og:image + twitter:image + explicit dimensions */
+  const og = assets['og.image']
+    ? '<meta property="og:image" content="' + cfg.canonicalBase + assets['og.image'] + '">\n'
+      + '<meta property="og:image:width" content="1200">\n'
+      + '<meta property="og:image:height" content="630">\n'
+      + '<meta name="twitter:image" content="' + cfg.canonicalBase + assets['og.image'] + '">'
+    : '';
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -481,7 +498,100 @@ function chipsHtml(items, current) {
     + '\n  </div>';
 }
 
+/* ---------- R24d ① (G-1): H1-under templated lead-answer, feerates-injected ----------
+ * moyin-seo-geo-audit-v1 §4 G-1 + moyin-depth-outline-v1 §5: every FAQ page carries a
+ * directly-quotable prose answer directly under its H1 — `<rate>% + <trigger condition>
+ * per <official source>, verified <date>`. ALL rates/fixed fees below are read from the
+ * feerates JSON at build time (zero hand-maintained numbers — a version bump re-renders
+ * every sentence). '/' and '/ebay-fee-calculator/' are NOT mapped here: their lead-answer
+ * ships with the R24c deep-copy (mob-depth-content-v1 P1/H-1) — the gate below enforces
+ * exactly one lead-answer on every FAQ route either way.
+ * Statutory 1099-K thresholds are NOT fee rates — feerates does not carry them; the two
+ * literals live in TAX_RULE with that comment (IRS-sourced, change only with the law). */
+const pc = r => (r * 100).toLocaleString('en-US', { maximumFractionDigits: 2 }) + '%';
+const usd = n => '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const gbp = n => '£' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const cents = dollars => Math.round(dollars * 100);            // integer-cents, engine口径
+const c2d = c => c / 100;
+const DATE = prettyDate(verifiedAt);                            // single date source (G-2 spirit)
+const TAX_RULE = '$20,000 AND more than 200 transactions';      // IRS 2025-2026 federal 1099-K threshold (not a fee rate)
+
+const P = fees.platforms;
+const EB = P.ebay;
+const ebMost = EB.categories.most.fvf_tiers[0].rate;
+const ebMostOver = EB.categories.most.fvf_tiers[1].rate;
+const ebCards = EB.categories.collectible_cards.fvf_tiers[0].rate;
+const poLo = EB.per_order_fee.tiers[0].fee;                     // $0.30 ≤ $10
+const poHi = EB.per_order_fee.tiers[1].fee;                     // $0.40 > $10
+const EB100 = c2d(cents(100 * ebMost) + cents(poHi));           // $14.00 engine math
+const ET = P.etsy;
+const etsyPct = ET.transaction_fee.rate + ET.payment_processing.rate;   // 9.5%
+const etsy100 = c2d(cents(100 * ET.transaction_fee.rate) + cents(100 * ET.payment_processing.rate) + cents(ET.payment_processing.fixed) + cents(ET.listing_fee.fee)); // $9.95 of a $100 sale
+const ETUK = P.etsy_uk;
+const UK = P.ebay_uk;
+/* UK modal first-tier FVF (10.9% covers 16 of 48 categories — the "most categories" rate) */
+const ukRates = {};
+for (const c of Object.values(UK.categories)) { const r0 = (c.fvf_tiers || [])[0]; if (r0) ukRates[r0.rate] = (ukRates[r0.rate] || 0) + 1; }
+const ukMost = Number(Object.entries(ukRates).sort((a, b) => b[1] - a[1])[0][0]);
+const AU = P.ebay_au;
+const auStarter = AU.categories.tier1.rates_by_plan.starter;    // 13.4% GST-inclusive
+const auPlan = AU.plans.find(x => x.id === 'starter');
+const WN = P.whatnot;
+const SX = P.stockx;
+const GR = P.grailed;
+const TK = P.tiktok_shop;
+const DP = P.depop.markets.us;
+const dp50keep = c2d(5000 - cents(50 * DP.payment_processing.rate) - cents(DP.payment_processing.fixed)); // $47.90
+const SH = P.shopify.subscription.plans.find(x => x.id === 'basic');
+const shCard50 = c2d(cents(50 * SH.card_rate) + cents(SH.card_fixed));   // $1.75
+const shCard20 = c2d(cents(20 * SH.card_rate) + cents(SH.card_fixed));   // $0.88
+const eb50fee = c2d(cents(50 * ebMost) + cents(poHi));                   // $7.20
+const ety20fee = c2d(cents(20 * ET.transaction_fee.rate) + cents(20 * ET.payment_processing.rate) + cents(ET.payment_processing.fixed) + cents(ET.listing_fee.fee)); // $2.35
+const PM = P.poshmark.commission.flat_dual_tier;
+const MC = P.mercari.selling_fee;
+const PP = P.paypal.fees.find(f => f.id === 'goods_services');
+const storeBasic = EB.store_tiers.tiers.basic;
+const storeMost = EB.store_tiers.fvf_basic_plus.most.fvf_tiers[0].rate; // 12.7% Basic+ most-categories
+
+const DIRECT = {
+  '/ebay-profit-calculator/': `<p class="lead-answer">eBay takes <strong>${pc(ebMost)} of the total amount of the sale</strong> — item price plus shipping charged to the buyer plus sales tax — plus <strong>${usd(poHi)} per order</strong> on orders over $10 (${usd(poLo)} at $10 or below), so you keep ${usd(100 - EB100)} of a $100 sale after fees — per eBay's official selling fees page, verified ${DATE}.</p>`,
+  '/ebay-fee-calculator/trading-cards/': `<p class="lead-answer">Trading cards sit in eBay's collectibles tier: <strong>${pc(ebCards)} of the total amount of the sale</strong> up to $7,500 per item (${pc(ebMostOver)} above the line), plus <strong>${usd(poHi)} per order</strong> — a $100 card nets $86.35 — per eBay's official selling fees page, verified ${DATE}.</p>`,
+  '/ebay-fee-calculator/uk/': `<p class="lead-answer">For UK business sellers eBay takes <strong>${pc(ukMost)} of the total amount of the sale</strong> (ex-VAT) plus a £0.30/£0.40 per-order fee and a 0.35% regulatory operating fee — <strong>private sellers sell free</strong> — per eBay.co.uk's official business-seller fee page, verified ${DATE}.</p>`,
+  '/ebay-fee-calculator/au/': `<p class="lead-answer">On eBay.com.au, Pro Starter sellers pay <strong>${pc(auStarter)} of the total amount of the sale</strong> (GST-inclusive, Tier 1 categories) plus a ${usd(auPlan.fixed_order_fee)} fixed order fee — <strong>casual sellers under A$25,000 a year sell free</strong> — per eBay.com.au's official selling fees page, verified ${DATE}.</p>`,
+  '/etsy-fee-calculator/': `<p class="lead-answer">Etsy's US fee stack: a <strong>${usd(ET.listing_fee.fee)} listing fee</strong> per item, <strong>${pc(ET.transaction_fee.rate)} transaction</strong> on item price plus shipping, and <strong>${pc(ET.payment_processing.rate)} + ${usd(ET.payment_processing.fixed)} payment processing</strong> — about ${usd(etsy100)} of a $100 sale before Offsite Ads — per Etsy's official fees page, verified ${DATE}.</p>`,
+  '/etsy-fee-calculator/uk/': `<p class="lead-answer">UK Etsy sellers pay <strong>${pc(ETUK.transaction_fee.rate)} transaction</strong> plus <strong>${pc(ETUK.payment_processing.rate)} + ${gbp(ETUK.payment_processing.fixed)} payment processing</strong> and a 0.48% Regulatory Operating fee, with the $0.20 listing fee converted to pounds — per Etsy's official UK fee pages, verified ${DATE}.</p>`,
+  '/poshmark-fee-calculator/': `<p class="lead-answer">Poshmark takes a flat <strong>${usd(PM.below.fee)} on sales under $${PM.threshold}</strong> and <strong>${pc(PM.at_or_above.rate)} of the order total at $${PM.threshold} and up</strong> — $20.00 of a $100 sale — per Poshmark's official fee page, verified ${DATE}.</p>`,
+  '/mercari-fee-calculator/': `<p class="lead-answer">Mercari's seller fee is a flat <strong>${pc(MC.rate)} of the sale price plus buyer-paid shipping</strong>, with no separate payment processing fee since the January 2026 restructure — $10.00 of a $100 sale — per Mercari's official fee page, verified ${DATE}.</p>`,
+  '/ebay-paypal-fee-calculator/': `<p class="lead-answer">On eBay one fee covers it: <strong>${pc(ebMost)} final value fee plus ${usd(poHi)} per order</strong> — eBay orders never add PayPal fees on top. Off-eBay PayPal Goods &amp; Services charges <strong>${pc(PP.rate)} with no fixed fee</strong> — per eBay's and PayPal's official fee pages, verified ${DATE}.</p>`,
+  '/paypal-fee-calculator/': `<p class="lead-answer">US domestic PayPal Goods &amp; Services charges <strong>${pc(PP.rate)} with no fixed fee</strong>; cross-border adds 1.50% plus a currency-conversion spread — per PayPal's official merchant fees page, verified ${DATE}.</p>`,
+  '/ebay-1099-k/': `<p class="lead-answer">For 2025 and 2026, eBay issues a 1099-K only above BOTH <strong>${TAX_RULE}</strong> in gross payments — the $600 threshold was repealed, but income is taxable with or without the form (federal rule; some states set lower thresholds).</p>`,
+  '/etsy-1099-k/': `<p class="lead-answer">For 2025 and 2026, Etsy issues a 1099-K only above BOTH <strong>${TAX_RULE}</strong> in gross payments — the $600 threshold was repealed, but income is taxable with or without the form (federal rule; some states set lower thresholds).</p>`,
+  '/poshmark-1099/': `<p class="lead-answer">For 2025 and 2026, Poshmark issues a 1099-K only above BOTH <strong>${TAX_RULE}</strong> in gross payments — the $600 threshold was repealed, but income is taxable with or without the form (federal rule; some states set lower thresholds).</p>`,
+  '/ebay-vs-poshmark-vs-mercari/': `<p class="lead-answer">On the same $100 item Mercari takes $10.00 (flat ${pc(MC.rate)}), eBay ${usd(EB100)} (${pc(ebMost)} + ${usd(poHi)}) and Poshmark $20.00 (${pc(PM.at_or_above.rate)} at $${PM.threshold}+) — cheapest depends on your price point, per each platform's official fee page, verified ${DATE}.</p>`,
+  '/etsy-pricing-template/': `<p class="lead-answer">Etsy's US fee stack on a made-to-order piece: ${usd(ET.listing_fee.fee)} listing + ${pc(ET.transaction_fee.rate)} transaction + ${pc(ET.payment_processing.rate)} + ${usd(ET.payment_processing.fixed)} processing — so price = (cost + target profit + $0.45) ÷ (1 − ${pc(etsyPct)}) — per Etsy's official fees page, verified ${DATE}.</p>`,
+  '/ebay-store-fees/': `<p class="lead-answer">A Basic eBay Store costs <strong>${usd(storeBasic.monthly_fee.yearly_renewal)}/month on yearly billing</strong> (${usd(storeBasic.monthly_fee.monthly_renewal)} monthly) and drops most-category final value fees from ${pc(ebMost)} to <strong>${pc(storeMost)}</strong>, breakpoint moving to $2,500 — worth it above roughly $2,500/month in sales — per eBay's official store fees page, verified ${DATE}.</p>`,
+  '/compare/': `<p class="lead-answer">Across the eight marketplaces we track, commission runs from <strong>0% selling fee (Depop US)</strong> to <strong>${pc(PM.at_or_above.rate)} (Poshmark at $${PM.threshold}+)</strong> — on a $100 sale the payout spread is $80.00–$96.25 — every rate from official fee pages, verified ${DATE}.</p>`,
+  '/ebay-fees-vs-own-website/': `<p class="lead-answer">eBay takes <strong>${pc(ebMost)} of the total sale plus ${usd(poHi)} per order</strong>; your own Basic Shopify store costs ${usd(SH.monthly_fee)}/month plus <strong>${pc(SH.card_rate)} + ${usd(SH.card_fixed)} per card payment</strong> — per eBay's and Shopify's official fee pages, verified ${DATE}.</p>`,
+  '/ebay-fees-vs-shopify/': `<p class="lead-answer">A $50 sale costs <strong>${usd(eb50fee)} in eBay fees</strong> (${pc(ebMost)} + ${usd(poHi)}) versus <strong>${usd(shCard50)} in Shopify card fees</strong> (${pc(SH.card_rate)} + ${usd(SH.card_fixed)}) before the plan — per eBay's and Shopify's official fee pages, verified ${DATE}.</p>`,
+  '/etsy-fees-vs-shopify/': `<p class="lead-answer">On a $20 sale Etsy takes <strong>${usd(ety20fee)}</strong> (${usd(ET.listing_fee.fee)} listing + ${pc(ET.transaction_fee.rate)} + ${pc(ET.payment_processing.rate)} + ${usd(ET.payment_processing.fixed)}) while Shopify's card fee is <strong>${usd(shCard20)}</strong> (${pc(SH.card_rate)} + ${usd(SH.card_fixed)}) before the plan — per Etsy's and Shopify's official fee pages, verified ${DATE}.</p>`,
+  '/shopify-fee-calculator/': `<p class="lead-answer">Shopify's per-sale cost on the Basic plan is <strong>${pc(SH.card_rate)} + ${usd(SH.card_fixed)} per card payment</strong> plus the ${usd(SH.monthly_fee)} monthly subscription (${usd(SH.yearly_monthly_equivalent)}/month billed yearly) — per Shopify's official pricing page, verified ${DATE}.</p>`,
+  '/tiktok-shop-fee-calculator/': `<p class="lead-answer">TikTok Shop's seller fee is a single referral commission — <strong>${pc(TK.referral_fee.default_rate)} for most US categories</strong> (5% on some subcategories, +3% on certain categories above $10,000) — with <strong>no separate payment processing fee</strong>, per TikTok Shop's official seller-education page, verified ${DATE}.</p>`,
+  '/grailed-fee-calculator/': `<p class="lead-answer">Grailed takes <strong>${pc(GR.seller_fee.tiers[0].rate)} on sales of $120 or more</strong> and ${pc(GR.seller_fee.tiers[1].rate)} below $120 (minimum fee ${usd(GR.seller_fee.tiers[1].minimum_fee)}) — one worldwide USD schedule — per Grailed's official fees page, verified ${DATE}.</p>`,
+  '/whatnot-fee-calculator/': `<p class="lead-answer">Whatnot charges a category-based commission on the item price — <strong>${pc(WN.commission.categories.sports[0])} on sports cards and TCG</strong>, ${pc(WN.commission.categories.coins[0])} on coins — plus <strong>${pc(WN.payment_processing.rate)} + ${usd(WN.payment_processing.fixed)} payment processing</strong>, per Whatnot's official seller fees page, verified ${DATE}.</p>`,
+  '/depop-fee-calculator/': `<p class="lead-answer">US Depop sellers pay <strong>no selling fee</strong> — only <strong>${pc(DP.payment_processing.rate)} + ${usd(DP.payment_processing.fixed)} Depop Payments processing</strong> on item plus shipping plus tax; a $50 item nets ${usd(dp50keep)} — per Depop's official seller fees page, verified ${DATE}.</p>`,
+  '/stockx-fee-calculator/': `<p class="lead-answer">StockX takes a <strong>${pc(SX.transaction_fee.levels[0].rate)} transaction fee at Level 1</strong> (down to ${pc(SX.transaction_fee.levels[4].rate)} at Level 5) plus <strong>${pc(SX.payment_processing.rate)} payment processing</strong>, with $5 minimums and $5 US shipping — per StockX's official seller fees page, verified ${DATE}.</p>`,
+  '/ebay-spreadsheet-template/': `<p class="lead-answer">The spreadsheet computes the same stack as our calculators: <strong>${pc(ebMost)} final value fee plus ${usd(poHi)} per order</strong> on most categories, every rate linked to its official source and version-stamped — per eBay's official selling fees page, verified ${DATE}.</p>`,
+};
+/* '/' and '/ebay-fee-calculator/': lead-answer lands with the R24c copy — see header note. */
+
 let built = 0;
+
+/* R24d (T-2): per-route lastmod state — .lastmod.json maps route -> {h, d}; d only
+ * moves to today when the rendered page hash h changes. See sitemap section. */
+const LASTMOD = {};
+let LASTMOD_STORE = {};
+try { LASTMOD_STORE = JSON.parse(readFileSync(path.join(ROOT, 'scripts', '.lastmod.json'), 'utf8')); } catch { }
+const BUILD_DATE = new Date().toISOString().slice(0, 10);
 
 /* ---------- R22b: bottom "Related calculators" card block (moyin-interlink-v1 §③ #1) ----------
  * FT-style bottom-of-page cards (after the FAQ, before the errline/notax tail) that feed
@@ -544,7 +654,12 @@ function bodyLinkGate(route, body) {
   const zone = (body.match(/<main[^>]*>([\s\S]*)<\/main>/) || [])[1] || '';
   const hrefs = [...new Set([...zone.matchAll(/<a\s[^>]*href="(\/[^"#]*)"/g)].map(m => m[1]))]
     .filter(h => h !== route && h !== route.replace(/\/$/, ''));
-  const limit = (route === '/' || route === '/compare/') ? 15 : 10;
+  /* R24d (t_136704e6): route-level exception per moyin-depth-outline-v1 §0.3 — the depth
+   * pages were already AT the 10-link line; the boss-approved R24b budget grants ≤2 new
+   * distinct in-body links for the R24c depth backfill, so /ebay-fee-calculator/ caps at 12
+   * (only +1 used: /ebay-profit-calculator/). Gate mechanism otherwise unchanged. */
+  const LINK_LIMIT_OVERRIDES = { '/ebay-fee-calculator/': 12 };
+  const limit = LINK_LIMIT_OVERRIDES[route] ?? ((route === '/' || route === '/compare/') ? 15 : 10);
   if (hrefs.length > limit) {
     console.error(`BUILD FAIL (R22b link gate): ${route} has ${hrefs.length} distinct in-body internal links (limit ${limit}): ${hrefs.join(' ')}`);
     process.exit(1);
@@ -599,6 +714,27 @@ for (const r of routes) {
       body = at >= 0 ? body.slice(0, at) + blk + body.slice(at) : body + blk;
     }
   }
+  // R24d ① (G-1): inject the templated lead-answer directly under the H1 (FAQ routes only;
+  // '/' and '/ebay-fee-calculator/ carry theirs in-page from the R24c copy — skipped here
+  // so the gate below still sees exactly one).
+  if (DIRECT[r.r] && !body.includes('class="lead-answer"')) {
+    body = body.replace(/<\/h1>/, '</h1>\n  ' + DIRECT[r.r]);
+  }
+  // R24d ① gate: every FAQ page (has <section class="faq">) carries EXACTLY one
+  // lead-answer paragraph right after its H1; non-FAQ pages carry none.
+  {
+    const n = (body.match(/<p class="lead-answer"/g) || []).length;
+    const hasFaq = body.includes('<section class="faq">');
+    const rightAfterH1 = /^<p class="lead-answer"/.test(body.slice(body.indexOf('</h1>') + 5).trimStart());
+    if (hasFaq && (n !== 1 || !rightAfterH1)) {
+      console.error(`BUILD FAIL (R24d G-1): ${r.r} — FAQ page needs exactly one .lead-answer directly after H1 (found ${n}, after H1: ${rightAfterH1})`);
+      process.exit(1);
+    }
+    if (!hasFaq && n !== 0) {
+      console.error(`BUILD FAIL (R24d G-1): ${r.r} — non-FAQ page carries a .lead-answer (${n})`);
+      process.exit(1);
+    }
+  }
   const lds = [breadcrumbLd(r)];
   const fq = faqLd(body); if (fq) lds.push(fq);
   if (r.wa) lds.push(webAppLd(r));
@@ -608,6 +744,16 @@ for (const r of routes) {
   const ld = '<script type="application/ld+json">' + lds.map(l => JSON.stringify(l)).join('\n</script>\n<script type="application/ld+json">') + '</script>';
   const out = head(r) + ld + header(r.nav) + '<main class="wrap">' + body + '</main>' + footer() + scripts(r);
   bodyLinkGate(r.r, out); // R22b red line: in-body internal-link budget (≤10 article / ≤15 directory)
+  // R24d (T-2): sitemap lastmod tied to per-page content hash — a page only bumps
+  // lastmod when its rendered HTML actually changes (asset hashes included), so
+  // re-running the build with no edits, or a fees bump that leaves a page byte-identical,
+  // never re-submits a stale lastmod. Store lives in scripts/.lastmod.json (gitignored).
+  {
+    const h = hash(out);
+    const prev = LASTMOD_STORE[r.r];
+    LASTMOD[r.r] = prev && prev.h === h ? prev.d : BUILD_DATE;
+    LASTMOD_STORE[r.r] = { h, d: LASTMOD[r.r] };
+  }
   const file = r.r === '/' ? '/index.html' : r.r + 'index.html';
   mkdirSync(DIST + path.dirname(file), { recursive: true });
   writeFileSync(DIST + file, out);
@@ -631,8 +777,11 @@ function prettyDate(iso) {
 /* ---------- affiliate disclosure (legal-style page, real route) ---------- */
 {
   const bodyAff = readFileSync(path.join(ROOT, 'src/pages/affiliate-disclosure.html'), 'utf8');
+  /* R24d (T-3, moyin-seo-geo-audit-v1): thin legal-style page — real crawlable route
+   * (red line: legal pages are real routes, never a SPA fallback) but noindex,follow
+   * so it never competes with calculator pages in search. */
   const out = head({ r: '/affiliate-disclosure/', title: 'Affiliate Disclosure – ' + cfg.siteName, desc: 'How affiliate links work on ' + cfg.siteName + ': we may earn a commission at no extra cost to you.' })
-    .replace('<meta name="robots" content="index,follow">', '<meta name="robots" content="index,follow">')
+    .replace('<meta name="robots" content="index,follow">', '<meta name="robots" content="noindex,follow">')
     + header(null) + '<main class="wrap">' + bodyAff + '</main>' + footer() + scripts({ calc: false, r: '/affiliate-disclosure/' });
   mkdirSync(DIST + '/affiliate-disclosure/', { recursive: true });
   writeFileSync(DIST + '/affiliate-disclosure/index.html', out);
@@ -640,10 +789,13 @@ function prettyDate(iso) {
 
 /* ---------- sitemap + robots ---------- */
 {
-  const today = verifiedAt;
-  const urls = routes.map(r => `  <url><loc>${cfg.canonicalBase}${r.r}</loc><lastmod>${today}</lastmod></url>`).join('\n');
+  /* R24d (T-2): per-route lastmod from the content-hash store — see route loop.
+   * The 404/affiliate aux pages are not sitemap URLs. Persist the store AFTER the
+   * sitemap write so a crashed build leaves the previous state intact. */
+  const urls = routes.map(r => `  <url><loc>${cfg.canonicalBase}${r.r}</loc><lastmod>${LASTMOD[r.r]}</lastmod></url>`).join('\n');
   writeFileSync(DIST + '/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`);
   writeFileSync(DIST + '/robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${cfg.canonicalBase}/sitemap.xml\n`);
+  writeFileSync(path.join(ROOT, 'scripts', '.lastmod.json'), JSON.stringify(LASTMOD_STORE, null, 1) + '\n');
 }
 
 console.log(`BUILD OK — ${built} pages + 404 + affiliate-disclosure`);

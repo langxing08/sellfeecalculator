@@ -163,6 +163,10 @@ select.inp{font-family:var(--font-ui); font-size:14.5px; appearance:auto}
 /* ---- Calculator template (v2: red bold fee lines + FEES TOTAL row) ---- */
 .calc-card{padding:22px}
 .calc-grid{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px}
+/* R24d: same min-width:0 guard .grid gets (line ~137) — without it a long <select>
+ * option list (etsy-uk "≥ $10k sales / 365d — 15%") sets the track's min-content
+ * and overflows 320px viewports by ~67px. Layout repair only, no interaction change. */
+.calc-grid>*{min-width:0}
 .calc-grid .span2{grid-column:1/-1}
 @media(max-width:640px){ .calc-grid{grid-template-columns:1fr} }
 /* R18b country chips (US|UK|AU) above the calculator cluster + PayPal FX info box */
@@ -328,6 +332,7 @@ details.plat-detail[open] summary .chev{transform:rotate(90deg)}
 
 /* ---- misc ---- */
 .hero-sub{font-size:16px; color:var(--ink-2); max-width:640px; margin-top:-2px}
+.lead-answer{font-size:15px; color:var(--ink-2); max-width:640px; margin:6px 0 0; line-height:1.55}
 .step-list{counter-reset:step; list-style:none; padding:0}
 .step-list li{counter-increment:step; position:relative; padding:0 0 18px 44px}
 .step-list li:before{content:counter(step); position:absolute; left:0; top:0; width:28px; height:28px;

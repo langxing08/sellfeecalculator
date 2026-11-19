@@ -1,0 +1,39 @@
+# SellFee Calculator (sellfeecalculator.com)
+
+> Free fee and profit calculators for online sellers. Every rate is sourced
+> from official platform fee pages, version-controlled (v2026.11.4) and
+> date-stamped. See /methodology/ for how rates are verified.
+
+## eBay
+- [eBay Fee Calculator (US)](https://sellfeecalculator.com/ebay-fee-calculator/): Exact final value fee by category and price tier, including per-order and insertion fees.
+- [eBay Fee Calculator UK](https://sellfeecalculator.com/ebay-fee-calculator/uk/): eBay.co.uk rates in £, including VAT treatment.
+- [eBay Fee Calculator Australia](https://sellfeecalculator.com/ebay-fee-calculator/au/): eBay.com.au rates in A$.
+- [eBay Profit Calculator](https://sellfeecalculator.com/ebay-profit-calculator/): Net payout after all fees, costs and shipping.
+- [eBay Store Fees](https://sellfeecalculator.com/ebay-store-fees/): Store subscription tiers with break-even math.
+- [Trading Cards Fee Calculator](https://sellfeecalculator.com/ebay-fee-calculator/trading-cards/): 13.25% collectibles tier with $2,500 tier switching.
+
+## Other marketplaces
+- [Etsy Fee Calculator](https://sellfeecalculator.com/etsy-fee-calculator/): US listing, transaction and payment fees; [UK version](https://sellfeecalculator.com/etsy-fee-calculator/uk/).
+- [Poshmark Fee Calculator](https://sellfeecalculator.com/poshmark-fee-calculator/): Flat commission tiers.
+- [Mercari Fee Calculator](https://sellfeecalculator.com/mercari-fee-calculator/): Selling + payment processing fees.
+- [TikTok Shop Fee Calculator](https://sellfeecalculator.com/tiktok-shop-fee-calculator/): Referral commission by category.
+- [Whatnot Fee Calculator](https://sellfeecalculator.com/whatnot-fee-calculator/): Auction commission tiers.
+- [Depop Fee Calculator](https://sellfeecalculator.com/depop-fee-calculator/): US 3.3% + $0.45 payments fee.
+- [Grailed Fee Calculator](https://sellfeecalculator.com/grailed-fee-calculator/): Tiered commission for menswear.
+- [StockX Fee Calculator](https://sellfeecalculator.com/stockx-fee-calculator/): Seller levels after the 2026-03 restructure.
+
+## Payments & comparisons
+- [PayPal Fee Calculator](https://sellfeecalculator.com/paypal-fee-calculator/): Goods & Services rates.
+- [eBay + PayPal Calculator](https://sellfeecalculator.com/ebay-paypal-fee-calculator/): Combined cost when selling on eBay.
+- [Shopify Fee Calculator](https://sellfeecalculator.com/shopify-fee-calculator/): Plan + payment fees.
+- [All Platform Comparison](https://sellfeecalculator.com/compare/): True payout across 8 marketplaces.
+
+## Tax & tools
+- [eBay 1099-K Guide](https://sellfeecalculator.com/ebay-1099-k/): Federal and state reporting thresholds.
+- [Etsy 1099-K Guide](https://sellfeecalculator.com/etsy-1099-k/) · [Poshmark 1099 Guide](https://sellfeecalculator.com/poshmark-1099/)
+- [eBay Spreadsheet Template](https://sellfeecalculator.com/ebay-spreadsheet-template/): Free CSV/Sheets tracker.
+- [Etsy Pricing Template](https://sellfeecalculator.com/etsy-pricing-template/): Pricing worksheet.
+
+## Trust
+- [Methodology](https://sellfeecalculator.com/methodology/): How every rate is verified against official sources.
+- [Changelog](https://sellfeecalculator.com/changelog/): Versioned rate library updates.
