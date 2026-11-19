@@ -33,6 +33,15 @@ export default {
     const headers = new Headers();
     if (isWorkersDev) headers.set('X-Robots-Tag', 'noindex');
 
+    // R24a: protocol canonicalization — http → https 301, same path + same query.
+    // Production zone only: *.workers.dev preview stays reachable over http so
+    // health checks / local probes keep their semantics (they are noindexed anyway).
+    // Runs before /api and asset serving, so __SFC_GEO__ injection only ever
+    // happens on the https response (unchanged logic below).
+    if (url.protocol === 'http:' && !isWorkersDev) {
+      return Response.redirect('https://' + url.hostname + url.pathname + url.search, 301);
+    }
+
     if (url.pathname === '/api/waitlist') {
       if (request.method !== 'POST') return j({ ok: false, error: 'method_not_allowed' }, 405, { Allow: 'POST' });
       return handleWaitlist(request, env);

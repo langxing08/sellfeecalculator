@@ -127,3 +127,37 @@ test('WK-03 non-HTML asset passes through untouched (no injection)', async () =>
   const body = await res.text();
   assert.equal(body.includes('__SFC_GEO__'), false);
 });
+
+/* ---------- WK · R24a http→https 301 protocol canonicalization ---------- */
+
+function makeHttpReq(fullUrl) {
+  return new Request(fullUrl);
+}
+
+test('WK-04 http:// apex / → 301 https:// same path, __SFC_GEO__ untouched on https side', async () => {
+  const res = await worker.fetch(makeHttpReq('http://sellfeecalculator.com/'), makeEnv('<html><head></head><body></body></html>'));
+  assert.equal(res.status, 301);
+  assert.equal(res.headers.get('Location'), 'https://sellfeecalculator.com/');
+});
+
+test('WK-05 http:// subpage + query → 301 preserves path & search verbatim', async () => {
+  const res = await worker.fetch(makeHttpReq('http://sellfeecalculator.com/ebay-fee-calculator/uk/?utm_source=x&a=1'), makeEnv('<html></html>'));
+  assert.equal(res.status, 301);
+  assert.equal(res.headers.get('Location'), 'https://sellfeecalculator.com/ebay-fee-calculator/uk/?utm_source=x&a=1');
+});
+
+test('WK-06 http:// www host → 301 to https www first (one hop, protocol only)', async () => {
+  const res = await worker.fetch(makeHttpReq('http://www.sellfeecalculator.com/compare/'), makeEnv('<html></html>'));
+  assert.equal(res.status, 301);
+  assert.equal(res.headers.get('Location'), 'https://www.sellfeecalculator.com/compare/');
+});
+
+test('WK-07 *.workers.dev over http is exempt (preview/health semantics preserved); geo.js probe path 301s but stays same-path', async () => {
+  const dev = await worker.fetch(makeHttpReq('http://sellfeecalculator.preview.workers.dev/'), makeEnv('<html><head></head><body></body></html>'));
+  assert.notEqual(dev.status, 301); // no protocol hijack on workers.dev
+  assert.match(await dev.text(), /__SFC_GEO__/); // still serves + injects
+
+  const geo = await worker.fetch(makeHttpReq('http://sellfeecalculator.com/js/geo.abc.js'), makeEnv('/*js*/', 'text/javascript'));
+  assert.equal(geo.status, 301);
+  assert.equal(geo.headers.get('Location'), 'https://sellfeecalculator.com/js/geo.abc.js'); // same asset path, protocol-only
+});
