@@ -550,8 +550,12 @@ const shCard20 = c2d(cents(20 * SH.card_rate) + cents(SH.card_fixed));   // $0.8
 const eb50fee = c2d(cents(50 * ebMost) + cents(poHi));                   // $7.20
 const ety20fee = c2d(cents(20 * ET.transaction_fee.rate) + cents(20 * ET.payment_processing.rate) + cents(ET.payment_processing.fixed) + cents(ET.listing_fee.fee)); // $2.35
 const PM = P.poshmark.commission.flat_dual_tier;
+const pm100 = c2d(cents(100 * PM.at_or_above.rate));             // $20.00 commission on $100
 const MC = P.mercari.selling_fee;
+const mc100 = c2d(cents(100 * MC.rate));                         // $10.00 selling fee on $100
 const PP = P.paypal.fees.find(f => f.id === 'goods_services');
+const PPCHK = P.paypal.fees.find(f => f.id === 'checkout');
+const pp100 = c2d(cents(100 * PP.rate));                         // $2.99 G&S fee on $100
 const storeBasic = EB.store_tiers.tiers.basic;
 const storeMost = EB.store_tiers.fvf_basic_plus.most.fvf_tiers[0].rate; // 12.7% Basic+ most-categories
 
@@ -560,12 +564,12 @@ const DIRECT = {
   '/ebay-fee-calculator/trading-cards/': `<p class="lead-answer">Trading cards sit in eBay's collectibles tier: <strong>${pc(ebCards)} of the total amount of the sale</strong> up to $7,500 per item (${pc(ebMostOver)} above the line), plus <strong>${usd(poHi)} per order</strong> — a $100 card nets $86.35 — per eBay's official selling fees page, verified ${DATE}.</p>`,
   '/ebay-fee-calculator/uk/': `<p class="lead-answer">For UK business sellers eBay takes <strong>${pc(ukMost)} of the total amount of the sale</strong> (ex-VAT) plus a £0.30/£0.40 per-order fee and a 0.35% regulatory operating fee — <strong>private sellers sell free</strong> — per eBay.co.uk's official business-seller fee page, verified ${DATE}.</p>`,
   '/ebay-fee-calculator/au/': `<p class="lead-answer">On eBay.com.au, Pro Starter sellers pay <strong>${pc(auStarter)} of the total amount of the sale</strong> (GST-inclusive, Tier 1 categories) plus a ${usd(auPlan.fixed_order_fee)} fixed order fee — <strong>casual sellers under A$25,000 a year sell free</strong> — per eBay.com.au's official selling fees page, verified ${DATE}.</p>`,
-  '/etsy-fee-calculator/': `<p class="lead-answer">Etsy's US fee stack: a <strong>${usd(ET.listing_fee.fee)} listing fee</strong> per item, <strong>${pc(ET.transaction_fee.rate)} transaction</strong> on item price plus shipping, and <strong>${pc(ET.payment_processing.rate)} + ${usd(ET.payment_processing.fixed)} payment processing</strong> — about ${usd(etsy100)} of a $100 sale before Offsite Ads — per Etsy's official fees page, verified ${DATE}.</p>`,
+  '/etsy-fee-calculator/': `<p class="lead-answer">Etsy charges a <strong>${usd(ET.listing_fee.fee)} listing fee</strong>, a <strong>${pc(ET.transaction_fee.rate)} transaction fee</strong> on item price plus shipping, and <strong>payment processing of ${pc(ET.payment_processing.rate)} + ${usd(ET.payment_processing.fixed)}</strong> on the order total including tax — so you keep <strong>${usd(100 - etsy100)} of a $100 sale</strong> without Offsite Ads, per Etsy's official fees page, verified ${DATE}.</p>`,
   '/etsy-fee-calculator/uk/': `<p class="lead-answer">UK Etsy sellers pay <strong>${pc(ETUK.transaction_fee.rate)} transaction</strong> plus <strong>${pc(ETUK.payment_processing.rate)} + ${gbp(ETUK.payment_processing.fixed)} payment processing</strong> and a 0.48% Regulatory Operating fee, with the $0.20 listing fee converted to pounds — per Etsy's official UK fee pages, verified ${DATE}.</p>`,
-  '/poshmark-fee-calculator/': `<p class="lead-answer">Poshmark takes a flat <strong>${usd(PM.below.fee)} on sales under $${PM.threshold}</strong> and <strong>${pc(PM.at_or_above.rate)} of the order total at $${PM.threshold} and up</strong> — $20.00 of a $100 sale — per Poshmark's official fee page, verified ${DATE}.</p>`,
-  '/mercari-fee-calculator/': `<p class="lead-answer">Mercari's seller fee is a flat <strong>${pc(MC.rate)} of the sale price plus buyer-paid shipping</strong>, with no separate payment processing fee since the January 2026 restructure — $10.00 of a $100 sale — per Mercari's official fee page, verified ${DATE}.</p>`,
+  '/poshmark-fee-calculator/': `<p class="lead-answer">Poshmark takes a <strong>flat ${usd(PM.below.fee)} on sales under $${PM.threshold}</strong> and <strong>${pc(PM.at_or_above.rate)} on sales of $${PM.threshold} or more</strong> — you keep <strong>${usd(100 - pm100)} of a $100 sale</strong> — with no listing, payment, or processing fees; buyer pays shipping and sales tax, per Poshmark's official fee-structure page, verified ${DATE}.</p>`,
+  '/mercari-fee-calculator/': `<p class="lead-answer">Mercari's selling fee is <strong>${pc(MC.rate)} of the sale price plus buyer-paid shipping</strong> — you keep <strong>${usd(100 - mc100)} of a $100 sale</strong> — with no payment processing fee since the January 6, 2025 restructure, per Mercari's official help center, verified ${DATE}.</p>`,
   '/ebay-paypal-fee-calculator/': `<p class="lead-answer">On eBay one fee covers it: <strong>${pc(ebMost)} final value fee plus ${usd(poHi)} per order</strong> — eBay orders never add PayPal fees on top. Off-eBay PayPal Goods &amp; Services charges <strong>${pc(PP.rate)} with no fixed fee</strong> — per eBay's and PayPal's official fee pages, verified ${DATE}.</p>`,
-  '/paypal-fee-calculator/': `<p class="lead-answer">US domestic PayPal Goods &amp; Services charges <strong>${pc(PP.rate)} with no fixed fee</strong>; cross-border adds 1.50% plus a currency-conversion spread — per PayPal's official merchant fees page, verified ${DATE}.</p>`,
+  '/paypal-fee-calculator/': `<p class="lead-answer">PayPal's standard commercial rate is <strong>${pc(PP.rate)} with no fixed fee</strong> for Goods &amp; Services — you keep <strong>${usd(100 - pp100)} of a $100 domestic payment</strong> — while PayPal Checkout runs <strong>${pc(PPCHK.rate)} + ${usd(PPCHK.fixed)}</strong>, per PayPal's official US merchant fee schedule, verified ${DATE}.</p>`,
   '/ebay-1099-k/': `<p class="lead-answer">For 2025 and 2026, eBay issues a 1099-K only above BOTH <strong>${TAX_RULE}</strong> in gross payments — the $600 threshold was repealed, but income is taxable with or without the form (federal rule; some states set lower thresholds).</p>`,
   '/etsy-1099-k/': `<p class="lead-answer">For 2025 and 2026, Etsy issues a 1099-K only above BOTH <strong>${TAX_RULE}</strong> in gross payments — the $600 threshold was repealed, but income is taxable with or without the form (federal rule; some states set lower thresholds).</p>`,
   '/poshmark-1099/': `<p class="lead-answer">For 2025 and 2026, Poshmark issues a 1099-K only above BOTH <strong>${TAX_RULE}</strong> in gross payments — the $600 threshold was repealed, but income is taxable with or without the form (federal rule; some states set lower thresholds).</p>`,
@@ -684,7 +688,10 @@ for (const r of routes) {
       // per-version literal chase missed every page updated at R10)
       .replace(/\bv\d{4}\.\d{2}\.\d+\b/g, '{{VERSION}}')
       .replace(/2026-10-17/g, '{{VERIFIED_AT}}')
-      .replace(/Oct 17, 2026/g, '{{VERIFIED_PRETTY}}');
+      .replace(/Oct 17, 2026/g, '{{VERIFIED_PRETTY}}')
+      // R25f: depth2 backfill copy (mob-depth2-content-v1) carries Oct 18, 2026
+      // literals — same single-date-source rule, so they re-render on every bump.
+      .replace(/Oct 18, 2026/g, '{{VERIFIED_PRETTY}}');
   }
   body = body
     .replace(/\{\{VERSION\}\}/g, cfg.version)

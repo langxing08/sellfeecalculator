@@ -52,11 +52,50 @@
     </tbody>
   </table></div>
 
+  <p>Worked the way the fee actually lands, engine-computed:</p>
+  <div class="tbl-wrap"><table class="data num">
+    <thead><tr><th>Sale</th><th>Fee base</th><th>Mercari takes</th><th>You keep</th></tr></thead>
+    <tbody>
+      <tr><td>$100, free shipping</td><td>$100.00</td><td>$10.00</td><td>$90.00</td></tr>
+      <tr><td>$100 + $10 shipping charged to the buyer</td><td>$110.00</td><td>$11.00</td><td>$99.00</td></tr>
+      <tr><td>$500, free shipping</td><td>$500.00</td><td>$50.00</td><td>$450.00</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note"><span class="srcline">Source (all rows): <a href="https://www.mercari.com/help/" target="_blank" rel="noopener">Mercari: help center (official) ↗</a> · <span class="chip-verify">Verified Oct 18, 2026 ↗</span></span></p>
+  <p>The trap is the middle row: buyer-paid shipping enters the 10% base. "Let the buyer cover shipping" is not free — $10 of buyer shipping hands Mercari an extra $1.00 of the sale. The mechanics are fair, since the shipping money does reach you and the fee runs on what you receive; but sellers who mentally net the shipping out first are always surprised by the fee line. The third row shows the other half of the deal: the rate is a straight line — $50.00 on a $500 sale, no tiers, no breakpoints anywhere in the range.</p>
+
   <h2>Seller vs buyer side</h2>
   <p>The 3.6% buyer protection fee is added to the buyer's checkout total. It doesn't reduce your payout — but it does affect what buyers are willing to offer. Toggle &ldquo;Buyer view&rdquo; in the calculator to see the buyer's all-in total.</p>
 
+  <p>Run the 3.6% on the same orders: a $100 item with $10 buyer shipping shows the buyer a protection fee of $3.96 — their checkout lands at $113.96 — while your side does not move: you keep $99.00 either way. On a bare $100 order the buyer adds $3.60 and checks out at $103.60.</p>
+  <p>Display-only is not irrelevant, though. The protection fee sits inside the price the buyer negotiates against: when they offer $90 "shipped", they are staring at $90 plus shipping plus 3.6%, and their sense of what is expensive is formed on that all-in number. Price with the buyer's checkout view open — the calculator's Buyer view toggle exists for exactly this — because a number that looks fine item-side can look padded checkout-side. It is also why Mercari offers can feel sticker-heavier than they are: the number buyers argue about includes a fee you never see.</p>
+
+  <h2 id="restructure-2025">Old vs new: what the 2025 restructure changed</h2>
+  <p>Three facts, straight from the sourced fee library:</p>
+  <ul>
+    <li>The old payment processing fee — 2.9% + $0.50 per sale — is gone. The new structure has no payment-processing line at all: the 10% selling fee is the entire seller-side deduction.</li>
+    <li>ACH withdrawal fees were canceled the same day — bank transfers to your account cost nothing, before and after the restructure.</li>
+    <li>The current 10% — charged on sale price plus buyer-paid shipping — applies to listings created or updated from January 6, 2025 onward.</li>
+  </ul>
+  <p>That last clause is the practical one: a listing that has sat unedited since before the restructure may still be running under the old terms. If payouts on an old listing look off, relist or edit it — the update itself moves it onto the current structure.</p>
+  <p class="note"><span class="srcline">Source: <a href="https://www.mercari.com/help/" target="_blank" rel="noopener">Mercari: help center (official) ↗</a> · <span class="chip-verify">Verified Oct 18, 2026 ↗</span></span></p>
+
   <h2>Mercari vs the field</h2>
   <p>On a $60 sale: Mercari keeps $6.00, eBay most-categories keeps about $8.56, Poshmark keeps $12.00, and <a href="/depop-fee-calculator/">Depop (US) keeps just $2.43</a>. For heavier items, remember eBay's fee base includes buyer shipping while Mercari's choices differ — <a href="/compare/">compare with your real numbers</a> or see the <a href="/ebay-vs-poshmark-vs-mercari/">four-resale-platform head-to-head</a>.</p>
+
+  <p>Same $100, standard tiers, no promos, US:</p>
+  <div class="tbl-wrap"><table class="data num">
+    <thead><tr><th>Platform</th><th>$100 sale leaves you</th></tr></thead>
+    <tbody>
+      <tr><td>Depop</td><td>$96.25</td></tr>
+      <tr><td>TikTok Shop</td><td>$94.00</td></tr>
+      <tr><td>Mercari</td><td>$90.00</td></tr>
+      <tr><td>eBay</td><td>$86.00</td></tr>
+      <tr><td>Poshmark</td><td>$80.00</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note"><span class="srcline">Source (all rows): same sourced rate library as each platform's calculator page · <span class="chip-verify">Verified Oct 18, 2026 ↗</span></span></p>
+  <p>Mercari sits mid-table on the headline rate, but the structure is what matters at the bottom of the price range: with no payment-processing fee and no withdrawal fee, a $20 sale costs exactly $2.00 and leaves $18.00 — small sales are not eaten alive by fixed charges the way per-order fees do elsewhere, and nothing else lands on your payout afterwards: no listing fee, no payout fee. On bigger tickets the order flips: at $100 and up, the platforms above Mercari in the table keep more of the upside. The fee is one lever; the buyer's checkout view above is the other.</p>
 
   <div class="ad-slot" data-slot="after-content"></div>
 
@@ -66,6 +105,8 @@
     <details><summary>What is Mercari's buyer protection fee?</summary><p>3.6%, paid by the buyer on top of the item price. It does not come out of your payout.</p></details>
     <details><summary>How much do I keep on a $40 sale on Mercari?</summary><p>Mercari's selling fee is a flat 10% of the item price plus buyer-paid shipping, so a $40 sale costs $4.00 and you keep $36.00. The 3.6% buyer protection fee is charged to the buyer, not deducted from your payout. Per Mercari's official fee page, verified Oct 17, 2026.</p></details>
     <details><summary>Does shipping count toward the fee?</summary><p>Buyer-paid shipping charged through Mercari is part of the order total the 10% applies to; the calculator models it in the shipping field.</p></details>
+    <details><summary>How much do I keep on a $50 sale with $7.99 shipping?</summary><p>$52.19. The 10% applies to price plus buyer-paid shipping — $57.99 — so the fee is $5.80; you receive the item price plus the shipping reimbursement, minus the fee. Per Mercari's official help center, verified Oct 18, 2026.</p></details>
+    <details><summary>How much does Mercari take on a $20 sale?</summary><p>$2.00 — a flat 10% of the sale price, with no payment-processing fee and no withdrawal fee. You keep $18.00. Verified Oct 18, 2026.</p></details>
     <details><summary>Is this calculator free?</summary><p>Yes — no account, no signup, runs entirely in your browser.</p></details>
   </section>
 

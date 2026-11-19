@@ -66,11 +66,41 @@
     </tbody>
   </table></div>
 
+  <p>The rates are the easy half — the bases they sit on are where sellers quietly lose money. Three $100 scenarios, engine-computed:</p>
+  <div class="tbl-wrap"><table class="data num">
+    <thead><tr><th>Scenario</th><th>Etsy takes</th><th>You keep</th></tr></thead>
+    <tbody>
+      <tr><td>$100 item, free shipping, no sales tax, no Offsite Ads</td><td>$9.95</td><td>$90.05</td></tr>
+      <tr><td>$100 item + $10 shipping charged to the buyer</td><td>$10.90</td><td>$99.10</td></tr>
+      <tr><td>$100 item + $8.25 sales tax</td><td>$10.20</td><td>$89.80</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note"><span class="srcline">Source (all rows): <a href="https://www.etsy.com/legal/fees/" target="_blank" rel="noopener">Etsy: fees (official) ↗</a> · <span class="chip-verify">Verified Oct 18, 2026 ↗</span></span></p>
+  <p>Two bases, so read the rows twice. Shipping enters both — the 6.5% base and the 3% processing base — which is why the middle row pays $0.95 more than the first: charging the buyer $10 for shipping is never free. Sales tax cuts the other way, and it is the most-miscalculated line for cross-platform sellers: on Etsy, tax enters the processing base only, never the 6.5% base — the exact reverse of eBay, where the whole final value fee runs on the tax-inclusive total. The listing fee needs no base: $0.20 when you publish, sold or not.</p>
+
+  <h2 id="listing-renewal">The $0.20 that multiplies: listing &amp; renewal costs</h2>
+  <p>Each $0.20 buys four months of exposure — expire unsold and relisting costs another one. When an item does sell, Etsy auto-renews the listing and bills $0.20 again, and multi-quantity listings pay per unit: list five identical items and each sale brings its own renewal fee, five in total by the time the stock clears. Private listings are the one exception — their fee is charged only if they sell.</p>
+  <p>Etsy Plus ($10 a month) softens the drip: 15 listing credits plus $5 in ad credit monthly, use-it-or-lose-it — 15 credits cover 15 × $0.20 of publishing, nothing more, so check your listing volume before subscribing.</p>
+
   <h2 id="digital-products">Digital products on Etsy</h2>
   <p>Digital listings skip shipping entirely — no shipping base in the fee calculation — but the listing fee, transaction fee and payment processing all still apply. Toggle "Digital product" above and the shipping field drops out of the math.</p>
 
+  <p>The stack barely moves: a $20 digital product pays $2.35 — $0.20 listing, $1.30 transaction, $0.85 processing — and keeps $17.65. Digital or physical, the fee lines are identical; shipping is the only base that disappears.</p>
+
   <h2>Offsite Ads explained</h2>
   <p>If Etsy advertises your item off-site and it sells, an Offsite Ads fee applies: <span class="num">15%</span> if your yearly revenue is under $10k (you can opt out), <span class="num">12%</span> at $10k or more (mandatory) — capped at <span class="num">$100</span> per sale. Most calculators hardcode 15% with no cap; we model both tiers and the cap.</p>
+
+  <p>On a $100 sale, all three states, engine-computed:</p>
+  <div class="tbl-wrap"><table class="data num">
+    <thead><tr><th>Offsite Ads state</th><th>Etsy takes</th><th>You keep</th></tr></thead>
+    <tbody>
+      <tr><td>Off — the sale is not ad-attributed</td><td>$9.95</td><td>$90.05</td></tr>
+      <tr><td>15% tier — under $10k per 365 days, you can opt out</td><td>$24.95</td><td>$75.05</td></tr>
+      <tr><td>12% tier — $10k or more, mandatory</td><td>$21.95</td><td>$78.05</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note"><span class="srcline">Source (all rows): <a href="https://www.etsy.com/legal/fees/" target="_blank" rel="noopener">Etsy: fees (official) ↗</a> · <span class="chip-verify">Verified Oct 18, 2026 ↗</span></span></p>
+  <p>Counterintuitive but consistent: the mandatory tier is the cheaper one, and the expensive 15% tier is what new shops get by default. One cushion exists — the fee is capped at $100 per sale. An $800 order in the 15% tier should cost $120 in Offsite Ads; the cap trims it to $100.00, the total bill lands at $176.45 and you keep $623.55. Below the cap there is no softening at all: on a $100 item the ads fee alone ($15.00) is one and a half times the entire standard fee stack ($9.95), and the payout drops from $90.05 to $75.05.</p>
 
   <h2>Etsy vs other platforms</h2>
   <p>See how Etsy's stack compares for your exact price: <a href="/compare/">8-platform comparison →</a>, the fee-by-fee breakdowns <a href="/etsy-fees-vs-shopify/">Etsy vs Shopify →</a>, or jump to <a href="/poshmark-fee-calculator/">Poshmark</a> / <a href="/mercari-fee-calculator/">Mercari</a>.</p>
@@ -86,6 +116,8 @@
     <details><summary>What are Etsy's fees in 2026?</summary><p>The current set, verified Oct 18, 2026 against Etsy's official fee policy: $0.20 / 6.5% / 3% + $0.25 (US) / Offsite Ads 15%–12% capped at $100.</p></details>
     <details><summary>Do Etsy's UK fees differ?</summary><p>Yes — UK shops pay 4% + £0.20 processing plus a 0.48% regulatory operating fee. Use the <a href="/etsy-fee-calculator/uk/">UK Etsy calculator</a>.</p></details>
     <details><summary>Does Etsy send a 1099-K?</summary><p>Federally, only above $20,000 in gross sales and 200 transactions — the $600 rule was repealed. <a href="/etsy-1099-k/">Etsy 1099-K rules →</a></p></details>
+    <details><summary>How much would I keep on a $500 Etsy sale?</summary><p>$452.05 — fees total $47.95 ($0.20 listing + $32.50 transaction + $15.25 processing), free shipping, no sales tax, no Offsite Ads. Per Etsy's official fees page, verified Oct 18, 2026.</p></details>
+    <details><summary>How much does Etsy take with Offsite Ads?</summary><p>On a $100 sale: $9.95 without Offsite Ads (you keep $90.05), $24.95 in the 15% tier (you keep $75.05), $21.95 in the 12% tier ($78.05) — the ads fee is $15.00 or $12.00 on top of the standard stack, capped at $100 per sale. Verified Oct 18, 2026.</p></details>
     <details><summary>Is it free to use?</summary><p>Yes — no account, no signup, no limits.</p></details>
   </section>
 

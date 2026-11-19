@@ -75,6 +75,21 @@
     </tbody>
   </table></div>
 
+  <p>Every channel on the same $100, engine-computed:</p>
+  <div class="tbl-wrap"><table class="data num">
+    <thead><tr><th>Channel</th><th>Rate</th><th>Fee on $100</th><th>You keep</th></tr></thead>
+    <tbody>
+      <tr><td>Goods &amp; Services</td><td>2.99%, no fixed fee</td><td>$2.99</td><td>$97.01</td></tr>
+      <tr><td>QR code in-store ($10+)</td><td>2.29% + $0.49</td><td>$2.78</td><td>$97.22</td></tr>
+      <tr><td>Standard card payment</td><td>2.99% + $0.49</td><td>$3.48</td><td>$96.52</td></tr>
+      <tr><td>PayPal Checkout</td><td>3.49% + $0.49</td><td>$3.98</td><td>$96.02</td></tr>
+      <tr><td>Pay Later</td><td>4.99% + $0.49</td><td>$5.48</td><td>$94.52</td></tr>
+      <tr><td>Micropayments</td><td>4.99% + $0.09</td><td>$5.08</td><td>$94.92</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note"><span class="srcline">Source (all rows): <a href="https://www.paypal.com/us/webapps/mpp/paypal-fees" target="_blank" rel="noopener">PayPal: fees (official) ↗</a> · <span class="chip-verify">Verified Oct 18, 2026 ↗</span></span></p>
+  <p>Read the fixed-fee column like a toll booth: Goods &amp; Services is the only channel without one, and that is the real content of the new rate table — the 3.49% + $0.49 structure most calculators still quote did not vanish, it moved to Checkout. The ordering is not intuitive either: at $100, in-store QR with its $0.49 toll ($2.78) still beats the toll-free G&amp;S line ($2.99), because a 0.70-point rate advantage outweighs the fixed fee at this size. On $100 the toll is noise; on a $10 payment the $0.49 alone is nearly five percent of the sale, which is the whole story of the micropayments row below.</p>
+
   <h2>International payments: the +1.50% and the spread</h2>
   <p>A cross-border payment adds <span class="num">+1.50%</span> on top of the domestic rate. If the money also arrives in a different currency, PayPal's conversion adds a spread: <span class="num">4.00%</span> when the payer-side of a goods &amp; services payment is in another currency, <span class="num">3.00%</span> for other conversions. This calculator applies the percentages to the amount you enter — it never guesses a live exchange rate.</p>
   <div class="tbl-wrap"><table class="data num">
@@ -85,7 +100,22 @@
       <tr><td>Currency conversion — all other transactions</td><td>3.00%</td><td>converted amount</td><td><span class="chip-verify">2026-10-18 ↗</span></td></tr>
     </tbody>
   </table></div>
+
+  <p>What the +1.50% does to the same $100, engine-computed: a cross-border Goods &amp; Services payment costs $4.49 and leaves $95.51; run the same payment through Checkout instead and the bill is $5.48, leaving $94.52. And if the payer's money arrives in another currency, the conversion spread is charged on top of all of it — 4.00% when the payer-side of a goods &amp; services payment converts, 3.00% for other transactions, in each case on the converted amount, so it compounds with the exchange rate rather than with the fees above.</p>
   <!-- mozhang: Wise affiliate mount reserved for the cross-border/FX section (activates when the affiliate program unfreezes; FTC disclosure already site-wide) -->
+
+  <h2 id="micropayments">Micropayments: $0.49 vs $0.09</h2>
+  <p>Same payment, two pricing plans, engine-computed:</p>
+  <div class="tbl-wrap"><table class="data num">
+    <thead><tr><th>Payment</th><th>Standard card 2.99% + $0.49</th><th>Micropayments 4.99% + $0.09</th></tr></thead>
+    <tbody>
+      <tr><td>$10</td><td>$0.79 (keep $9.21)</td><td>$0.59 (keep $9.41)</td></tr>
+      <tr><td>$20</td><td>$1.09 (keep $18.91)</td><td>$1.09 (keep $18.91)</td></tr>
+      <tr><td>$30</td><td>$1.39 (keep $28.61)</td><td>$1.59 (keep $28.41)</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note"><span class="srcline">Source (all rows): <a href="https://www.paypal.com/us/webapps/mpp/paypal-fees" target="_blank" rel="noopener">PayPal: fees (official) ↗</a> · <span class="chip-verify">Verified Oct 18, 2026 ↗</span></span></p>
+  <p>The lines cross at exactly $20.00. Below it the cheaper fixed fee wins — $0.20 saved on a $10 payment; above it the lower percentage wins — $0.20 lost by $30. Micropayments requires an application with PayPal and is priced for sellers whose average ticket sits under $20; if yours does not, the standard card rate is cheaper everywhere that matters. The threshold logic generalizes: a fixed-fee plan only pays below its break-even ticket size, and this one's break-even sits at exactly $20.00.</p>
 
   <h2>Goods &amp; services vs Friends &amp; Family</h2>
   <p>Friends &amp; family has no seller fee — and no seller protection. Buyer purchase protection exists only on goods &amp; services payments, and asking buyers to use F&amp;F for a sale violates PayPal's terms and can get accounts limited. Use F&amp;F only for actual gifts; for anything you sold, the 2.99% is the cost of being covered.</p>
@@ -106,6 +136,8 @@
     <details><summary>Who pays the goods and services fee?</summary><p>The seller (receiver). The buyer sees no separate fee on a goods &amp; services payment; buyers may pay their own currency-conversion cost on their side.</p></details>
     <details><summary>Is this PayPal fee calculator free?</summary><p>Yes — free, no account, and the math runs entirely in your browser.</p></details>
     <details><summary>Are these rates for the UK or Australia too?</summary><p>No — this page is US rates. UK is 2.9% + £0.30 and Australia 2.90% + A$0.30 domestic;<!--UKAU-ON--> our <a href="/ebay-fee-calculator/uk/">UK</a> and <a href="/ebay-fee-calculator/au/">Australia</a> pages carry those verified markets.<!--UKAU-OFF--> We don't guess rates for markets we haven't verified.</p></details>
+    <details><summary>How much do I keep on a $500 PayPal payment?</summary><p>$485.05 via Goods &amp; Services ($14.95 fee at 2.99%, no fixed fee); $482.06 via PayPal Checkout ($17.94 at 3.49% + $0.49). Per PayPal's official US merchant fees, verified Oct 18, 2026.</p></details>
+    <details><summary>How much do I keep on a $1,000 PayPal payment?</summary><p>$970.10 — a $29.90 fee at the 2.99% Goods &amp; Services rate with no fixed fee. Verified Oct 18, 2026.</p></details>
   </section>
 
   <div class="cta-compare" style="background:var(--surface); border-color:var(--line-strong)">

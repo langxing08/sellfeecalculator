@@ -48,11 +48,45 @@
     </tbody>
   </table></div>
 
+  <p>One line, one base, one payer. The commission is the entire deduction: Poshmark computes it on the order total, takes it at settlement, and everything left is yours. There is no listing fee, no monthly fee, no payment-processing line and no payout fee — the stack in the table above is the whole stack. The buyer separately pays the flat shipping charge and any sales tax; both are collected by Poshmark and never routed through your payout.</p>
+  <p>That simplicity is the product. On every other platform you are really pricing two things at once — the item and the fee base it drags in: shipping, tax, processing floors, per-order charges. On Poshmark the answer to "what will I keep?" is arithmetic you can do in your head. It is also the limit: one flat rule cannot get cheaper as orders grow, and it does not distinguish a $5 accessory from a $500 coat except at the $15 line.</p>
+
   <h2>The $15 cliff</h2>
   <p>A $14.99 sale costs you $2.95; a $15.00 sale costs $3.00 — but at $20 the flat fee would be worse than 20%, and above $15 the percentage takes over. For low-priced items, bundling several pieces into one order can push you into the better side of the threshold.</p>
 
+  <p>The flat fee behaves like a regressive tax — the effective rate falls as the price rises, then snaps to 20% at the line:</p>
+  <div class="tbl-wrap"><table class="data num">
+    <thead><tr><th>Sale price</th><th>Poshmark fee</th><th>You keep</th><th>Effective rate</th></tr></thead>
+    <tbody>
+      <tr><td>$5.00</td><td>$2.95</td><td>$2.05</td><td>59.0%</td></tr>
+      <tr><td>$10.00</td><td>$2.95</td><td>$7.05</td><td>29.5%</td></tr>
+      <tr><td>$14.75 — parity point</td><td>$2.95</td><td>$11.80</td><td>20.0%</td></tr>
+      <tr><td>$14.99</td><td>$2.95</td><td>$12.04</td><td>19.7%</td></tr>
+      <tr><td>$15.00</td><td>$3.00</td><td>$12.00</td><td>20.0%</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note"><span class="srcline">Source (all rows): <a href="https://poshmark.com/fees" target="_blank" rel="noopener">Poshmark: fees (official) ↗</a> · <span class="chip-verify">Verified Oct 18, 2026 ↗</span></span></p>
+  <p>$14.75 is where the two rules cross: below it the flat fee costs more than 20% would, above it less. Which produces the strangest one-cent gap in marketplace pricing — at $14.99 you keep $12.04, at $15.00 you keep $12.00. Listing exactly at $15.00 is strictly worse than $14.99: price at $14.99, or climb well past $15. Past the line, the flat fee's effective rate would have kept sliding (9.8% by $30), but you never see it — 20% is 20%, and a $20 sale keeps exactly $16.00.</p>
+
   <h2>Poshmark vs the field</h2>
   <p>On a $40 sale: Poshmark keeps $8.00, eBay most-categories keeps about $5.84, Mercari keeps $4.00 (before shipping choices), and <a href="/depop-fee-calculator/">Depop keeps $1.77</a> — the US fashion fee floor. Run your own number on the <a href="/compare/">compare page</a> — or see the four-resale-platform head-to-head on <a href="/ebay-vs-poshmark-vs-mercari/">eBay vs Poshmark vs Mercari vs Depop</a>.</p>
+
+  <p>Zoom out from that $40 example to a $100 sale, standard tiers, no promos, US:</p>
+  <div class="tbl-wrap"><table class="data num">
+    <thead><tr><th>Platform</th><th>$100 sale leaves you</th></tr></thead>
+    <tbody>
+      <tr><td>Depop</td><td>$96.25</td></tr>
+      <tr><td>Mercari</td><td>$90.00</td></tr>
+      <tr><td>eBay</td><td>$86.00</td></tr>
+      <tr><td>Poshmark</td><td>$80.00</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note"><span class="srcline">Source (all rows): same sourced rate library as each platform's calculator page · <span class="chip-verify">Verified Oct 18, 2026 ↗</span></span></p>
+  <p>Poshmark is the most expensive of the four per sale — but the $20.00 buys two things the table cannot show. First, the prepaid shipping label: the buyer funds it, Poshmark manages it, and you do no weighing, printing or claim-filing. Second, the audience: a fashion-first marketplace where a photographed closet moves faster than on generalist platforms. The real pain concentrates at the bottom of the price range, where the flat $2.95 takes 59 cents of every dollar on a $5 sale; above $15 the gap converges to a steady 20%. The playbook follows from the math: bundle low-value items into one order, and let the 20% work on a bigger base.</p>
+
+  <h2 id="fee-not-included">What Poshmark's fee doesn't include</h2>
+  <p>Shipping — the buyer pays it, on a Poshmark-prepaid label; it never appears as a deduction on your side, and you cannot pay it yourself to sweeten an offer. Sales tax — Poshmark collects and remits it where required; it passes through without touching your payout. There is no listing fee, no monthly subscription, no payment-processing charge: the commission is the entire cost of the platform.</p>
+  <p>What the fee leaves out is also what you give up: no shipping autonomy, no label choice, no volume discount on the 20%. For the full fee-by-fee contrast with the alternatives, see the head-to-head: <a href="/ebay-vs-poshmark-vs-mercari/">eBay vs Poshmark vs Mercari →</a></p>
 
   <div class="ad-slot" data-slot="after-content"></div>
 
@@ -63,6 +97,8 @@
     <details><summary>When is the $2.95 flat fee better?</summary><p>On sales under $15 the flat fee is your only option; at exactly $15 the 20% rate ($3.00) is slightly higher than $2.95 — the switch is automatic in the calculator.</p></details>
     <details><summary>How much do I keep on a $30 sale on Poshmark?</summary><p>Poshmark takes 20% on sales of $15 or more, so a $30 sale costs $6.00 in commission and you keep $24.00 — the shipping label is prepaid by the buyer and never deducted from your payout. Per Poshmark's official fee page, verified Oct 17, 2026.</p></details>
     <details><summary>Are Poshmark fees deducted automatically?</summary><p>Yes. Poshmark takes its commission at settlement; the &ldquo;you keep&rdquo; figure here is what lands in your balance.</p></details>
+    <details><summary>How much do I keep on a $500 Poshmark sale?</summary><p>$400.00. The 20% commission applies at $15 and up, so a $500 sale costs $100.00 — with no listing, payment or processing fees on top. Per Poshmark's official fee page, verified Oct 18, 2026.</p></details>
+    <details><summary>Is it better to list at $14.99 or $15 on Poshmark?</summary><p>$14.99. The flat $2.95 leaves you $12.04; at $15.00 the 20% rate costs $3.00 and leaves $12.00 — one cent of list price, four cents of payout. Verified Oct 18, 2026.</p></details>
   </section>
 
   <p class="errline">Found an error? <a href="mailto:contact@sellfeecalculator.com">Report it</a></p>
