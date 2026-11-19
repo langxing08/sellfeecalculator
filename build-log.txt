@@ -199,3 +199,12 @@ R20g 2026-10-21 19:54 CST — R20 批次部署上生产 + IndexNow 重提（comm
 - 验证：npm test 140/140（+8）；npm run build:strict 过（33 页 + 404 + affiliate-disclosure，fees v2026.11.4 pending 0）
 - diff 摘要（生成版 vs 现版，scratch/r25b-llms-diff.txt，70 行）：①头部 +verifiedAt 锚 ②26 条 annotation 由手写短语换成 meta description 真源（内容变长，URL/标题/顺序零变化）③2 条合并行（etsy+UK、etsy-1099+poshmark）拆为 4 条独立行——即除版本/日期锚与注解真源切换外，页面条目集合与基线一致
 - 纯静态文件，无回归面；未部署（无 wrangler 操作），部署后 llms.txt 内容随本 commit 更新，墨帅复测
+
+## R25c 墨界｜llms.txt 自动化部署（2026-11-19）
+范围：.card-r25c-body.md。部署 HEAD ae6464c（R25b 生成版 llms.txt）上生产。
+- 构建：npm run build — llms.txt: 26 pages generated (v2026.11.4 · verified 2026-10-23)；BUILD OK 33 页 + 404 + affiliate-disclosure；fees v2026.11.4 pending 0
+- 部署：wrangler deploy → Worker Version 5dcebfaa-849d-483e-87f5-275331966366；仅 1 个新资产 /llms.txt（51 已存），符合"只动 llms.txt"预期
+- 生产实测（2026-11-19）：
+  - https://sellfeecalculator.com/llms.txt HTTP 200；条目 26/26（markdown 列表行与 URL 行双口径均 26）；版本锚 v2026.11.4 在头部与 Changelog 行；生产文件与 dist/llms.txt sort 后 diff 为空（逐字节一致）
+  - 首页冒烟：http→https 301 后 https://sellfeecalculator.com/ HTTP 200（0.13s）；www 301 → apex ✓
+- URL 集不变（33 条 sitemap 零变化）→ IndexNow 不重提
