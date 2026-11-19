@@ -152,3 +152,12 @@ R20g 2026-10-21 19:54 CST — R20 批次部署上生产 + IndexNow 重提（comm
 - 链图（正文入链 before→after，r22b-graph.mjs）：tiktok 2→21、grailed 2→14、stockx 4→18、whatnot 4→14、depop 6→14（五新页全部 ≥12 ✓）；uk 7→7、au 5→5、trading-cards 7→6、etsy-uk 4→3；methodology 31 不变
 - 部署：wrangler deploy → Worker Version 55cc05d7-4b20-4f43-8939-1221943bc6a3（sellfeecalculator.com）
 - 生产抽验：7 页 200+title 逐字；Related 块文章页渲染（目录页按设计无）；compare 五新平台卡 3-4 链各在页；profit 页 uk/au 卡在页；sitemap 33 <loc> 无增量 → IndexNow 不重提（按卡口径）
+
+## R24a 墨界｜http→https 301 修复（2026-11-19）
+问题：R23 审计红点——http://sellfeecalculator.com/* 返回 200 无协议级 301（SEO/GEO 双损）。
+- 修复：worker/worker.js 入口在 /api 与资产服务之前加协议判断——url.protocol==='http:' 且非 *.workers.dev → 301 https:// 同 host+path+query（生产区 only；workers.dev 预览/健康检查语义不动，且 wrangler workers_dev=false 纯防御）。__SFC_GEO__ 注入逻辑零改动（仅发生在 https 响应上）
+- 测试：tests/paypal-geo.test.mjs 新增 WK-04~07（apex 301 / 子页+query 保真 / www 单跳协议 only / workers.dev 豁免+geo.js 探针同路径仅换协议）；npm test 122/122 全绿；build:strict 33 页 + 404 + affiliate-disclosure
+- commit 6923d2e（仓库无 remote，按本项目惯例仅本地 commit）→ wrangler deploy → Worker Version d71f1df4-1929-4003-9b90-32b4c4a90a6e
+- 前后 curl 对比（生产）：
+  - before：http://sellfeecalculator.com/ → 200；http://…/ebay-fee-calculator/ → 200（红点复现）
+  - after：http://（apex/子页含 query/www/js 资产）→ 301 Location https:// 同路径同查询；curl -sIL 跟随 → HTTP/2 200；https 抽 5 页（/、ebay 主、etsy-uk、compare、methodology）全 200；X-SFC-Geo: US 头在页（geo 逻辑无损）
