@@ -23,7 +23,7 @@ const DIST = path.join(ROOT, 'dist');
 const BASE = 'https://sellfeecalculator.com';
 
 const cfg = JSON.parse(readFileSync(path.join(ROOT, 'site.config.json'), 'utf8'));
-const fees = JSON.parse(readFileSync(path.join(ROOT, 'data', 'feerates.v2026.11.4.json'), 'utf8'));
+const fees = JSON.parse(readFileSync(path.join(ROOT, 'data', 'feerates.v2026.11.5.json'), 'utf8'));
 const vDates = [];
 (function collect(o) {
   if (o && typeof o === 'object') {

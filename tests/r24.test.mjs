@@ -8,7 +8,7 @@ import fs from 'node:fs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const DIST = path.join(ROOT, 'dist');
-const fees = JSON.parse(readFileSync(path.join(ROOT, 'data', 'feerates.v2026.11.4.json'), 'utf8'));
+const fees = JSON.parse(readFileSync(path.join(ROOT, 'data', 'feerates.v2026.11.5.json'), 'utf8'));
 // verifiedAt = max verified_date across all rules (same rule the build uses)
 const vDates = [];
 (function collect(o) {

@@ -24,8 +24,8 @@ const pct = (cents, rate) => Math.round(cents * rate);          // rate has ≤4
 const halfUp = (centsFloat) => Math.floor(centsFloat + 0.5);
 
 /* ---------- library-level locks ---------- */
-test('R21c library: v2026.11.4 + both platforms present, sources dated 2026-10-23', () => {
-  assert.equal(fees.schema_version, 'v2026.11.4');
+test('R21c library: v2026.11.5 library + both platforms present, sources dated 2026-10-23', () => {
+  assert.equal(fees.schema_version, 'v2026.11.5');
   assert.equal(ttk.verified_date, '2026-10-23');
   assert.equal(gr.verified_date, '2026-10-23');
   assert.equal(ttk.referral_fee.default_rate, 0.06);

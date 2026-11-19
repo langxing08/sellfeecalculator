@@ -208,3 +208,8 @@ R20g 2026-10-21 19:54 CST — R20 批次部署上生产 + IndexNow 重提（comm
   - https://sellfeecalculator.com/llms.txt HTTP 200；条目 26/26（markdown 列表行与 URL 行双口径均 26）；版本锚 v2026.11.4 在头部与 Changelog 行；生产文件与 dist/llms.txt sort 后 diff 为空（逐字节一致）
   - 首页冒烟：http→https 301 后 https://sellfeecalculator.com/ HTTP 200（0.13s）；www 301 → apex ✓
 - URL 集不变（33 条 sitemap 零变化）→ IndexNow 不重提
+- R25e 数据修正构建（2026-11-19，未部署——待墨帅核）：
+  - feerates v2026.11.4 → v2026.11.5（git mv + schema_version/site.config 版本锁同步）：P-2 paypal.micropayments note 平价点更正 $26.67→$20.00（对 standard_card；~$26.67 实为对 Checkout 3.49%+$0.49，官方 PDF 未刊任何平价数字，系库内自算注释）；P-3 mercari selling_fee note 日期 2026-01-06→2025-01-06（官方 article 169/2517 均为 January 6, 2025），payment_processing note 重述（旧 2.9%+$0.50 为买家侧、2025-01-06 废止；Instant Pay $3 仍在，未建模）；mercari 源 verified_date → 2026-11-19
+  - changelog 新行 + src/pages/changelog.html 追加 v2026.11.5 行；mercari 页 badge/chips、paypal 页 micropayments chip 更新 2026-11-19；「new 2025 structure」文案（home/compare/mercari/engine label）核对无误，不动
+  - tests：r21/r24/r25 指到 v2026.11.5，新增 tests/r25e.test.mjs（7 例：平价算术、note 锁定、2025 日期、无残留 2026-01-06、文案对齐、版本卫生）
+  - npm test 147/147 PASS；npm run build:strict OK（33 页 + llms.txt 26 条 v2026.11.5 · verified 2026-11-19 · pending 0 · data_hash dad682865319）；dist 抽查 changelog/mercari/paypal/首页徽章渲染正确

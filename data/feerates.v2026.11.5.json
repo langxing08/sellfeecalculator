@@ -1,6 +1,6 @@
 {
-  "schema_version": "v2026.11.4",
-  "generated_at": "2026-10-25T08:12:43Z",
+  "schema_version": "v2026.11.5",
+  "generated_at": "2026-11-19T12:05:30Z",
   "currency_default": "USD",
   "conventions": {
     "rates": "decimal fractions, e.g. 0.136 = 13.6%",
@@ -56,6 +56,11 @@
       "date": "2026-10-25",
       "version": "v2026.11.4",
       "changes": "Added tiktok_shop (US): single referral fee 6% standard / 5% jewelry+pre-owned / 6%+3% or 5%+3% marginal above $10,000 (collectibles & pre-owned), base = customer payment + platform discount - tax incl. customer-paid shipping; official definition covers ALL seller fees except shipping and tax (no separate per-order processing fee — 8% rumor not on official page, still 6% as of page dated 10/08/2026); new-seller promo 3% x 30 days; refund administration fee 20% of the SKU's referral fee capped $5/SKU. Added grailed (global USD): seller fee 9% >=$120 / 6% min $1.99 <$120 (since 2026-05-20), base = listing + buyer-charged shipping when not using Grailed Label; payment processing 3x2 matrix (Stripe-onboarded domestic 3.49%+$0.49 default; international 4.99%+$0.49; +$0.50 for not-onboarded fixed legs) — processing fee base not stated officially, modelled on full transaction amount and flagged as assumption. No existing rate values changed. All TikTok/Grailed rates verified from official pages 2026-10-23."
+    },
+    {
+      "date": "2026-11-19",
+      "version": "v2026.11.5",
+      "changes": "R25e data corrections (R25a review P-2/P-3); no rate values changed. (1) paypal micropayments note corrected: breakeven vs. standard card (2.99%+$0.49) is $20.00 — the ~$26.67 figure is the breakeven vs. PayPal Checkout (3.49%+$0.49); the note now states both with explicit comparands. The official merchant-fees PDF (2026-05-14 edition) publishes no breakeven figure — $26.67 was an unattributed in-house annotation (PDF re-verified 2026-11-19). (2) mercari selling_fee note date corrected 2026-01-06 → 2025-01-06: official articles 169 and 2517 both date the fee restructure (flat 10% selling fee + 3.6% buyer protection, buyer-paid 2.9%+$0.50 payment processing and ACH cash-out fee both abolished) January 6, 2025; payment_processing note re-attributed accordingly (Instant Pay $3/cash-out still applies, not modelled). Mercari sources re-verified 2026-11-19 (article 169 page stamp 10/23/2026). Site copy — 'new 2025 structure' on home/compare/mercari pages and the engine label — confirmed accurate as-is, no copy change."
     }
   ],
   "platforms": {
@@ -1104,14 +1109,14 @@
       "name": "Mercari",
       "country": "US",
       "official_url": "https://www.mercari.com/us/help_center/article/169",
-      "verified_date": "2026-10-17",
+      "verified_date": "2026-11-19",
       "selling_fee": {
         "rate": 0.1,
         "base": "sale price + buyer-paid shipping",
-        "note": "Applies to listings created/updated since 2026-01-06 fee restructure.",
+        "note": "Applies to listings created/updated since the 2025-01-06 fee restructure (official articles 169 & 2517 both date it January 6, 2025; corrected from a 2026 date in v2026.11.5).",
         "source": {
           "official_url": "https://www.mercari.com/us/help_center/article/169",
-          "verified_date": "2026-10-17"
+          "verified_date": "2026-11-19"
         }
       },
       "buyer_protection_fee": {
@@ -1121,15 +1126,15 @@
         "note": "Display-only line: affects total checkout price, NOT deducted from seller payout.",
         "source": {
           "official_url": "https://www.mercari.com/us/help_center/article/169",
-          "verified_date": "2026-10-17"
+          "verified_date": "2026-11-19"
         }
       },
       "payment_processing": {
         "fee": 0,
-        "note": "None under new structure (old 2.9%+$0.50 abolished); ACH withdrawal fee also removed 2025-01-06.",
+        "note": "None under the new structure (old buyer-paid 2.9% + $0.50 abolished 2025-01-06); ACH direct-deposit cash-out fee also removed 2025-01-06. Instant Pay $3 per cash-out still applies (not modelled).",
         "source": {
           "official_url": "https://www.mercari.com/us/help_center/article/2517",
-          "verified_date": "2026-10-17"
+          "verified_date": "2026-11-19"
         }
       }
     },
@@ -1200,10 +1205,10 @@
           "label": "Micropayments (application required)",
           "rate": 0.0499,
           "fixed": 0.09,
-          "note": "Breaks even vs. standard card at ~$26.67.",
+          "note": "Breaks even vs. standard card (2.99% + $0.49) at $20.00; vs. Checkout (3.49% + $0.49) at ~$26.67.",
           "source": {
             "official_url": "https://www.paypalobjects.com/marketing/ua/pdf/US/us-merchant-fees-14-may-2026.pdf",
-            "verified_date": "2026-10-17"
+            "verified_date": "2026-11-19"
           }
         }
       ],
