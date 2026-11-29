@@ -101,7 +101,7 @@ test('R24d ⑹: llms.txt ships at dist root, outside the sitemap', () => {
   assert.ok(existsSync(path.join(DIST, 'llms.txt')));
   const sm = readFileSync(path.join(DIST, 'sitemap.xml'), 'utf8');
   assert.ok(!sm.includes('llms'), 'llms.txt must not be a sitemap URL');
-  assert.equal(sm.match(/<url>/g).length, 33);
+  assert.equal(sm.match(/<url>/g).length, 34); // 33 + /about/ (fix-rate-alert-about)
 });
 
 test('R24d T-3: affiliate disclosure is a real route but noindex', () => {
@@ -136,7 +136,7 @@ test('R24d T-2: sitemap lastmod is content-hash coupled (two-build semantics)', 
     fs.writeFileSync(g, orig); // revert — hash matches the 2026-01-01-era content? no: store now has today for grailed
     build();
     const sm4 = readFileSync(path.join(proj, 'dist', 'sitemap.xml'), 'utf8');
-    assert.equal(sm4.match(/<lastmod>2026-01-01<\/lastmod>/g).length, 32, 'other 32 routes stay backdated');
+    assert.equal(sm4.match(/<lastmod>2026-01-01<\/lastmod>/g).length, 33, 'other 33 routes stay backdated');
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }
@@ -161,4 +161,78 @@ test('R24d card: R24c depth numbers render on /ebay-fee-calculator/ (15.63 / 12.
   assert.ok(t.includes('$15.63'));
   assert.ok(t.includes('$1,032.15'));
   assert.ok(t.includes('$12.00'));
+});
+
+/* ---------- Change QA (fix-rate-alert-about): dead-link purge + /about/ trust page ----------
+ * Executable QA evidence for the release gate of the 修复费率提醒死链并新增「关于/联系」页
+ * change: (1) zero href="#" on the home + every calculator page, the rate-alert entry now
+ * a working subscription (mailto + waitlist form hook); (2) the only href="#" left
+ * site-wide is the frozen /ebay-1099-k/ affiliate slot (decisions #12 联盟冻结, tax-guide
+ * page — pinned so the exemption can't silently spread); (3) /about/ ships complete
+ * metadata (canonical + meta description + E-E-A-T body) and is reachable from sitemap.xml,
+ * main nav, mobile nav, footer and llms.txt; (4) calculator pages keep their engine wiring. */
+
+const CHANGE_CALC_ROUTES = [
+  '/', '/ebay-fee-calculator/', '/ebay-profit-calculator/', '/etsy-fee-calculator/',
+  '/etsy-fee-calculator/uk/', '/poshmark-fee-calculator/', '/mercari-fee-calculator/',
+  '/ebay-paypal-fee-calculator/', '/paypal-fee-calculator/', '/ebay-fee-calculator/trading-cards/',
+  '/compare/', '/shopify-fee-calculator/', '/tiktok-shop-fee-calculator/', '/grailed-fee-calculator/',
+  '/whatnot-fee-calculator/', '/depop-fee-calculator/', '/stockx-fee-calculator/',
+  '/ebay-fee-calculator/uk/', '/ebay-fee-calculator/au/',
+];
+
+test('Change QA: zero href="#" dead links on the home + every calculator page', () => {
+  const offenders = CHANGE_CALC_ROUTES.filter(r => readFileSync(pageFor(r), 'utf8').includes('href="#"'));
+  assert.deepEqual(offenders, [], `dead href="#" links remain on: ${offenders.join(' ')}`);
+});
+
+test('Change QA: rate-alert entry is a working subscription (mailto + waitlist form hook) in the site-wide footer', () => {
+  const alertLink = 'href="mailto:contact@sellfeecalculator.com?subject=Fee%20rate%20change%20alerts" data-waitlist-open="fee-alert"';
+  for (const r of ['/', '/ebay-fee-calculator/', '/compare/', '/methodology/']) {
+    const t = readFileSync(pageFor(r), 'utf8');
+    assert.ok(t.includes(alertLink), `${r}: footer rate-alert link must be a working mailto subscription entry`);
+    assert.ok(t.includes('data-waitlist-modal'), `${r}: waitlist signup form modal must be present`);
+  }
+});
+
+test('Change QA: the only href="#" left site-wide is the frozen /ebay-1099-k/ affiliate slot (documented exemption)', () => {
+  const offenders = pages.filter(p => readFileSync(p, 'utf8').includes('href="#"'));
+  assert.deepEqual(offenders, [pageFor('/ebay-1099-k/')],
+    `href="#" found outside the documented exemption: ${offenders.join(' ')}`);
+});
+
+test('Change QA: /about/ metadata complete — canonical, exact meta description, E-E-A-T body', () => {
+  assert.ok(existsSync(pageFor('/about/')), 'about: dist artifact written (dist/about/index.html → served 200 at /about/)');
+  const t = readFileSync(pageFor('/about/'), 'utf8');
+  assert.ok(t.includes('<link rel="canonical" href="https://sellfeecalculator.com/about/">'), 'about: canonical');
+  const desc = (t.match(/<meta name="description" content="([^"]*)">/) || [])[1];
+  assert.equal(desc, 'An independent, free calculator project: who maintains it, how every rate is verified against official platform pages, and how to report an error or reach us by email.',
+    'about: meta description (single truth — same string feeds llms.txt)');
+  assert.ok(t.includes('<h1>About &amp; Contact</h1>'), 'about: H1');
+  assert.ok(t.includes('Who maintains this site'), 'about: maintainer intro section');
+  assert.ok(t.includes('href="/methodology/"'), 'about: verification-method link');
+  assert.ok(t.includes('href="mailto:contact@sellfeecalculator.com"'), 'about: contact email');
+});
+
+test('Change QA: /about/ reachable from sitemap.xml, main nav, mobile nav, footer and llms.txt', () => {
+  const sm = readFileSync(path.join(DIST, 'sitemap.xml'), 'utf8');
+  assert.ok(sm.includes('<loc>https://sellfeecalculator.com/about/</loc>'), 'about: listed in sitemap.xml');
+  for (const r of ['/', '/ebay-fee-calculator/', '/methodology/']) {
+    const t = readFileSync(pageFor(r), 'utf8');
+    const chrome = t.slice(t.indexOf('<header'), t.indexOf('</header>'));
+    assert.ok(chrome.includes('<nav class="main-nav"'), `${r}: main nav present`);
+    assert.ok((chrome.match(/href="\/about\/"/g) || []).length >= 2, `${r}: main nav + mobile nav must both link /about/`);
+    assert.ok(t.includes('<a href="/about/">About &amp; Contact</a>'), `${r}: footer About & Contact link`);
+  }
+  assert.ok(readFileSync(path.join(DIST, 'llms.txt'), 'utf8').includes('(https://sellfeecalculator.com/about/)'), 'about: listed in the llms.txt Trust group');
+});
+
+test('Change QA: every calculator page keeps its engine wiring (functional non-regression)', () => {
+  for (const r of CHANGE_CALC_ROUTES) {
+    const t = readFileSync(pageFor(r), 'utf8');
+    assert.ok(t.includes('window.__FEES__='), `${r}: __FEES__ payload missing`);
+    assert.ok(t.includes('src="/assets/engine.'), `${r}: engine.js script missing`);
+    assert.ok(t.includes('src="/assets/calculator.') || t.includes('src="/assets/compare.'),
+      `${r}: calculator/compare script missing`);
+  }
 });

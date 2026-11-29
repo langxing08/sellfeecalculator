@@ -37,3 +37,4 @@
 ## Trust
 - [Methodology](https://sellfeecalculator.com/methodology/): How every rate is verified against official sources.
 - [Changelog](https://sellfeecalculator.com/changelog/): Versioned rate library updates.
+- [About & Contact](https://sellfeecalculator.com/about/): An independent, free calculator project: who maintains it, how every rate is verified against official platform pages, and how to report an error or reach us by email.
