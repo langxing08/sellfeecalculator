@@ -349,7 +349,7 @@ function footer() {
       <div>
         <div class="wordmark" style="margin-bottom:6px"><span class="wm-strong">SellFee</span><span class="wm-light">Calculator</span><span class="wm-dot"></span></div>
         <p class="small" style="max-width:300px">An independent calculator project. Every rate sourced from official fee pages and dated. <span class="num" data-fee-version>${cfg.version}</span></p>
-        <p class="small" style="margin-top:6px"><a href="#" data-waitlist-open="fee-alert">Get rate alerts</a> <span aria-hidden="true">·</span> <a href="mailto:contact@sellfeecalculator.com">Report an error</a></p>
+        <p class="small" style="margin-top:6px"><a href="mailto:contact@sellfeecalculator.com?subject=Fee%20rate%20change%20alerts" data-waitlist-open="fee-alert">Get rate alerts</a> <span aria-hidden="true">·</span> <a href="mailto:contact@sellfeecalculator.com">Report an error</a></p>
       </div>
       <div><h5>Tools</h5>
         <a href="/ebay-fee-calculator/">eBay Fee Calculator</a><a href="/ebay-profit-calculator/">eBay Profit</a><a href="/etsy-fee-calculator/">Etsy</a><a href="/poshmark-fee-calculator/">Poshmark</a><a href="/mercari-fee-calculator/">Mercari</a><a href="/ebay-paypal-fee-calculator/">eBay + PayPal</a><a href="/paypal-fee-calculator/">PayPal alone</a><a href="/shopify-fee-calculator/">Shopify</a><a href="/compare/">Compare (8 marketplaces + your store)</a>
@@ -700,6 +700,11 @@ for (const r of routes) {
     .replace(/\{\{VERSION\}\}/g, cfg.version)
     .replace(/\{\{VERIFIED_AT\}\}/g, verifiedAt)
     .replace(/\{\{VERIFIED_PRETTY\}\}/g, prettyDate(verifiedAt));
+  // Change fix-rate-alert-about: any page body still carrying the legacy rate-alert
+  // dead link pattern resolves to the working mailto subscription at build time —
+  // same entry the shared footer now uses (form via data-waitlist-open, mailto fallback).
+  body = body.replace(/href="#" data-waitlist-open="fee-alert"/g,
+    'href="mailto:contact@sellfeecalculator.com?subject=Fee%20rate%20change%20alerts" data-waitlist-open="fee-alert"');
   // R18b country-variant gating: strip or activate <!--UKAU-ON-->…<!--UKAU-OFF--> blocks;
   // <!--GEOCHIPS--> marker (US ebay page) renders the US|UK|AU switch only when live.
   body = UKAU_LIVE
