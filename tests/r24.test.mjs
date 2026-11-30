@@ -101,7 +101,8 @@ test('R24d ⑹: llms.txt ships at dist root, outside the sitemap', () => {
   assert.ok(existsSync(path.join(DIST, 'llms.txt')));
   const sm = readFileSync(path.join(DIST, 'sitemap.xml'), 'utf8');
   assert.ok(!sm.includes('llms'), 'llms.txt must not be a sitemap URL');
-  assert.equal(sm.match(/<url>/g).length, 33);
+  // QA (chg-ac95b06e86574f8a): /about/ joins the sitemap — 32 base + 2 UK/AU + 1 = 34 URLs
+  assert.equal(sm.match(/<url>/g).length, 34);
 });
 
 test('R24d T-3: affiliate disclosure is a real route but noindex', () => {
@@ -136,7 +137,7 @@ test('R24d T-2: sitemap lastmod is content-hash coupled (two-build semantics)', 
     fs.writeFileSync(g, orig); // revert — hash matches the 2026-01-01-era content? no: store now has today for grailed
     build();
     const sm4 = readFileSync(path.join(proj, 'dist', 'sitemap.xml'), 'utf8');
-    assert.equal(sm4.match(/<lastmod>2026-01-01<\/lastmod>/g).length, 32, 'other 32 routes stay backdated');
+    assert.equal(sm4.match(/<lastmod>2026-01-01<\/lastmod>/g).length, 33, 'other 33 routes stay backdated');
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }
@@ -161,4 +162,82 @@ test('R24d card: R24c depth numbers render on /ebay-fee-calculator/ (15.63 / 12.
   assert.ok(t.includes('$15.63'));
   assert.ok(t.includes('$1,032.15'));
   assert.ok(t.includes('$12.00'));
+});
+
+/* ---------- QA (task task_2a74985d81e34e80b693 · chg-ac95b06e86574f8a) ----------
+ * Executable evidence for docs/shipsite/changes/chg-ac95b06e86574f8a-qa-report.md:
+ *  Q-1 fee-alert triggers are working mailto/route entries — never a dead href="#"
+ *  Q-2 home + all 20 calculator/comparison pages carry no href="#" anchor at all
+ *  Q-3 href="#" elsewhere is only allowed as the labeled sponsored placeholders
+ *      (affiliate freeze, decisions #12 — currently the two /ebay-1099-k/ slots)
+ *  Q-4 /about/ built with canonical + meta description, indexable, in the sitemap,
+ *      reachable from desktop nav + mobile drawer + footer chrome
+ * Scans run on visible HTML only (script/style blocks stripped) so inline data
+ * payloads and injected bundles can never false-positive the anchor checks. */
+const htmlOnly = t => t.replace(/<(script|style|noscript|svg)\b[\s\S]*?<\/\1>/gi, ' ');
+const QA_CALC_ROUTES = [
+  '/', '/ebay-fee-calculator/', '/ebay-fee-calculator/uk/', '/ebay-fee-calculator/au/',
+  '/ebay-profit-calculator/', '/ebay-fee-calculator/trading-cards/', '/etsy-fee-calculator/',
+  '/etsy-fee-calculator/uk/', '/poshmark-fee-calculator/', '/mercari-fee-calculator/',
+  '/ebay-paypal-fee-calculator/', '/paypal-fee-calculator/', '/compare/',
+  '/ebay-vs-poshmark-vs-mercari/', '/shopify-fee-calculator/', '/tiktok-shop-fee-calculator/',
+  '/grailed-fee-calculator/', '/whatnot-fee-calculator/', '/depop-fee-calculator/',
+  '/stockx-fee-calculator/',
+]; // every route with calc/cmp in scripts/build.mjs — the acceptance-① surface
+const qaRouteOf = p => {
+  const rel = path.relative(DIST, p).split(path.sep).join('/');
+  if (rel === 'index.html') return '/';
+  if (rel === '404.html') return '/404/';
+  return '/' + rel.replace(/\/index\.html$/, '');
+};
+
+test('QA Q-1: every fee-alert anchor (data-waitlist-open) is a working mailto/route entry, never href="#"', () => {
+  let feeAlertAnchors = 0;
+  for (const p of pages) {
+    for (const a of htmlOnly(readFileSync(p, 'utf8')).match(/<a\b[^>]*>/g) || []) {
+      if (!a.includes('data-waitlist-open')) continue;
+      feeAlertAnchors++;
+      assert.ok(!/\bhref="#"/.test(a), `${p}: fee-alert anchor still dead-ends on "#": ${a}`);
+      assert.ok(/\bhref="(mailto:|\/)/.test(a), `${p}: fee-alert anchor needs a mailto or in-site href: ${a}`);
+    }
+  }
+  assert.ok(feeAlertAnchors >= 1, 'expected at least the site-wide footer "Get rate alerts" fee-alert anchor');
+});
+
+test('QA Q-2: home + every calculator/comparison page carries no href="#" dead anchor', () => {
+  assert.equal(QA_CALC_ROUTES.length, 20);
+  for (const r of QA_CALC_ROUTES) {
+    const t = htmlOnly(readFileSync(pageFor(r), 'utf8'));
+    assert.ok(!/<a\b[^>]*href="#"/.test(t), `${r}: href="#" dead link remains on a calculator page`);
+  }
+});
+
+test('QA Q-3: any href="#" left outside calculator pages is a labeled sponsored placeholder', () => {
+  const calc = new Set(QA_CALC_ROUTES);
+  const placeholders = [];
+  for (const p of pages) {
+    const r = qaRouteOf(p);
+    if (calc.has(r)) continue; // Q-2 already demands zero there
+    for (const a of htmlOnly(readFileSync(p, 'utf8')).match(/<a\b[^>]*>/g) || []) {
+      if (!/\bhref="#"/.test(a)) continue;
+      assert.ok(/\brel="[^"]*\bsponsored\b[^"]*"/.test(a), `${r}: unlabeled href="#" dead anchor: ${a}`);
+      placeholders.push(r);
+    }
+  }
+  assert.ok(placeholders.length === 2 && placeholders.every(x => x === '/ebay-1099-k/'),
+    `only the two documented /ebay-1099-k/ QuickBooks+FreshBooks sponsored placeholders may remain (found ${placeholders.length}: ${[...new Set(placeholders)].join(' ')})`);
+});
+
+test('QA Q-4: /about/ is complete — canonical + meta description, indexable, sitemap + nav + footer reachable', () => {
+  const t = readFileSync(pageFor('/about/'), 'utf8');
+  assert.ok(t.includes('<title>About & Contact – Who We Are and How We Verify Rates</title>'), 'title');
+  assert.ok(t.includes('<link rel="canonical" href="https://sellfeecalculator.com/about/">'), 'canonical');
+  assert.ok(t.includes('<meta name="description" content="Who maintains SellFee Calculator, how every rate is verified against official fee pages, and one contact address for corrections and questions.">'), 'meta description');
+  assert.ok(t.includes('<meta name="robots" content="index,follow">'), 'indexable');
+  assert.ok(t.includes('mailto:contact@sellfeecalculator.com'), 'contact email');
+  assert.ok(t.includes('href="/methodology/"'), 'methodology verification link');
+  assert.ok(readFileSync(path.join(DIST, 'sitemap.xml'), 'utf8').includes('<loc>https://sellfeecalculator.com/about/</loc>'), 'sitemap entry');
+  const navTexts = [...t.matchAll(/<a\b[^>]*href="\/about\/"[^>]*>([^<]*)</g)].map(m => m[1]);
+  assert.ok(navTexts.includes('About'), 'desktop nav link');
+  assert.equal(navTexts.filter(s => s === 'About &amp; Contact').length, 2, 'mobile drawer + footer links');
 });
