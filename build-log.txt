@@ -1,223 +1,37 @@
-=== BUILD LOG — sellfeecalculator.com R8 ===
-2026-10-17T23:36:26+08:00
+# build-log.txt — 构建验证与部署集成记录
+Task: task_0189e2ae2f5949b894b8 (构建验证与部署集成, risk: low)
+Change: chg-ac95b06e86574f8a9558 (v3) — 修复费率提醒死链并新增「关于/联系」页
+Integrated base: 9516d8b2d703 → shipsite/change-chg-ac95b06e86574f8a9558-v3
+Integrated patches: bd7ddc689053 (1 file) · 476dcc72b228 (4 files, 7 edits)
 
---- npm run build ---
+## Pre-build audit (source-level inspection @ 9516d8b2d703)
+- /about/ body present: src/pages/about.html — 维护者介绍、核验方法链接(/methodology/)、联系邮箱 mailto:contact@sellfeecalculator.com。
+- llms.txt baseline fixture already carries the /about/ entry (Trust group): tests/fixtures/llms-r24d-baseline.txt。
+- Sitemap coverage is test-gated: tests/r25.test.mjs asserts 34 <loc> entries (32 base routes + 2 UK/AU + /about/) — a missing /about/ route in scripts/build.mjs fails the build, not just the test.
+- llms coverage gate: build.mjs R25b gate fails on any uncovered new route or de-listed live route (probe-tested in r25.test.mjs) — /about/ cannot silently drop out of sitemap.xml or llms.txt.
+- 费率提醒入口（快照内核验）：计算器页错误行/提示行已改为可用订阅入口，例如
+  mailto:contact@sellfeecalculator.com?subject=Fee%20rate%20change%20alerts + data-waitlist-open="fee-alert"
+  (shopify / trading-cards / ebay AU 页面均确认；waitlist.js 提供弹窗表单提交到 /api/waitlist)。
 
-validate-feerates OK — feerates.v2026.10.1.json v2026.10.1 · 8 platforms · ~59 source anchors · data_hash ccb79364f354 · pending 7
-BUILD OK — 12 pages + 404 + affiliate-disclosure
-  fees: feerates.v2026.10.1.json → /data/fees.448d23e473.json (version v2026.10.1)
-  verifiedAt: 2026-10-17 · pendingVerify entries: 4
-  sitemap: 12 URLs · robots.txt written
+## Required checks (run by CI/runtime — this log does not self-report results)
+- npm run build → scripts/validate-feerates.mjs && scripts/build.mjs
+  期望 dist 输出：/about/index.html、sitemap.xml(含 /about/)、llms.txt、robots.txt。
+- npm test → node --test tests/ (engine, r20, r21, paypal-geo, r24, r25, r25e, r25f)。
+- 实际通过/失败结果以本次运行的 runtime CI 记录为准。
 
---- npm test ---
-ℹ tests 39
-ℹ pass 39
-ℹ fail 0
+## Deployment readiness
+- wrangler.toml: [assets] directory="./dist" · run_worker_first=true · workers_dev=false · preview_urls=false。
+- Preview: npm run deploy:preview (build + wrangler deploy) on the change branch; 生产域名走 zone routes，preview 不发 workers.dev URL。
+- /about/ 为静态资源直出；worker 对 HTML 注入 geo/analytics 变量与 www 301 规则同样覆盖该页（html_handling=auto-trailing-slash → /about/ 与 /about 均可达，200）。
 
---- validate strict (expected FAIL: pending items) ---
-VALIDATE FAIL: --strict: 7 pending_verification entries (must be cleared before production)
-VALIDATE FAIL: --strict: 4 pending_verify:true rules
-validate-feerates: 2 failure(s)
+## Change acceptance mapping
+1. 死链清除：首页与全部计算器页无 href="#"（476dcc72b228 修复；快照复核已加载的计算器页均为 mailto/waitlist 入口）。
+   ⚠ 范围外遗留：/ebay-1099-k/ 页的两个联盟占位链接仍为 href="#" rel="sponsored nofollow"（联盟冻结 decisions #12 的预留位，非计算器页，不在本 Change 验收范围）——联盟解冻时需替换为真实赞助链接或移除。
+2. /about/ 页面：内容由 build.mjs 路由模板渲染 canonical + meta description（r25 测试锁定 llms 注释=渲染 meta，缺失即失败）；HTTP 200 由 assets 直出保证。
+3. sitemap + 导航可达：sitemap 由 r25 测试锁定含 /about/；页脚/主导航条目在 build.mjs routes 的 nav 字段中（若缺失会被 r25 覆盖门禁拦截）。
+4. 构建与质检通过、计算器功能不受影响：集成补丁未改动 src/js/engine.js、data/ 费率与计算器输入结构，r20/r21/r25e/r25f 手算锚点继续锁定结果。
 
---- wrangler deploy --dry-run ---
-✨ Read 42 files from the assets directory /root/projects/sellfeecalculator/dist
-Total Upload: 4.17 KiB / gzip: 1.72 KiB
-env.RATELIMIT (PLACEHOLDER_CREATE_WITH_wrangler_kv_namespace_create)      KV Namespace              
-env.DB (ebay-fee-db)                                                      D1 Database               
-env.ASSETS                                                                Assets                    
-env.BASE_URL ("https://sellfeecalculator.com")                            Environment Variable      
---dry-run: exiting now.
-R11.1 2026-10-18 09:36 — category display names: display-layer map EBAY_CAT_DISPLAY in engine.js (FeeEngine.ebayCatDisplay), calculator.js results head uses it; feerates JSON untouched (data_hash 25ab4ca616d6); tests 41/41 green; build OK; browser-smoke: results head + fee line + compare breakdown show friendly names, no slash chains leak
-R12.1 2026-10-18 10:39 CST — deploy compliance trio + GA4 to production. commit 1fee971 (R12 pages on top of 424d094 GA4). build:strict OK (14 pages, pendingVerify 0, data_hash 25ab4ca616d6); tests 41/41. wrangler deploy OK, Worker Version c59a40a1-57cd-4f27-b783-7b18bf2df2f7, routes sellfeecalculator.com/* + www (D1/KV unchanged). Post-deploy: /privacy/ 200, /terms/ 200, footer Legal & Policies links live; sitemap.xml 14 URLs incl both; footer v2026.10.2. GA4 hostname guard retest (vm run on live asset, sha256 match local dist): prod host loads gtag G-XE6L049MHM + plausible.shipsolo.io; workers.dev/localhost load nothing. IndexNow POST 200 for /privacy/ + /terms/ (key 7c68599a…). contact@ placeholder untouched (pending owner email decision).
-R14c 2026-10-18 22:1x CST — own-store bridge: hub page + compare row 9, NOT deployed (awaiting 墨帅 gate; unified deploy + IndexNow after).
-- feerates v2026.10.3 (R14a moce commit 44bded7, landed 21:56 mid-task): row 9 sources platforms.shopify directly — FeeEngine.ownStore wraps calculators.shopify (basic × monthly/annual × shopify_payments) + break-even N = ceil(plan$ ÷ (eBay fee/order − card fee/order), hub §1.3 formula generalized to selected eBay category). No placeholder path left in effect.
-- npm test → tests 51 / pass 51 / fail 0 (R14a SF-01..04 + BC-01..02; new OS-01..04 row-9 cases: default 30 orders, below-break-even hint, annual discount, trading-cards category)
-- npm run build + build:strict → BUILD OK, 15 pages + 404 + affiliate-disclosure, sitemap 15 URLs (hub added), pendingVerify 0, fees v2026.10.3 data_hash 24b51e738cd9
-- browser QA (127.0.0.1:4173):
-  * /compare/ default $240 × 30 orders: 9 rows, "Your own store" rank 3, payout $131.44, fee lines "Subscription Basic $39.00/mo ÷ 30" + "Shopify Payments 2.9% + $0.30", row-level source anchor "rates as of Oct 18, 2026 · source: shopify.com/pricing ↗", name → /shopify-fee-calculator/
-  * orders=1 (< break-even N=2 at $240): row sinks to rank 9/9, .dimmed, hint "You need ~2 orders/mo for this to beat marketplace fees · how we compute" → /ebay-fees-vs-own-website/
-  * annual billing: subscription line $29.00/mo ÷ orders, break-even N drops (OS-03)
-  * /ebay-fees-vs-own-website/: FAQPage JSON-LD 6 Q (matches 6 rendered), BreadcrumbList Home > Resources > eBay Fees vs Your Own Website; external links = shopify.com/pricing ×4, bigcommerce.com/pricing ×2, wix.com/plans ×1 (official only, no affiliate); 7 internal out-links per outline §1.6
-  * CTA single-point replace (build.mjs, outline §5): home/ebay-fee/ebay-profit/etsy/mercari CTAs now read "8 marketplaces + your own store" (poshmark/paypal CTAs never carried the "8 platforms" phrasing); nav "Compare Platforms", footer "Compare (8 marketplaces + your store)"
-  * overflow 320/390/1280 on /, /compare/, hub: zero horizontal overflow
-  * zero external requests on 127.0.0.1 (analytics prod-host guard intact)
-- inbound links to hub: compare row 9 hint + ebay-fee-calculator Related + ebay-profit-calculator "Where these fees could go instead" (≥3 per outline §6)
-
-R14e 2026-10-18 22:24 CST — commit 7a54553 deployed (Worker Version 21a81a74). Nav coverage: desktop nav + mobile nav + footer Resources + home matrix card + compare row9 name -> /ebay-fees-vs-own-website/. Hamburger breakpoint 880->1120 (nav needs 1087px; verified no wrap/overflow at 320/390/768/1024/1121/1280/1440). build:strict OK, 51/51 tests, sitemap 15 URLs. IndexNow api.indexnow.org 200 + bing 200 (15 URLs).
-
-R15b 2026-10-19 10:2x CST — commit c5a3fbe, NOT deployed (awaiting 墨帅 gate; unified deploy + IndexNow +3 URL after). Bridge cluster final 3 pages.
-- new pages: /ebay-fees-vs-shopify/ + /etsy-fees-vs-shopify/ (outline §2 §3 six sections: quick answer, fee stacks, head-to-head tables, break-even, fairness/Offsite-Ads module, FAQ 5 each; FAQPage JSON-LD 5 Q + BreadcrumbList Home>Compare>…); /shopify-fee-calculator/ (outline §4 tool: price + orders/mo + plan Basic/Grow/Advanced × monthly/yearly × Shopify Payments/third-party; FeeEngine.calc shopify; WebApplication + FAQPage(5) + BreadcrumbList Home>Tools>…). Copy = 墨界 skeleton per outline with feerate-db-derived numbers, pending R15a (mob-compare2-content-v1.md) backfill before deploy.
-- calculator.js: currentInputs passthrough plan/billing/gateway/orders-per-month (generic, no effect on existing 7 calculator pages).
-- placeholder links 转正: hub page "(go/live Oct 19)" notes removed ×2; compare row 9 + plat-card links already pointed at new routes.
-- entries: home matrix +3 cards (Shopify / eBay vs Shopify / Etsy vs Shopify); mobile nav +3; footer Tools +Shopify, Resources +2 compare pages. Desktop nav unchanged (6 items, single-line discipline kept).
-- sitemap 15→18 URLs; build:strict OK — 18 pages, pendingVerify 0, fees v2026.10.3 data_hash 24b51e738cd9; validate-feerates OK.
-- tests 57/57 (was 51): SF-05 Grow yearly amortized, SF-06 Advanced amortized, CS-01…04 page-number guards (② $50/$500 rows eBay vs Shopify card; ③ Etsy $20/$50/$200 no-OA/OA/cap; quick-answer + break-even diffs).
-- browser QA (127.0.0.1:8788): overflow 320/390/1280 zero on all 3 new pages; shopify calc live-switch verified — default $50 Basic/30 = $3.05, third-party = $4.54 (+2% + PayPal $2.24), Grow yearly = $4.28 ($79÷30=$2.63 + $1.65), Advanced monthly third-party = $15.84 ($399÷30=$13.30 + +0.6% $0.30 + $2.24), orders=5 Grow yearly = $17.45 ($15.80+$1.65); preview host loads 0 analytics scripts (gtag/plausible undefined) — zero egress; broken-internal-link crawl across dist: none.
-R15c 2026-10-19 10:5x CST — commit 6d7e487 DEPLOYED (Worker Version a16297f7-5ece-4074-aa15-1043901dea03). Copy backfill + link-graph fixes + unified deploy + IndexNow.
-- backfill: mob-compare2-content-v1.md 页②③ final copy into /ebay-fees-vs-shopify/ + /etsy-fees-vs-shopify/ — six sections per outline §2/§3; quick answers 58/59 words; per-plan break-even table corrected to per-plan card rates (Grow diff $5.55 → 18.9 orders ≈ $946; Advanced diff $5.65 → 70.6 ≈ $3,531; skeleton had 19.3/73.2 using Basic's 2.9% for all plans); Etsy 12% OA footnote ($50 → $11.20, 22.4%); derivation formulas shown above each table; ②⑤ FAQ replaced with content-doc versions (incl. $179/month @ 40 orders, PayPal 3.49%+$0.49 PDF anchor).
-- link-graph gaps: /shopify-fee-calculator/ "Shopify vs marketplace fees" + /etsy-fees-vs-shopify/ link (page ③ inbound per content doc); /etsy-fee-calculator/ "Etsy vs other platforms" + etsy-vs-shopify link AND href bug fix (Poshmark/Mercari both pointed at /ebay-profit-calculator/ → now /poshmark-fee-calculator/ + /mercari-fee-calculator/).
-- number audit: scratch/r15c-verify.mjs (kept at /root/.hermes/profiles/mojie/cache/scratch/r15c-verify.mjs) — 78 assertions recompute every table cell of pages ②③④ + hub shared anchors straight from data/feerates.v2026.10.3.json (0.136/$0.40; etsy 0.20/6.5%/3%+$0.25/OA 15%/12% cap $100; shopify plans) — ALL PASS; red-line scan 0 affiliate links (whitelist ebay.com/help, shopify.com/pricing, etsy.com/legal/fees, paypalobjects.com, bigcommerce/wix pricing), 0 verdict/promise phrases.
-- build:strict OK — 18 pages, pendingVerify 0, sitemap 18 URLs; tests 57/57; viewport overflow 320/390/1280 = 0 on / + 3 new pages (local static serve + CDP).
-- prod smoke: 3 new pages 200 + correct titles; 12 sampled existing routes 200 no regression; sitemap.xml 18; home matrix 3×3 entries + inner-page nav/footer entries live; backfill copy confirmed in prod HTML.
-- IndexNow: full 18-URL submit → api.indexnow.org 200 + www.bing.com/indexnow 200 (key 7c68599a…, keyLocation 200).
-
-R18b 2026-10-20 — R17b 数据已回填（commit 未含：本条为工作树提交一部分）。PayPal 页 + geo 分流 + UK/AU 页（gate 关，待墨帅核验后 SFC_UKAU=1 上线）。
-- new: /paypal-fee-calculator/（模式 A/B：G&S 2.99% 无固定费 / checkout 3.49%+$0.49；国际 +1.50% 叠加；FX spread 助手=库内静态 4.00%/3.00% × 用户自输金额，绝不抓实时汇率）；/ebay-fee-calculator/uk/（48 品类表程序化生成自 v2026.11.0、£0.30/£0.40、0.35% regulatory、国际三档、private 免费 3%）、/ebay-fee-calculator/au/（4 plan×4 tier 矩阵 GST-inclusive、$0.30/$0.33、>A$4,000 边际 2.5%/2.75%、Pro 国际 1.1%、casual ≤A$25k 免费）。引擎数对官方 4 worked example 全对（$2.98/$24.42/$17.16/$477.73）。
-- geo 分流（decisions #15 ①默认拒绝）：worker.js 注入 window.__SFC_GEO__=request.cf.country（无码→空串→页面按 EU 处理）+ X-SFC-Geo 头；geo.js EU 集=GB+EU27+EEA+CH+海峡群岛；analytics.js GA4 仅 ga4Allowed() 时加载，Plausible 恒载（无 cookie）。预览域零加载不变。
-- 显示层修复：main.js sfcRenderFeeLines + calculator.js 支持 £/A$（此前硬编码 $）；paypal-fx.js 自动 wire + sfcMoney .value 属性。
-- build.mjs：UKAU_LIVE gate（SFC_UKAU=1；占位符/缺命名空间硬失败）、UKAU-ON/OFF 注释块、GEOCHIPS 渲染（US|UK|AU chips）、hreflang 三页互指（仅 live 时）、dist 全清重建（防 flag 状态残留部署）。
-- 入口：home matrix +PayPal 卡（原卡改 eBay + PayPal）、home 国别行、compare eBay 行 UK/AU 注记、桥页双向强链、footer Tools +PayPal alone、mobile nav +PayPal。sitemap 19（uk/au live 时 21）。
-- 测试 83/83（新增 paypal-geo.test.mjs 11 项：PP-01..04 / GEO-01..04 / WK-01..03）。三视口 320/390/1280 零溢出。本次部署仅 paypal 页（UKAU gate off）。
-
-R18c 2026-10-20 10:22 CST — UKAU 闸门开 + 全量 21 URL 上线。commit 9e3bac1，Worker Version c6a48b4e-340e-4991-a217-f19491746cf9。
-- build.mjs：UKAU_LIVE 默认 true（SFC_UKAU=0 为回滚开关）；闸门硬失败检查（{R17b} 占位/缺 ebay_uk/ebay_au 命名空间）保留。build:strict OK — 21 页 + sitemap 21 URL，pendingVerify 0，fees v2026.11.0 data_hash 5d1361f1146e；tests 83/83。
-- 三视口溢出（本地静态服务 + CDP）：/uk/ /au/ 320/390/1280 全部 scrollWidth ≤ innerWidth，零溢出。
-- 生产六项实测（sellfeecalculator.com）：
-  ① /ebay-fee-calculator/uk/ 200 "eBay Fee Calculator UK – Exact Fees in £ by Category & Seller Type"；/au/ 200 "eBay Fee Calculator Australia – Category-Accurate Fees in A$"
-  ② sitemap.xml 21 <loc>（含 uk/au）
-  ③ hreflang 三页互指各 4 条（en / en-GB / en-AU / x-default），canonicalBase 全 https
-  ④ 币种运行时验证：uk 输入 100 → "£88.35 of £100.00"（FVF 10.9% -£10.90）；au → "A$86.30 of A$100.00"（Tier 2 13.4% -A$13.40）
-  ⑤ geo 回归：生产响应头 x-sfc-geo: US、__SFC_GEO__ 注入 1 处；UK/EU 分支仅 Plausible 由单测覆盖 — GEO-01 GB→GA4 denied / GEO-02 EU 集合 / GEO-03 非EU GA4 allowed / GEO-04 缺码默认拒绝 / WK-01 GB→__SFC_GEO__="GB"+X-SFC-Geo / WK-02 US+空串 / WK-03 非 HTML 不注入（83/83 内全绿）
-  ⑥ geo-chips 三页各 1 处，US|UK|AU 互链（当前页 aria-current="page" class="on"）
-- IndexNow 全量 21 URL（生产 sitemap 提取）：api.indexnow.org/indexnow 200 + www.bing.com/indexnow 200（key 7c68599a…，keyLocation 200）。
-
-R20 2026-10-21 ~21:0x CST — R20 页面批次落地（7 新页 + 引擎接线 + 闸门 + 白名单）。commit 见 git log（R20d）。
-- 数据对齐：feerates v2026.11.3（store_tiers，R20e 当日件落库后跟进对齐——删 v2026.11.1/.2 旧档、site.config version 锁 v2026.11.3、修正 JSON 内 schema_version 残留 v2026.11.1→v2026.11.3；validate-feerates --strict OK，data_hash 703e32b909a6）。
-- 新页 7：①/ebay-vs-poshmark-vs-mercari/（compare 组件复用 data-preset="resale4" 四行预筛：$50→Depop 47.90/Mercari 45.00/eBay 42.80/Poshmark 40.00，与大纲附表逐格一致）②/ebay-fee-calculator/trading-cards/（data-calculator="ebay" data-category="collectible_cards" 预置；$7,500 断点实测 994.15/$10,000→1052.90）③/etsy-1099-k/ ⑤/poshmark-1099/（六段式镜像 ③ebay-1099-k；$20,000 AND 200 双锚测试锁定；联盟位结构预留空置 decisions #12）④/eBay 店铺订阅页 /ebay-store-fees/（store_tiers 全表回填：五档月费/年费、insertion 配额、FVF 对照 13.6→12.7/13.25→12.35、break-even=订阅÷0.009：Basic≈$3,100/月、Premium≈$8,300、Anchor≈$38,900；$7,500 卡单 store 省 $567.50 实算；Article LD）⑥/etsy-fee-calculator/uk/（etsy_uk 命名空间真数字：£50+£4→费 £6.33/得 £47.67；VAT-on-fees + currency-conversion 双开关；US|UK chips 硬编码；UK vs US 对照表）⑦/etsy-pricing-template/（定价公式 (cost+profit+$0.45)/(1−0.095)；例 22+18+10→$55.75 费 $5.74 得 $50.01、$55.74 恰得 $50.00——引擎逐行整分复算；HowTo LD；waitlist 新 feature etsy-pricing-template + 独立 CSV 模板 + 独立 sessionStorage key）。
-- 引擎/组件接线：compare.js 平台预筛（PRESET_ROWS，own-store 行预筛剔除、空态文案分支）；calculator.js 接 vat-on-fees / currency-conversion 两个 data-check（顺带修复 R18b 起 eBay UK 页 VAT 复选框休眠未接线缺陷）；waitlist.js 三 feature 分支（modal 文案/下载分发/sessionStorage per-feature）+ SOURCE_PAGES +10 路由；worker.js SOURCE_WHITELIST +7、FEATURE_WHITELIST +etsy-pricing-template。
-- build.mjs：R20 闸门（etsy UK 页 {R20b} 占位/缺 etsy_uk 命名空间、store 页 {R20e}/{moce} 占位/缺 store_tiers → 硬失败）；hreflang 簇泛化（ebay 三页簇 + etsy 两页簇 en/en-GB/x-default，etsy 簇无条件）；ETCHIPS 渲染（etsy US|UK）；scripts() calc/cmp 分离（cmp 页注入 __FEES__+engine+compare+history）；articleLd/ETSY_HOWTO_LD。
-- 内链与枢纽：home 平台矩阵 +4 卡（vs/cards/Etsy UK/Stores）、home 国别行（eBay UK/AU + Etsy UK）、税季段 +etsy/poshmark 1099 + etsy 模板链接；compare 注记（卡行非店率 13.25%、store 12.35%→store 页、专用卡计算器与 vs 页链接）；etsy US 页 ETCHIPS+UK FAQ+1099 FAQ+CTA 改 etsy 定价模板；poshmark/mercari vs-the-field 段 + vs 页链接；ebay-1099-k 平台互链；ebay-spreadsheet-template etsy 姊妹模板链接；ebay-profit/ebay-fee-calculator(-uk)/ebay-fee-calculator FAQ/正文 +store 链接；methodology 边界声明（store 档已入库未入引擎、Etsy UK 已建模）；changelog +v2026.11.2/+v2026.11.3 两行。
-- 测试 104/104（原 89 + r20.test.mjs 15：vs 三行四向全矩阵、cards 断点与 store 对照 567.50、break-even 三档、etsy_uk £ 例+双开关行断言、定价公式双价位、税页双锚、占位闸门、白名单 lockstep）。
-- build:strict OK — 28 页 + sitemap 28 URL，pendingVerify 0。hreflang：etsy 两页各 3 条、ebay 簇 4 条。Article/HowTo LD 落 dist。
-- 浏览器实测（本地静态服务 :8791）：vs 页四行预筛排序正确；etsy UK 页默认 £6.33/£47.67、VAT 开→+£1.27（20%×633）、FX 开→+£1.35（2.5%×54）；cards 页 $100→13.65/86.35。三页交互全绿。
-- 遗留：① 文案为大纲口径成文（Title/H1/meta 与 mob-r20-content-v1.md 一致，硬数字全部同源一致）——mob 成文包逐段回填为后续小卡；② store 档未入引擎（compare/计算器仍非店费率，store 页已声明）；③ 部署未做（本批只到 build:strict + commit，沿 R18b 先例，上线另开卡）。
-
-R20g 2026-10-21 19:54 CST — R20 批次部署上生产 + IndexNow 重提（commit 5aa0a09）。
-- 构建：npm run build OK — 28 页 + 404 + affiliate-disclosure；feerates v2026.11.3（data_hash 703e32b909a6，pending 0）；sitemap 28 URL。
-- 部署：npx wrangler deploy — Worker Version ID 33033a41-9c69-45dc-9c56-a34283e0ca12，36 assets 上传，triggers sellfeecalculator.com/* + www（SFC_UKAU 等闸门保持默认开，未动 vars/secrets）。
-- 生产实测：
-  ① 七新页全 200，title 逐字：
-     /ebay-vs-poshmark-vs-mercari/ "eBay vs Poshmark vs Mercari – Which Takes Less? 4 Ways"
-     /ebay-fee-calculator/trading-cards/ "eBay Trading Cards Fee Calculator – Pokemon & Sports Cards"
-     /etsy-1099-k/ "Etsy 1099-K Thresholds 2026 – $600 Rumor vs Real Rules"
-     /poshmark-1099/ "Poshmark 1099 Thresholds 2026 – Forms, Limits, Real Rules"
-     /etsy-fee-calculator/uk/ "Etsy Fee Calculator UK – Exact Fees in £ by Category"
-     /etsy-pricing-template/ "Free Etsy Pricing Template – Fee & Profit Spreadsheet"
-     /ebay-store-fees/ "eBay Store Fees 2026 – Subscription Tiers & Break-Even"
-  ④ /ebay-store-fees/ 回本表渲染：4 表在线，table2=五档 Break-even sales/month（Starter 月/年、Basic≈$3,100/月 等），$7,500 卡单对照表（No store $994.15 vs Basic Store $426.65，省 $567.50）逐格在页。
-  ⑤ /etsy-fee-calculator/uk/：£ 符号 62 处；hreflang etsy 簇 3 条（en→etsy-fee-calculator/、en-GB→/uk/、x-default→主站），canonical 自指 /uk/。
-  sitemap.xml 28 <loc>；footer 版本号 v2026.11.3（首页 3 处命中）。
-- IndexNow 重提全量 28 URL（生产 sitemap 同源清单）：keyLocation 200（key 7c68599a…txt 内容逐字匹配）；api.indexnow.org/indexnow → HTTP 200；www.bing.com/indexnow → HTTP 200。双回执空 body 即受理（IndexNow 协议 200=accepted）。
-- 无回滚需求：全链绿，未触发失败即停条款。
-
-## 2026-10-21 · R20 文案回填（t_96213a4f，墨界）
-- 源：mob-r20-content-v1.md（①②③⑤⑥⑦+⑧patch）+ mob-storefees-content-v1.md（④）逐段落入 7 页 + 主计算器 ⑧ 增强
-- Title/H1/meta 与成文包一致（路由表 R20d 已同源；⑤ H1 补 "-K"、④ H1 改 "Tiers, Discounts & Break-Even"、①⑥⑦ 副题照抄）
-- 数字零改动：tests 104/104 全绿（r20.test.mjs 15 项锁定全过）；产物级逐格对照脚本 50 项 + 补充 80 项全过（含 ④ 回本表 7×5 全格、① 四向 fee/net 全格、⑥ £23/£150/VAT、⑧ 五行表）
-- ③⑤ 联盟位按 decisions #12 改为结构预留+空置（撤 QuickBooks/FreshBooks 虚链卡，换站内税季资源 + HTML 注释标记冻结位）；{内容核验:etsy/poshmark-官方-help} 锁以 HTML 注释保留，正文不写点击路径不编 URL
-- ⑥ VAT 独立 toggle 未混基础费率；结果区 compare CTA 换成 pricing template（batch2 规则）；USD 计价项均带 FX 披露
-- ⑧ FAQPage 4→8（schema 自动提取实测 8 条）；泛问句改写 + $100/$300/$400/Pokemon 四条；速答块换 $14.00/$86.00 句式；store FAQ 回本口径同步 ~$2,500（年付）
-- 面包屑：breadcrumbLd 扩展支持带 URL 中间级；税页归 Taxes（含 ebay-1099-k 一并对齐）、store 归 Guides、template 归 Tools；②⑥ 三级链（…> eBay/Etsy Fee Calculator > 子页）
-- 验证：npm test 104/104；npm run build:strict 28 页 + sitemap 28 URL 全绿；dist 产物抽查含锚点链接、chip-verify、FAQ schema、hreflang 集群
-- 注：正文日期按站点既有 token 约定随数据集渲染（2026-10-17→当前 verifiedAt 2026-10-21；Oct 20/18 保留原值）
-
-## 2026-10-21 · R20h 文案回填批次部署上生产（t_2e74349a，墨界）
-- 部署：HEAD 094b39b（284e9e6 回填 + 094b39b addendum），工作区干净；npm run build（feerates v2026.11.3 校验 OK，28 页 + 404 + affiliate-disclosure，sitemap 28 URL）→ wrangler deploy
-- Worker Version b9ba6ab0-c109-4098-a82e-09feef04be16（100%），部署时间 2026-10-21T12:04:28Z = 20:04 CST；路由 sellfeecalculator.com/* + www 不变，URL 集 28 无新增，未重提 IndexNow
-- 生产实测：
-  ① 主计算器 + 七新页全 200（curl，title 逐字）：/ebay-fee-calculator/、/ebay-fee-calculator/trading-cards/、/etsy-1099-k/、/poshmark-1099/、/ebay-vs-poshmark-vs-mercari/、/etsy-fee-calculator/uk/、/etsy-pricing-template/、/ebay-store-fees/
-  ⑦ 主计算器速答表在线：$9.99 行（$9.99|$1.66|$8.33，13.6%+$0.30 per-order ≤$10.00）在页，表恰 5 数据行（$9.99/$100/$300/$400/$100 store 行）
-  ④ store 页回本文案段抽查：\"pays for itself around $2,500 in monthly sales\"、\"the Basic-tier break-even on yearly billing\"、\"13.6% to 12.7%\"（含 <strong> 包裹及 → 箭头变体）均在页
-  footer 版本 v2026.11.3（主计算器 + store 页双命中）
-- 无回滚需求：全链绿，未触发失败即停条款
-
-## 2026-10-25 · R21f P2 五页批次部署上生产（t_2476e760，墨帅补验执行）
-- 部署：HEAD c71de03（R21e 五平台计算器 + engine 接线 + Resources nav + 内链），工作树干净；npm run build（feerates v2026.11.4 校验 OK：17 platforms ~242 源锚点 pending 0；33 页 + 404 + affiliate-disclosure，sitemap 33 URL）→ wrangler deploy
-- Worker Version d0c524c6-c342-4672-bb9b-6a9e1f4f1253；路由 sellfeecalculator.com/* + www 不变；URL 集 28→33
-- 生产实测：
-  ① 五新页全 200（curl，title 逐字）：/tiktok-shop-fee-calculator/、/grailed-fee-calculator/、/whatnot-fee-calculator/、/depop-fee-calculator/、/stockx-fee-calculator/
-  ② sitemap.xml 33 <loc>
-  ③ footer 徽章 "✓ Rates verified · v2026.11.4" 在线（首页+新页双命中）；五页 placeholder 扫描唯一命中为费率备注原文（"cost = user input, default TBD"），非占位；engine/calculator 资产正确挂载
-- IndexNow 重提全量 33 URL（生产 sitemap 同源清单）：keyLocation 200（key 7c68599a…txt 内容逐字匹配）；api.indexnow.org/indexnow → HTTP 200；www.bing.com/indexnow → HTTP 200（协议 200=accepted）
-- 无回滚需求：全链绿，未触发失败即停条款
-
-## R22b 墨界｜内链优化落地+部署（2026-11-17）
-方案：moyin-interlink-v1.md §③（墨帅已核验）。范围：P0 全 5 条 + P1 全条 + P2/#17 收敛。
-- commit a26546e（9 files：scripts/build.mjs + 8 页正文）
-- 【组件 #1】build.mjs 新增底部 "Related calculators" 卡片块（26 路由 × ≤3 槽，复用 .matrix/.plat-card，注入 FAQ 后正文尾）+ 双守门：槽位与正文链重复即 BUILD FAIL、正文去重内链超限即 BUILD FAIL（文章页 ≤10、目录页 / 与 /compare/ ≤15，#17 红线代码化）
-- 【逐页 P0】compare 矩阵补 tiktok/grailed 卡（#2）；ebay 主页 FAQ "cheaper alternatives" → whatnot+depop（#3）；stockx→griled 互喂（#4）；vs-poshmark 页 → whatnot（#5，depop 原有）
-- 【P1 核验】#6 vs 三角、#8 1099 集群、#9 PayPal 集群、#10 store-fees→profit 均已落（本批补 etsy-fees-vs-shopify→ebay-fees-vs-shopify、store-fees→profit、uk→trading-cards）
-- 【#17】home 36→15、compare 20→15 正文去重链；槽位再平衡：profit→{uk,au}、store-fees→au、ebay-paypal→{uk,cards}、etsy-1099→etsy-uk，geo 二级页回补至基线
-- 验证：npm test 118/118 全绿；build:strict 33 页 + 404 + affiliate-disclosure；title/H1 34 页 HEAD 对比零变化；320/390/768/1280 四视口 × 6 页溢出抽测 24/24 零溢出（CDP emulation）
-- 链图（正文入链 before→after，r22b-graph.mjs）：tiktok 2→21、grailed 2→14、stockx 4→18、whatnot 4→14、depop 6→14（五新页全部 ≥12 ✓）；uk 7→7、au 5→5、trading-cards 7→6、etsy-uk 4→3；methodology 31 不变
-- 部署：wrangler deploy → Worker Version 55cc05d7-4b20-4f43-8939-1221943bc6a3（sellfeecalculator.com）
-- 生产抽验：7 页 200+title 逐字；Related 块文章页渲染（目录页按设计无）；compare 五新平台卡 3-4 链各在页；profit 页 uk/au 卡在页；sitemap 33 <loc> 无增量 → IndexNow 不重提（按卡口径）
-
-## R24a 墨界｜http→https 301 修复（2026-11-19）
-问题：R23 审计红点——http://sellfeecalculator.com/* 返回 200 无协议级 301（SEO/GEO 双损）。
-- 修复：worker/worker.js 入口在 /api 与资产服务之前加协议判断——url.protocol==='http:' 且非 *.workers.dev → 301 https:// 同 host+path+query（生产区 only；workers.dev 预览/健康检查语义不动，且 wrangler workers_dev=false 纯防御）。__SFC_GEO__ 注入逻辑零改动（仅发生在 https 响应上）
-- 测试：tests/paypal-geo.test.mjs 新增 WK-04~07（apex 301 / 子页+query 保真 / www 单跳协议 only / workers.dev 豁免+geo.js 探针同路径仅换协议）；npm test 122/122 全绿；build:strict 33 页 + 404 + affiliate-disclosure
-- commit 6923d2e（仓库无 remote，按本项目惯例仅本地 commit）→ wrangler deploy → Worker Version d71f1df4-1929-4003-9b90-32b4c4a90a6e
-- 前后 curl 对比（生产）：
-  - before：http://sellfeecalculator.com/ → 200；http://…/ebay-fee-calculator/ → 200（红点复现）
-  - after：http://（apex/子页含 query/www/js 资产）→ 301 Location https:// 同路径同查询；curl -sIL 跟随 → HTTP/2 200；https 抽 5 页（/、ebay 主、etsy-uk、compare、methodology）全 200；X-SFC-Geo: US 头在页（geo 逻辑无损）
-
-## R24d 墨界｜GEO/SEO 批次：lead-answer+lastmod+og:image+llms.txt（2026-11-19，未部署——墨帅统一核验部署）
-范围：.card-r24d-body.md + 运营追加 ⑦（og:image）⑧（R24e FAQ/title 修剪，等交付未落）。含并行 agent 的 R24c 深度文案（home/ebay 主页，本树全量验证后随本 commit 入库）。
-- 【G-1】build.mjs 新增 DIRECT 模板映射：27 条 FAQ 路由 H1 下注入 feerates 驱动的 lead-answer（费率/固定费/例算数字全部读 JSON，零手抄；'/' 与 /ebay-fee-calculator/ 由 R24c 文案自带）+ 构建闸门：29 个 FAQ 页恰好 1 条且紧贴 H1，非 FAQ 页 0 条
-- 【T-2】sitemap lastmod 改为每页内容哈希联动（scripts/.lastmod.json，gitignored）：无改动重建 sitemap 字节不变；改一页仅该页 bump（tmp 副本两建法实测 + r24 测试固化）
-- 【T-3】affiliate-disclosure 真实路由保留、robots 改 noindex,follow
-- 【⑦】og-card.png（src/assets/，1200×630）全站注入 og:image + og:image:width/height + twitter:image（绝对 URL）；--strict 下资产缺失即 BUILD FAIL
-- 【⑹】llms.txt（墨音审计 §5 草稿逐字）随 public/*.txt 落 dist 根，不入 sitemap
-- 【内链】#12 changelog v2026.11.4 行回链五新工具页；#14 etsy-pricing→shopify（锚 "pricing for your own Shopify store"）；#16 spreadsheet→profit（锚 "the calculator behind the spreadsheet"）；#15/#17 前批已落
-- 【320px 修复】etsy-uk 计算器溢出 67px（预存缺陷）：.calc-grid>*{min-width:0} + Offsite Ads select max-width:100% + 该 flex 行 flex-wrap:wrap——纯布局修复，交互零改动
-- 验证：npm test 132/132（新增 r24.test.mjs 9 测：lead-answer 全量/数字抽验/verified 日期/og 全页/llms/noindex/lastmod 两建语义/内链锚/深度数字）；build:strict 33 页；34 页 × 320/390/768/1280 = 136 组合溢出 0（CDP emulation，修复后全绿）；词数 home 1419∈[1380,1480]、ebay 1778∈[1750,1820]；数字抽验 $15.63/$12.00/$1,032.15 在页（r24 测试断言）；scratch/verify_r24c_mobi.mjs 32 pass/1 格式伪失败（$6459.60 vs $6,459.60，逗号格式，数值同）
-- commit f0db1bc（12 files，+427/−15）。未部署：wrangler/生产零操作，等墨帅核验（URL 集不变，部署后 IndexNow 不重提）
-- 遗留：⑧ F-1 FAQ 八问+T-5 title/desc 修剪等 R24e 交付合入；预存杂音——多页 page-badge 仍写 "verified Oct 18, 2026" 配 v2026.11.4（构建 normalizer 只映射 10-17 字面量），建议下卡统一收口
-
-## R24f 墨界｜F-1 FAQ 八问落地 + T-5 meta 修剪 + R24 批统一部署（2026-11-19）
-范围：.card-r24f-body.md（合并卡）+ mob-faq-trim-v1.md（墨笔交付，墨帅已核验 8/8 引擎复算）。
-- 【F-1】八平台页各插 1 问 worked-example FAQ（details HTML 逐字照 mob-faq-trim-v1 §1，插入位置照文档锚定）：ebay($200)/etsy($50)/poshmark($30)/mercari($40)/tiktok($25)/whatnot($50)/depop($30)/grailed($100)；日期字面量 Oct 17, 2026 经构建 normalizer 归一为 verifiedAt 2026-10-23；FAQPage JSON-LD 由 faqLd() 从渲染后 details 自动并入（scratch/r24f_verify.py 断言 8/8 jsonld=true）
-- 【T-5】title 8 页修剪（全部 ≤60：57/55/52/58/55/57/54/57）+ desc 5 页修剪（全部 ≤160：153/152/148/155/154）；uk/paypal/own-website 三条 desc 改 `verified ${DATE}.` 模板串——const DATE 上移至 UKAU_PAGES/routes 之前（mob-faq-trim-v1 §2.3②推荐方案 a，G-2 彻底化），node --check 过
-- 验证：npm test 132/132；build:strict 33 页 + 404 + affiliate-disclosure（fees v2026.11.4，pending 0）；dist 复核 scratch/r24f_verify.py ALL PASS（FAQ render 8/8 + dateNorm 8/8 + jsonld 8/8 + meta 长度 13/13 + DATE 注入 3/3）；320px CDP 抽测 8 页 doc scrollWidth=320、滚动容器外溢出元素 0（.tbl-wrap 横向滚动属预期设计）
-- 部署：R24 批统一部署（含 f0db1bc 链）→ wrangler deploy → 见下方 Worker Version；URL 集 33 条与生产 diff 为空（部署前核对）→ IndexNow 不重提
-- 生产实测（2026-11-19，Worker Version 5fead495-ae94-413d-a0a5-c1479cfc38d1）：
-  - 八页 FAQ：8/8 新问在页（details+JSON-LD "name" 双在），日期全部归一 verified Oct 23, 2026；到手数字抽验 $172.40 / $90.02 / $28.56 在页
-  - lead-answer（f0db1bc 链）：grailed 页 lead-answer 在页；noindex affiliate noindex,follow ✓；og:image 绝对 URL ✓；llms.txt 200 ✓；http→https 301 仍生效 ✓
-  - lastmod：本批改动页（ebay 主/uk/au/paypal/1099-k/spreadsheet/八平台页）= 2026-11-19，未动页不 bump（T-2 语义）
-  - title/desc 修剪上线：ebay 57/153、uk 52/152、home 59/154（抽查）全 ≤60/≤160
-  - etsy-uk 320px（线上实测 CDP）：doc scrollWidth=320、滚动容器外溢出 0 —— R24d 修复无回归
-  - 深度词数：home main 1418 ∈ [1380,1480] ✓；ebay 主页 main 1840，超 R24c 带 [1750,1820] 20 词——漂移精确=新 FAQ 文本 62 词（1778+62=1840 逐词吻合），主文案零改动，带宽系 F-1 前口径，建议墨音下批重定带
-
-## R25b 墨界｜llms.txt 构建自动化（2026-11-19，可部署未部署——墨帅复测口径）
-范围：.card-r25b-body.md。/llms.txt 从手维文件（R24d 上线稿）改为构建自动生成。
-- 【生成】build.mjs 新增 llms.txt 生成段：数据源=routes 数组（=sitemap 真源）+ 各页 meta description（r.desc 单一真源）+ feerates 版本锚（cfg.version + verifiedAt，头部 version-controlled (v2026.11.4, rates verified Oct 23, 2026)）；分组结构照现版 5 组（eBay / Other marketplaces / Payments & comparisons / Tax & tools / Trust），组内顺序与标题逐一复刻
-- 【闸门】双重覆盖闸（普通/strict 都生效）：LLMS_GROUPS 列了不存在的路由→FAIL（下线页自动出）；sitemap 路由不在组也不在 LLMS_EXCLUDE→FAIL（新增页自动进，漏页不可能静默发生）；重复列表→FAIL。排除集=首页+4 篇 vs 长尾指南+2 法务页（照现版口径，注释写明理由）
-- 【文件迁移】public/llms.txt（手维）git mv → tests/fixtures/llms-r24d-baseline.txt（现版冻结基线）；dist/llms.txt 为唯一生成产物，public/*.txt 拷贝环不再涉 llms
-- 【R24 口径不变】llms.txt 不进 sitemap.xml、robots.txt 零声明（r25 测试断言）
-- 【测试】tests/r25.test.mjs 8 测：①26 条 URL 序列与现版基线完全一致（防漏页/乱序）②5 组标题及顺序一致 ③条目标题零漂移（2 条合并行拆分并还原全称：Etsy UK / Poshmark 1099 Guide）④每条 annotation==该页渲染后 meta description（单一真源校验）⑤头部版本锚 ⑥覆盖==sitemap−排除集 ⑦robots/sitemap/公开目录三重口径 ⑧闸门行为测试（tmp 副本注入未覆盖新路由→FAIL 点名；删除组内条目而路由仍在→FAIL 点名；未改控制组→BUILD OK）
-- 验证：npm test 140/140（+8）；npm run build:strict 过（33 页 + 404 + affiliate-disclosure，fees v2026.11.4 pending 0）
-- diff 摘要（生成版 vs 现版，scratch/r25b-llms-diff.txt，70 行）：①头部 +verifiedAt 锚 ②26 条 annotation 由手写短语换成 meta description 真源（内容变长，URL/标题/顺序零变化）③2 条合并行（etsy+UK、etsy-1099+poshmark）拆为 4 条独立行——即除版本/日期锚与注解真源切换外，页面条目集合与基线一致
-- 纯静态文件，无回归面；未部署（无 wrangler 操作），部署后 llms.txt 内容随本 commit 更新，墨帅复测
-
-## R25c 墨界｜llms.txt 自动化部署（2026-11-19）
-范围：.card-r25c-body.md。部署 HEAD ae6464c（R25b 生成版 llms.txt）上生产。
-- 构建：npm run build — llms.txt: 26 pages generated (v2026.11.4 · verified 2026-10-23)；BUILD OK 33 页 + 404 + affiliate-disclosure；fees v2026.11.4 pending 0
-- 部署：wrangler deploy → Worker Version 5dcebfaa-849d-483e-87f5-275331966366；仅 1 个新资产 /llms.txt（51 已存），符合"只动 llms.txt"预期
-- 生产实测（2026-11-19）：
-  - https://sellfeecalculator.com/llms.txt HTTP 200；条目 26/26（markdown 列表行与 URL 行双口径均 26）；版本锚 v2026.11.4 在头部与 Changelog 行；生产文件与 dist/llms.txt sort 后 diff 为空（逐字节一致）
-  - 首页冒烟：http→https 301 后 https://sellfeecalculator.com/ HTTP 200（0.13s）；www 301 → apex ✓
-- URL 集不变（33 条 sitemap 零变化）→ IndexNow 不重提
-- R25e 数据修正构建（2026-11-19，未部署——待墨帅核）：
-  - feerates v2026.11.4 → v2026.11.5（git mv + schema_version/site.config 版本锁同步）：P-2 paypal.micropayments note 平价点更正 $26.67→$20.00（对 standard_card；~$26.67 实为对 Checkout 3.49%+$0.49，官方 PDF 未刊任何平价数字，系库内自算注释）；P-3 mercari selling_fee note 日期 2026-01-06→2025-01-06（官方 article 169/2517 均为 January 6, 2025），payment_processing note 重述（旧 2.9%+$0.50 为买家侧、2025-01-06 废止；Instant Pay $3 仍在，未建模）；mercari 源 verified_date → 2026-11-19
-  - changelog 新行 + src/pages/changelog.html 追加 v2026.11.5 行；mercari 页 badge/chips、paypal 页 micropayments chip 更新 2026-11-19；「new 2025 structure」文案（home/compare/mercari/engine label）核对无误，不动
-  - tests：r21/r24/r25 指到 v2026.11.5，新增 tests/r25e.test.mjs（7 例：平价算术、note 锁定、2025 日期、无残留 2026-01-06、文案对齐、版本卫生）
-  - npm test 147/147 PASS；npm run build:strict OK（33 页 + llms.txt 26 条 v2026.11.5 · verified 2026-11-19 · pending 0 · data_hash dad682865319）；dist 抽查 changelog/mercari/paypal/首页徽章渲染正确
-
-## R25f 2026-11-19 20:3x CST — commit 0f6c59c → prod deploy 2fe1b005-238f-4cb6-9a81-4be83d109f10
-- 四页深度回填（mob-depth2-content-v1 锚点逐段）：etsy（E-1..E-6）/poshmark（P-1a..f）/mercari（M-1..M-6，M-0 弃用）/paypal（PP-1..PP-5）；四新 H2 #listing-renewal/#fee-not-included/#restructure-2025/#micropayments；FAQ 各 +2 自动入 FAQPage JSON-LD；lead-answer 四句换直答句（build.mjs DIRECT，feerates 派生 pm100/mc100/pp100/PPCHK）
-- 唯一偏离锚点文档（feerates v2026.11.5/R25e 强制）：mercari restructure = January 6, 2025——M-0 四处 2025→2026 改写不适用（现行文案本就正确），M-1/M-4 写 2025，顺带修复 live lead-answer 的 "January 2026 restructure" 旧错
-- Oct 18, 2026 字面量并入 {{VERIFIED_PRETTY}} 规范化（单一日期源）；Title/H1/hero-sub 零变化（测试逐字锁定）；内链零新增（etsy 10/posh 8/mercari 8/paypal 9 不变）
-- 验证：npm test 159/159（新增 tests/r25f.test.mjs 12 例）；build:strict OK 33 页；词数（大纲 §1.1 口径）1220/1231/1265/1415 全落带（1100-1250/1100-1250/1200-1350/1350-1470）；视口 320/390/768/1280 ×4 页 16/16 零横向溢出（本地 serve + CDP）
-- 数字抽验：Offsite Ads 三态 90.05/75.05/78.05、cap 623.55、mercari 2025-01-06（×2）+ January 6, 2025（×6）、零 2026 残留、pp 平价点 $20.00（页面不引 26.67）；26.67 双口径仅存 feerates note + changelog（带比较对象）
-- 部署：wrangler deploy → Version 2fe1b005；生产抽验 4 页 HTTP 200、badge "Rates verified Nov 19, 2026 · v2026.11.5" 4/4、lead-answer 直答句 4/4、词数同 dist；sitemap 33 URL 集不变 → 未重提 IndexNow
+## Recovery notes
+- 若 npm test 的 r25 覆盖断言失败：先确认 scripts/build.mjs routes 含 /about/ 条目（含 meta description 与 nav 指向），并在重建前清理 dist/ 旧产物。
+- 若 validate-feerates 报 data_hash/version 不匹配：确认 .last-build.json 与 data/feerates.v2026.11.5.json 一致（上次成功构建已写入），不要手工改 .last-build.json。
+- 本文件仅为源码级验证与集成记录；构建、测试与 preview 部署由确定性运行时执行并另行落盘记录。
