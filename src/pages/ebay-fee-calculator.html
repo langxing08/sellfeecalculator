@@ -1,38 +1,48 @@
 <div class="crumbs"><a href="/">Home</a> › Tools › eBay Fee Calculator</div>
-  <h1>eBay Fee Calculator (by Category)</h1>
-  <p class="lead-answer">eBay's final value fee is <strong>13.6% of the total amount of the sale</strong> — item price plus shipping charged to the buyer plus sales tax — plus a <strong>$0.40 per-order fee</strong> on orders over $10 ($0.30 at $10 or below), per eBay's official selling fees page, verified Oct 17, 2026.</p>
-  <p class="hero-sub">Exact final value fee for your category and price tier — including the $0.30/$0.40 per-order fee and the $2,000 / $5,000 / $1,000 thresholds most calculators miss.</p>
+  <h1>eBay Fee Calculator</h1>
+  <p class="lead-answer">eBay takes <strong>13.6% of the total amount of the sale in most categories</strong> — item price plus the shipping you charge the buyer plus sales tax — plus <strong>$0.40 per order</strong> ($0.30 on orders of $10.00 or less), so you keep $86.00 of a $100 sale after fees — per eBay's official selling fees page, verified Oct 18, 2026.</p>
+  <p class="hero-sub">Exact final value fee by category and price tier — including the $0.30/$0.40 per-order fee, the $0.35 insertion fee, and the $2,000 / $5,000 / $1,000 thresholds generic calculators miss.</p>
   <div style="margin:10px 0 18px"><span class="page-badge">✓ Rates verified Oct 18, 2026 · v2026.10.2 — <a href="/methodology/">how we verify</a></span></div>
-
   <!--GEOCHIPS-->
-  <section class="card calc-card" aria-label="Calculator" data-calculator="ebay" data-category="collectible_cards" data-history-ui>
+
+  <section class="card calc-card" aria-label="Calculator" data-calculator="ebay">
     <div class="calc-grid">
-      <div class="field">
-        <label for="c-sale">Sale price (item)</label>
-        <input class="inp" id="c-sale" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="2400.00" data-in="price">
-      </div>
-      <div class="field">
-        <label for="c-ship">Shipping charged to buyer <span class="hint">included in fee base</span></label>
-        <input class="inp" id="c-ship" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="0.00" data-in="shipping">
-      </div>
-      <div class="field span2">
-        <label for="c-cat">Category <span class="hint">rate tier switches automatically with amount</span></label>
-        <select class="inp" id="c-cat" data-in="category">
-          <option value="collectible_cards" selected>Trading cards &amp; collectible cards — 13.25% (≤ $7,500)</option>
-          <option value="most">Most categories — 13.6% (≤ $7,500)</option>
-          <option value="coins">Coins &amp; paper money (excl. bullion) — 13.25%</option>
-          <option value="bullion">Coins &amp; paper money &gt; bullion — 13.6% / 7% above</option>
+      <div class="field"><label for="eb-price">Item price</label>
+        <input class="inp" id="eb-price" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="100.00" data-in="price"></div>
+      <div class="field"><label for="eb-ship">Shipping charged to the buyer <span class="hint">added to the fee base</span></label>
+        <input class="inp" id="eb-ship" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="0.00" data-in="shipping"></div>
+      <div class="field span2"><label for="eb-cat">Category</label>
+        <select class="inp" id="eb-cat" data-in="category">
+          <option value="most" selected>Most categories — 13.6% to $7,500, then 2.35%</option>
+          <option value="collectible_cards">Trading cards &amp; CCG (comics, sports, non-sport) — 13.25%</option>
+          <option value="coins">Coins &amp; paper money — 13.25%</option>
           <option value="books_media">Books, movies &amp; music — 15.3%</option>
-          <option value="womens_bags">Women's handbags — 15% ≤ $2,000 / 9% above</option>
-          <option value="jewelry">Jewelry — 15% ≤ $5,000 / 9% above</option>
-          <option value="watches_pa">Watches, parts &amp; accessories — tiered above $1,000</option>
-          <option value="nft">NFT categories — 5%</option>
-          <option value="guitars">Guitars &amp; basses — 6.7%</option>
-          <option value="athletic_shoes">Athletic shoes — special tier at $150</option>
-          <option value="heavy_equipment">Heavy equipment / commercial printers — 3% ≤ $15,000</option>
-        </select>
-        <span class="note">eBay Motors vehicle deposits and real estate follow separate fee pages — not modeled here.</span>
-        
+          <option value="bullion">Bullion — 13.6% to $7,500, then 7%</option>
+          <option value="womens_bags">Women's handbags — 15% to $2,000, then 9%</option>
+          <option value="jewelry">Jewelry &amp; watches — 15% to $5,000, then 9%</option>
+          <option value="watches_pa">Watches, parts &amp; accessories — 15% / 6.5% / 3%</option>
+          <option value="guitars">Guitars &amp; basses — 6.7% (insertion-fee-free)</option>
+          <option value="athletic_shoes">Athletic shoes — 8% at $150+ (per-order fee waived)</option>
+          <option value="heavy_equipment">Heavy equipment &amp; food trucks — 3% to $15,000, then 0.5%</option>
+          <option value="nft">NFTs — 5% flat</option>
+        </select></div>
+    </div>
+    <div class="calc-grid">
+      <div class="field span2" style="display:flex; align-items:center; gap:10px; margin-bottom:0">
+        <input type="checkbox" id="eb-ins" data-check="insertion" style="width:18px;height:18px;accent-color:var(--keep)">
+        <label for="eb-ins" style="margin:0; font-size:13.5px">Listing is beyond the 250 free listings <span class="hint">adds the $0.35 insertion fee</span></label>
+      </div>
+      <div class="field span2" style="display:flex; align-items:center; gap:10px; margin-bottom:0">
+        <input type="checkbox" id="eb-intl" data-surcharge="international-fee" style="width:18px;height:18px;accent-color:var(--keep)">
+        <label for="eb-intl" style="margin:0; font-size:13.5px">International buyer <span class="hint">adds the 1.65% international fee</span></label>
+      </div>
+      <div class="field span2" style="display:flex; align-items:center; gap:10px; margin-bottom:0">
+        <input type="checkbox" id="eb-bs" data-surcharge="below-standard" style="width:18px;height:18px;accent-color:var(--keep)">
+        <label for="eb-bs" style="margin:0; font-size:13.5px">Below Standard seller <span class="hint">adds the 6% surcharge</span></label>
+      </div>
+      <div class="field span2" style="display:flex; align-items:center; gap:10px; margin-bottom:0">
+        <input type="checkbox" id="eb-inad" data-surcharge="very-high-inad" style="width:18px;height:18px;accent-color:var(--keep)">
+        <label for="eb-inad" style="margin:0; font-size:13.5px">Very High "item not as described" seller <span class="hint">adds the 5% surcharge</span></label>
       </div>
     </div>
     <div class="result-card">
@@ -43,136 +53,96 @@
       <table class="fee-lines">
         <thead><tr><th>Fee line</th><th style="width:110px">Amount</th></tr></thead>
         <tbody>
-          <tr><td class="c-name">Final value fee — trading cards 13.25% (≤ $7,500 tier) <span class="srcline">— <a href="https://www.ebay.com/help/selling/fees/fees?id=4822" target="_blank" rel="noopener">eBay: selling fees (official)</a><span class="chip-verify">Verified 2026-10-17 ↗</span></span></td><td class="c-amt fee-amt">−$318.00</td></tr>
-          <tr><td class="c-name">Per-order fee (order &gt; $10) <span class="srcline">— <a href="https://www.ebay.com/help/selling/fees/fees?id=4822" target="_blank" rel="noopener">eBay: selling fees (official)</a><span class="chip-verify">Verified 2026-10-17 ↗</span></span></td><td class="c-amt fee-amt">−$0.40</td></tr>
-          <tr><td class="c-name">Insertion fee <span class="note">250 free/month — this listing is free</span></td><td class="c-amt">−$0.00</td></tr>
-        <tr class="fee-total"><td class="c-name fee-total-lbl">Fees total</td><td class="c-amt fee-total-amt">−$318.40</td></tr>
+          <tr><td class="c-name">Final value fee — most categories 13.6% (≤ $7,500.00 tier) <span class="srcline">— <a href="https://www.ebay.com/help/selling/fees-credits-invoices/selling-fees?id=4822" target="_blank" rel="noopener">eBay: selling fees (official)</a><span class="chip-verify">Verified 2026-10-17 ↗</span></span></td><td class="c-amt fee-amt">−$13.60</td></tr>
+          <tr><td class="c-name">Per-order fee (order &gt; $10.00) <span class="srcline">— <a href="https://www.ebay.com/help/selling/fees-credits-invoices/selling-fees?id=4822" target="_blank" rel="noopener">official source</a><span class="chip-verify">Verified 2026-10-17 ↗</span></span></td><td class="c-amt fee-amt">−$0.40</td></tr>
+          <tr><td class="c-name">Insertion fee <span class="srcline">— <a href="https://www.ebay.com/help/selling/fees-credits-invoices/selling-fees?id=4822" target="_blank" rel="noopener">official source</a><span class="chip-verify">Verified 2026-10-17 ↗</span> <span class="note">250 free listings/month, then $0.35</span></span></td><td class="c-amt">$0.00</td></tr>
+        <tr class="fee-total"><td class="c-name fee-total-lbl">Fees total</td><td class="c-amt fee-total-amt">−$14.00</td></tr>
         </tbody>
       </table>
-      <div class="net-row"><span class="lbl">You keep</span><span class="val">$2,081.60 <small>of $2,400.00</small></span></div>
+      <div class="net-row"><span class="lbl">You keep</span><span class="val">$86.00 <small>of $100.00</small></span></div>
     </div>
     <div class="cta-compare">
-      <div><div class="t">A $2,400 card — what would Whatnot or StockX take?</div>
-      <div class="d">Same input, 8 platforms, ranked by true payout. On Whatnot the &gt;$1,500 high-value promo may apply.</div></div>
-      <a class="btn" href="/compare/">Compare platforms →</a>
+      <div><div class="t">Also taking PayPal off eBay?</div>
+      <div class="d">eBay's final value fee already includes payment processing — PayPal fees only hit money you receive outside eBay.</div></div>
+      <a class="btn" href="/ebay-paypal-fee-calculator/">eBay + PayPal fees →</a>
     </div>
-    <div class="hist-head" style="display:none">
-      <h3 style="font-size:14px; margin:0">Saved calculations</h3>
-      <span><button class="link-btn" data-save-history disabled>Save this calculation</button> · <button class="link-btn" data-export-history>Export CSV</button> · <button class="link-btn danger" data-clear-history>Clear all history</button></span>
-    </div>
-    <p class="hist-empty" style="display:none">Nothing saved yet — results stay on this device only.</p>
-    <ul class="hist-list"></ul>
-    <p class="errline">Fees change — <a href="#" data-waitlist-open="fee-alert">get an email when they do</a> · Found an error? <a href="mailto:contact@sellfeecalculator.com">Report it</a> — we re-check against the official page and log the fix.</p>
+    <p class="errline">Found an error? <a href="mailto:contact@sellfeecalculator.com">Report it</a></p>
   </section>
 
   <div class="geo-answer">
-    <span class="k">Quick answer — eBay takes $14.00 of a $100 sale</span>
-    eBay takes <strong>$14.00 of a $100 sale</strong> (13.6% final value fee + $0.40 per-order), netting you <strong>$86.00</strong> — per eBay's official selling fees page, verified Oct 17, 2026. <a href="https://www.ebay.com/help/selling/fees/fees?id=4822" target="_blank" rel="noopener">eBay: selling fees (official) ↗</a> <span class="chip-verify">Verified 2026-10-17 ↗</span>
+    <span class="k">Quick answer</span>
+    Most categories: 13.6% of the total amount of the sale (item price + buyer-paid shipping + sales tax) up to $7,500.00 per item, then 2.35% on the portion above, plus $0.30/$0.40 per order — $14.00 in fees on a $100 sale, $86.00 kept. Category rates run from 5% (NFTs) to 15.3% (books, movies &amp; music) — per eBay's official selling fees page, verified Oct 18, 2026. <a href="https://www.ebay.com/help/selling/fees-credits-invoices/selling-fees?id=4822" target="_blank" rel="noopener">eBay: selling fees (official) ↗</a>
   </div>
 
-  <h2 id="fee-base">What exactly is the fee charged on?</h2>
-  <p>The 13.6% is not charged on your item price — it is charged on the <strong>total amount of the sale</strong>: item price, plus any shipping charged to the buyer, plus sales tax. And it is a single fee: the final value fee already includes payment processing, so there is no separate processing charge stacked on top — unlike Etsy, Poshmark or Depop, which bill commission and payment processing as two lines.</p>
-  <p>That base definition changes real money, and it is where most fee calculators quietly get it wrong. Three scenarios, same $100 item, most-categories rate, every number computed by this page's engine:</p>
+  <h2>What this eBay fee calculator includes</h2>
+  <p>The calculator runs the same fee engine as every calculator on this site: integer-cents math, each fee line rounded half-up on its own and then summed. Type an item price and the shipping you charge, pick a category, tick any box that applies, and the fee table rebuilds line by line as you type — each line carrying its own source link. It models the four seller-side charges on a standard eBay order:</p>
+  <ul>
+    <li><strong>Final value fee</strong> — a category rate on the total amount of the sale (item price plus the shipping you charge the buyer), computed marginally where tiers apply: the portion of the sale inside each tier takes that tier's rate.</li>
+    <li><strong>Per-order fee</strong> — $0.30 on orders of $10.00 or less, $0.40 above, judged on the order total.</li>
+    <li><strong>Insertion fee</strong> — $0.35 per listing beyond the 250 free listings each month; tick the box when a listing falls outside the allotment.</li>
+    <li><strong>Optional surcharges</strong> — the 1.65% international fee (US-registered seller, buyer outside the US), the 6% Below Standard surcharge, and the 5% Very High "item not as described" surcharge.</li>
+  </ul>
+  <p>Sales tax is deliberately not an input: eBay collects and remits the buyer's sales tax in most states, and although it technically belongs to the official fee base, it is a pass-through the seller doesn't set — so the calculator models price plus buyer-paid shipping, the part you control. Store subscription discounts change the rates and breakpoints entirely; those are covered by the <a href="/ebay-store-fees/">eBay Store fees guide</a>, not folded in here. Motors vehicles and Real Estate carry their own official fee pages and are out of scope.</p>
+
+  <h2>eBay final value fees by category</h2>
+  <p>The final value fee is charged per item on the total amount of the sale. Most categories share 13.6% up to $7,500.00, then 2.35% on the portion above — but eleven categories break that pattern, and four of them use thresholds generic calculators copy wrong:</p>
   <div class="tbl-wrap"><table class="data num">
-    <thead><tr><th>Scenario</th><th>Fee base</th><th>eBay takes</th><th>You keep</th></tr></thead>
+    <thead><tr><th>Category</th><th>Final value fee</th><th>Where the tier breaks</th><th>Verified</th></tr></thead>
     <tbody>
-      <tr><td>$100 item, free shipping (you absorb the cost)</td><td>$100.00</td><td>$14.00</td><td>$86.00</td></tr>
-      <tr><td>$100 item + $12 shipping charged to the buyer</td><td>$112.00</td><td>$15.63</td><td>$96.37</td></tr>
-      <tr><td>$100 item + $8.25 sales tax</td><td>$108.25</td><td>$15.12</td><td>$84.88</td></tr>
+      <tr><td>Most categories</td><td>13.6%</td><td>$7,500.00, then 2.35%</td><td><span class="chip-verify">2026-10-17 ↗</span></td></tr>
+      <tr><td>Books, movies &amp; music</td><td>15.3%</td><td>$7,500.00, then 2.35%</td><td><span class="chip-verify">2026-10-17 ↗</span></td></tr>
+      <tr><td>Coins &amp; paper money</td><td>13.25%</td><td>$7,500.00, then 2.35%</td><td><span class="chip-verify">2026-10-17 ↗</span></td></tr>
+      <tr><td>Trading cards &amp; CCG (comics, sports, non-sport)</td><td>13.25%</td><td>$7,500.00, then 2.35%</td><td><span class="chip-verify">2026-10-17 ↗</span></td></tr>
+      <tr><td>Bullion</td><td>13.6%</td><td>$7,500.00, then 7%</td><td><span class="chip-verify">2026-10-17 ↗</span></td></tr>
+      <tr><td>Women's handbags</td><td>15%</td><td>$2,000.00, then 9%</td><td><span class="chip-verify">2026-10-17 ↗</span></td></tr>
+      <tr><td>Jewelry &amp; watches</td><td>15%</td><td>$5,000.00, then 9%</td><td><span class="chip-verify">2026-10-17 ↗</span></td></tr>
+      <tr><td>Watches, parts &amp; accessories</td><td>15% / 6.5% / 3%</td><td>$1,000.00, then $7,500.00</td><td><span class="chip-verify">2026-10-17 ↗</span></td></tr>
+      <tr><td>NFTs</td><td>5%</td><td>flat, no tiers</td><td><span class="chip-verify">2026-10-17 ↗</span></td></tr>
+      <tr><td>Guitars &amp; basses</td><td>6.7%</td><td>$7,500.00, then 2.35%; insertion-fee-free</td><td><span class="chip-verify">2026-10-17 ↗</span></td></tr>
+      <tr><td>Athletic shoes</td><td>8% at $150+</td><td>below $150.00: 13.6% + per-order fee</td><td><span class="chip-verify">2026-10-17 ↗</span></td></tr>
+      <tr><td>Heavy equipment &amp; food trucks</td><td>3%</td><td>$15,000.00, then 0.5%</td><td><span class="chip-verify">2026-10-17 ↗</span></td></tr>
     </tbody>
   </table></div>
-  <p class="note">Source footnote (all rows): eBay official selling fees page, verified Oct 17, 2026.</p>
-  <p>Read the middle row twice: charging the buyer $12 for shipping is not free — the $12 itself enters the 13.6% base and costs you an extra $1.63 in fees. The tax row cuts the other way: sales tax is collected and remitted by eBay and never reaches you, but you still pay 13.6% on it, so your net drops $1.12 versus the same sale with no tax. One pricing myth this settles: rolling the shipping into the item price does not shrink the fee — the base is item price plus buyer-charged shipping either way, so $112 stays $112 whether you list it as one number or two. What actually changes is your out-of-pocket shipping cost, which the fee base never sees and the profit calculator does — run the full margin version there: <a href="/ebay-profit-calculator/">eBay profit calculator →</a></p>
+  <p class="note"><span class="srcline">Source (all rows): <a href="https://www.ebay.com/help/selling/fees-credits-invoices/selling-fees?id=4822" target="_blank" rel="noopener">eBay: selling fees (official) ↗</a> · <span class="chip-verify">Verified Oct 18, 2026 ↗</span></span></p>
+  <p>Engine-computed examples, per-order fee included: a $100 sale in most categories costs $13.60 + $0.40 = $14.00 and nets $86.00; at $1,000 the same category costs $136.40 and nets $863.60. A $200 pair of athletic shoes takes 8% ($16.00) with the per-order fee waived — $184.00 kept — while at $149 the same shoes fall back to 13.6% plus $0.40 ($20.66 in fees). A $2,500 handbag spans the $2,000 breakpoint: $300.00 at 15% plus $45.00 at 9% plus $0.40, keeping $2,154.60.</p>
 
-  <h2>Current eBay fee rates — full category table</h2>
-  <p>Every row links to the official page it was verified from. </p>
-  <div class="tbl-wrap"><table class="data num">
-    <thead><tr><th>Category</th><th>Rate</th><th>Tier / threshold</th><th>Source &amp; verified</th></tr></thead>
-    <tbody>
-      <tr><td>Most categories</td><td>13.6%</td><td>—</td><td><a href="https://www.ebay.com/help/selling/fees/fees?id=4822" target="_blank" rel="noopener">official ↗</a> <span class="chip-verify">2026-10-17 ↗</span></td></tr>
-      <tr><td>Trading cards &amp; collectible cards</td><td>13.25%</td><td>item ≤ $7,500</td><td><a href="https://www.ebay.com/help/selling/fees/fees?id=4822" target="_blank" rel="noopener">official ↗</a> <span class="chip-verify">2026-10-17 ↗</span></td></tr>
-      <tr><td>Books, movies &amp; music</td><td>15.3%</td><td>—</td><td><a href="https://www.ebay.com/help/selling/fees/fees?id=4822" target="_blank" rel="noopener">official ↗</a> <span class="chip-verify">2026-10-17 ↗</span></td></tr>
-      <tr><td>Women's handbags</td><td>15% → 9%</td><td>splits at $2,000</td><td><a href="https://www.ebay.com/help/selling/fees/fees?id=4822" target="_blank" rel="noopener">official ↗</a> <span class="chip-verify">2026-10-17 ↗</span></td></tr>
-      <tr><td>Jewelry</td><td>tiered</td><td>above $5,000</td><td><a href="https://www.ebay.com/help/selling/fees/fees?id=4822" target="_blank" rel="noopener">official ↗</a> <span class="chip-verify">2026-10-17 ↗</span></td></tr>
-      <tr><td>Watches (parts &amp; accessories)</td><td>tiered</td><td>above $1,000</td><td><a href="https://www.ebay.com/help/selling/fees/fees?id=4822" target="_blank" rel="noopener">official ↗</a> <span class="chip-verify">2026-10-17 ↗</span></td></tr>
-      <tr><td>Athletic shoes</td><td>special tier</td><td>at $150</td><td><a href="https://www.ebay.com/help/selling/fees/fees?id=4822" target="_blank" rel="noopener">official ↗</a> <span class="chip-verify">2026-10-17 ↗</span></td></tr>
-    </tbody>
-  </table></div>
+  <h2>The per-order fee: $0.30 up to $10, $0.40 above it</h2>
+  <p>Every order also carries a flat per-order fee with a dual tier on the order total: orders of $10.00 or less take $0.30, orders above take $0.40. The boundary is inclusive — a $10.00 order pays $0.30, a $10.01 order pays $0.40. Most competitor calculators model a single $0.30 or a single $0.40 and are wrong at one end of the range. The fee is judged on the order total after shipping, and the only waiver is the athletic-shoes branch at $150 and above.</p>
 
-  <h2 id="sports-cards">Sports cards &amp; trading cards rates</h2>
-  <p id="trading-cards">Sports cards and trading cards (TCG) pay <span class="num">13.25%</span> up to <span class="num">$7,500</span> per item — a different number from the 13.6% most calculators apply to everything. There's a dedicated preset for it: <a href="/ebay-fee-calculator/trading-cards/">trading-cards fee calculator →</a></p>
+  <h2>Category thresholds most eBay fee calculators miss</h2>
+  <p>Generic calculators copy the most-categories table onto every category and get four of them materially wrong:</p>
+  <ul>
+    <li><strong>Women's handbags</strong> break at $2,000.00, not $7,500.00 — a $3,000 bag takes 15% on the first $2,000 and 9% on the rest.</li>
+    <li><strong>Jewelry &amp; watches</strong> break at $5,000.00, then drop to 9%.</li>
+    <li><strong>Watches, parts &amp; accessories</strong> is the only three-segment tier: 15% to $1,000.00, 6.5% from there to $7,500.00, 3% above.</li>
+    <li><strong>Athletic shoes</strong> sit on a hard boundary at exactly $150.00: at $150.00 or more the order takes 8% ($12.00) and the per-order fee is waived; one cent lower, at $149.99, it takes 13.6% plus $0.40 — $20.80.</li>
+  </ul>
 
-  <h2 id="marginal-tiers">Tier thresholds: marginal, not cliffs</h2>
-  <p>Most fee tables print "13.6%" and "2.35%" next to each other and never explain how the two connect. The answer: eBay's tiers are <strong>marginal, like income-tax brackets</strong> — only the portion of the sale above the threshold drops to the lower rate. A sale never "jumps" to a different rate on its whole amount when it crosses $7,500 — the fee curve bends at each threshold instead of jumping, and only the dollars above the line take the lower rate. Two worked examples, engine-computed, per-order fee included:</p>
-  <div class="tbl-wrap"><table class="data num">
-    <thead><tr><th>Sale</th><th>Fee math</th><th>eBay takes</th><th>You keep</th></tr></thead>
-    <tbody>
-      <tr><td>$8,000 (most categories)</td><td>13.6% × $7,500 + 2.35% × $500 + $0.40</td><td>$1,032.15</td><td>$6,967.85</td></tr>
-      <tr><td>$7,000 (watches, parts &amp; accessories)</td><td>15% × $1,000 + 6.5% × $6,000 + $0.40</td><td>$540.40</td><td>$6,459.60</td></tr>
-    </tbody>
-  </table></div>
-  <p class="note">Source footnote (all rows): eBay official selling fees page, verified Oct 17, 2026.</p>
-  <p>The watches row shows why "tiered above $1,000" needs unpacking: watches, parts &amp; accessories run three segments — 15% up to $1,000, 6.5% from there to $7,500, 3% above — each applied only to the portion inside it.</p>
-  <h3>The one real cliff: athletic shoes at $150</h3>
-  <p>Athletic shoes are the exception where the <em>whole order</em> switches, not just the margin. At an order total of $150.00 or more, the entire amount takes 8% <strong>and the per-order fee is waived</strong>; below $150 it is 13.6% plus $0.40. The boundary is sharp enough to feel like a bug: a $149.99 shoe order costs $20.80 in fees and nets $129.19; one penny more, at $150.00, costs $12.00 and nets $138.00. Crossing the line puts <strong>$8.81 more in your pocket</strong> — the most dramatic threshold on eBay, and one most calculators do not model at all.</p>
+  <h2>Does eBay charge a payment processing fee?</h2>
+  <p>No — since eBay managed payments, the final value fee is one number that already includes payment processing. There is no separate PayPal or card fee on an eBay order. PayPal fees only apply to money you receive <em>off</em> eBay — a local sale paid directly, a repeat buyer, an off-platform deal — where US goods &amp; services payments run 2.99% with no fixed fee (<a href="/paypal-fee-calculator/">PayPal fee calculator</a>). Stacking PayPal on top of an eBay order double-counts.</p>
 
-  <h2>eBay Store subscribers: different table</h2>
-  <p>The rates above are non-store rates. Basic and higher stores pay <span class="num">12.7%</span> (most categories) to <span class="num">$2,500</span> then 2.35% — cards 12.35% — with giant insertion allocations included in the subscription. Whether that pays is a volume question: <a href="/ebay-store-fees/">store tiers &amp; break-even math →</a></p>
+  <h2>UK and Australia rates are different calculators</h2>
+  <p>These are US rates. UK business sellers pay ex-VAT category rates plus a £0.30/£0.40 per-order fee and a 0.35% regulatory operating fee — and UK private sellers currently sell free. Australia runs a Pro-plan × category-tier matrix with GST-inclusive rates. Use the <a href="/ebay-fee-calculator/uk/">UK calculator</a> or the <a href="/ebay-fee-calculator/au/">Australia calculator</a> for those markets; the country chips above the calculator switch between them too.</p>
 
-  <h2>Per-order fee: $0.30 vs $0.40</h2>
-  <p>Every order pays a fixed per-order fee on top of the percentage — <span class="num">$0.30</span> for orders of $10 or less, <span class="num">$0.40</span> above $10. It applies to the whole order, so multi-item orders pay it once. Most calculators don't model this at all. One exception waives it entirely — athletic-shoe orders of $150.00 or more, see <a href="#marginal-tiers">the $150 boundary math</a>.</p>
+  <h2>Methodology and sources</h2>
+  <p>Every rate on this page is captured from eBay's official selling fees page (help id 4822) into a versioned, dated rate library — currently <span class="num">v2026.10.2</span> — where each rule carries its own official URL and verification date. The calculator runs the same integer-cents, per-line half-up math the rest of the site uses, and each fee line in the result table links back to its source. We publish no rate we cannot pin to an official page. See <a href="/methodology/">the full methodology</a> and <a href="/changelog/">the rate changelog</a> for what changed and when.</p>
+  <p>Known boundaries, stated plainly: the Below Standard (6%) and Very High "item not as described" (5%) surcharges are real and in the library, but they bill a later month's sales rather than the order you're pricing, so they are documented here instead of being summed by default; the seller currency conversion charge (3.25%) applies only when your payout currency differs from the listing currency.</p>
 
-  <h2>How much does eBay take? Five sales, line by line</h2>
-  <div class="tbl-wrap"><table class="data num">
-    <thead><tr><th>Sale</th><th>eBay takes</th><th>You net</th><th>Condition</th></tr></thead>
-    <tbody>
-      <tr><td>$9.99</td><td>$1.66</td><td>$8.33</td><td>13.6% + $0.30 per-order (orders ≤$10.00)</td></tr>
-      <tr><td>$100</td><td>$14.00</td><td>$86.00</td><td>13.6% + $0.40, most categories</td></tr>
-      <tr><td>$300</td><td>$41.20</td><td>$258.80</td><td>same</td></tr>
-      <tr><td>$400</td><td>$54.80</td><td>$345.20</td><td>same</td></tr>
-      <tr><td>$100 (Pokemon card)</td><td>$13.65</td><td>$86.35</td><td>13.25% collectible-cards tier + $0.40 → <a href="/ebay-fee-calculator/trading-cards/">trading cards calculator</a></td></tr>
-    </tbody>
-  </table></div>
-  <p class="note">Source footnote (all rows): eBay official selling fees page, verified Oct 17, 2026; card tier verified same date.</p>
-
-  <h2>Insertion fees &amp; free listings</h2>
-  <p>You get <span class="num">250 free listings</span> per month; after that each listing costs <span class="num">$0.35</span>. The calculator counts it only after your free allocation is used.</p>
-
-  <h2>Fees that raise your rate</h2>
-  <div class="tbl-wrap"><table class="data num">
-    <thead><tr><th>Condition</th><th>Adds</th><th>Status</th></tr></thead>
-    <tbody>
-      <tr><td>Below Standard seller level</td><td>+6% FVF</td><td><span class="chip-verify">Verified 2026-10-17 ↗</span></td></tr>
-      <tr><td>eBay Motors deposit handling</td><td>2.8%</td><td>deposit-based, per official page</td></tr>
-      <tr><td>Below Standard for 4+ consecutive months</td><td>+7% FVF</td><td><span class="chip-verify">Verified 2026-10-17 ↗</span></td></tr>
-      <tr><td>Very high "item not as described" rate</td><td>+5% FVF</td><td><span class="chip-verify">Verified 2026-10-17 ↗</span></td></tr>
-      <tr><td>International fee — US seller, buyer outside the US, not via eBay International Shipping</td><td>+1.65% FVF</td><td><span class="chip-verify">Verified 2026-10-17 ↗</span></td></tr>
-      <tr><td>Payout currency differs from listing currency</td><td>+3.25% FVF</td><td><span class="chip-verify">Verified 2026-10-17 ↗</span></td></tr>
-    </tbody>
-  </table></div>
-  <p>All four are percentage surcharges on the same base as the final value fee — the total amount of the sale — stacked on top of your category rate, not replacing it. International sellers get hit twice: a US-registered seller whose buyer sits outside the US without eBay International Shipping pays +1.65%, and if the payout currency differs from the listing currency, +3.25% more — nearly five points of extra fee before the category rate even starts. Separately, eBay charges a <span class="num">$20</span> dispute fee per dispute, excluding sales tax.</p>
+  <h2>Related eBay fee tools</h2>
+  <p>Fee and profit are different questions: the <a href="/ebay-profit-calculator/">eBay profit calculator</a> adds your shipping label and item cost to show margin and break-even, and the <a href="/ebay-fee-calculator/trading-cards/">trading cards fee calculator</a> presets the 13.25% cards tier for Pokemon, sports and CCG sales on the same engine.</p>
 
   <div class="ad-slot" data-slot="after-content"></div>
 
   <h2>FAQ</h2>
   <section class="faq">
-    <details open><summary>How much does eBay take when you sell something?</summary><p>For most categories: 13.6% of the total amount of the sale plus a $0.40 per-order fee ($0.30 on orders of $10.00 or less) — so a $100 sale nets $86.00. Special tiers: cards 13.25%, books/media 15.3%, sneakers ≥$150 at 8%. Per eBay's official selling fees page, verified Oct 17, 2026.</p></details>
-    <details><summary>How much does eBay take from a $100 sale?</summary><p>$14.00 (13.6% final value fee + $0.40 per-order), netting $86.00, per eBay's official fees page, verified Oct 17, 2026.</p></details>
-    <details><summary>How much does eBay take from a $300 sale?</summary><p>$41.20, netting $258.80 (13.6% + $0.40, most categories).</p></details>
-    <details><summary>How much does eBay take from a $400 sale?</summary><p>$54.80, netting $345.20 (same rates).</p></details>
-    <details><summary>How much does eBay take on Pokemon cards?</summary><p>$13.65 on a $100 card (13.25% collectible-cards tier + $0.40), netting $86.35. Full card-tier calculator: <a href="/ebay-fee-calculator/trading-cards/">trading cards fee calculator</a>.</p></details>
-    <details><summary>Does this use eBay's official current rates?</summary><p>Yes. Rates come only from eBay's own fee pages, each stamped with a verification date. Current set verified 2026-10-18, v2026.10.2.</p></details>
-    <details><summary>Do eBay Store subscribers pay lower fees?</summary><p>Yes — a Basic Store cuts most-category FVF from 13.6% to 12.7% (cards 13.25% → 12.35%) and moves the 2.35% breakpoint to $2,500. Worth it above roughly $2,500/month in sales on yearly billing. <a href="/ebay-store-fees/">Store tiers &amp; break-even →</a></p></details>
-    <details><summary>What are cheaper alternatives to eBay?</summary><p>Depends what you sell. For collectibles and live auctions, <a href="/whatnot-fee-calculator/">Whatnot's commission tiers for collectors</a> run 8% or less plus 2.9% + $0.30 processing. For fashion, <a href="/depop-fee-calculator/">Depop's 3.3% + $0.45 payments fee</a> with a 0% selling fee undercuts every big marketplace. Run both on your real price before moving your listings.</p></details>
-    <details><summary>How much do I keep on a $200 sale on eBay?</summary><p>On a $200 sale with free shipping (most categories, no store), eBay takes a 13.6% final value fee = $27.20, plus the $0.40 per-order fee on orders over $10 — $27.60 total — so you keep $172.40. Listing is free within your 250-per-month allotment. Per eBay's official selling fees page, verified Oct 17, 2026.</p></details>
-    <details><summary>How much would I keep on a $500 sale?</summary><p>$431.60. Fees total $68.40 (13.6% final value fee + $0.40 per-order), most categories, per eBay's official selling fees page, verified Oct 17, 2026.</p></details>
-    <details><summary>How much would I keep on a $1,000 sale?</summary><p>$863.60 — fees of $136.40 (13.6% + $0.40), most categories, verified Oct 17, 2026.</p></details>
-    <details><summary>What percentage does eBay take overall?</summary><p>On a $100 sale, about 14% all-in: 13.6% + $0.40 = $14.00. The effective rate depends on order size — large orders converge on 13.6% from above, small orders pay more ($10 order: $1.36 + $0.30 = $1.66, a 16.6% effective rate).</p></details>
-    <details><summary>Is the calculator free to use?</summary><p>Yes. No account, no limits, no signup.</p></details>
+    <details open><summary>How much does eBay take per sale?</summary><p>13.6% of the total amount of the sale in most categories (up to $7,500.00 per item, then 2.35% on the portion above), plus $0.40 per order on orders over $10.00 ($0.30 at $10.00 or less). On a $100 sale that is $14.00 in fees and $86.00 kept.</p></details>
+    <details><summary>Does this eBay fees calculator include shipping and sales tax?</summary><p>Buyer-paid shipping is part of eBay's fee base and is included — enter what you charge for shipping. Sales tax that eBay collects from the buyer also belongs to the official base, but it is a pass-through the seller doesn't set, so the calculator models item price plus shipping only.</p></details>
+    <details><summary>What is the eBay insertion fee?</summary><p>$0.35 per listing beyond your 250 free listings each month (per listing × category; relisted auctions each count). Guitars &amp; basses listings are insertion-fee-free, and heavy equipment pays a flat $20.00 per listing. Tick the box above the results when a listing falls outside the free allotment.</p></details>
+    <details><summary>Why is the athletic-shoes fee different?</summary><p>Athletic shoes have their own branch: a total order value of $150.00 or more takes a flat 8% and waives the per-order fee; below $150.00 they take the most-categories 13.6% plus the per-order fee. The boundary is inclusive — exactly $150.00 belongs to the 8% branch.</p></details>
+    <details><summary>Does eBay charge a payment processing fee on top?</summary><p>No. Since eBay managed payments, the final value fee already includes payment processing — one line, no separate PayPal or card fee on an eBay order.</p></details>
+    <details><summary>Is this eBay fee calculator free?</summary><p>Yes — free, no account, and the math runs entirely in your browser.</p></details>
+    <details><summary>Are these rates current for 2026?</summary><p>Yes — every rate is captured from eBay's official selling fees page into a versioned, dated library and re-verified on a schedule. The badge above shows the current verification date, and <a href="/changelog/">the changelog</a> lists every change with its version.</p></details>
+    <details><summary>Are these US rates? What about the UK or Australia?</summary><p>Yes, US. UK business rates are ex-VAT with an extra 0.35% regulatory operating fee (UK private sellers sell free), and Australia uses a Pro-plan × category matrix — the country chips above the calculator switch to those pages.</p></details>
   </section>
 
-  <div class="cta-compare" style="background:var(--surface); border-color:var(--line-strong)">
-    <div><div class="t" style="color:var(--ink)">Take the math back to your spreadsheet</div>
-    <div class="d">Free eBay fee &amp; profit template — same formulas, same sourced rates.</div></div>
-    <a class="btn btn-ghost" href="/ebay-spreadsheet-template/">Get the template →</a>
-  </div>
+  <p class="errline">Found an error? <a href="mailto:contact@sellfeecalculator.com">Report it</a> — we re-check against the official page and log the fix.</p>
