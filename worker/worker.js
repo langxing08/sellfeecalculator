@@ -1,5 +1,5 @@
-// worker.js — P0: static assets + POST /api/waitlist (唯一服务端写入点)
-// Contract: moshu-contract-v1 §5 (R7). DDL: worker/schema.sql (§5.6).
+// worker.js — P0: static assets + POST /api/waitlist + POST /api/_site/events (唯一服务端写入点)
+// Contract: moshu-contract-v1 §5 (R7). DDL: worker/schema.sql (§5.6) + migrations/0001_shipsite_events.sql.
 // www→apex 301 + trailing-slash canonical handled before static assets (PRD §5.9).
 
 const JSON_HEADERS = { 'Content-Type': 'application/json; charset=utf-8' };
@@ -16,6 +16,12 @@ const SOURCE_WHITELIST = new Set([
 const FEATURE_WHITELIST = new Set(['fee-alert', 'template-download', 'etsy-pricing-template']); // §5.2 — two at birth, +etsy template R20d
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const MAX_BODY = 8 * 1024;
+// shipsite_events（/api/_site/events）限制：props 体积、name/path 长度、每 IP 速率
+const MAX_PROPS = 4 * 1024;
+const MAX_NAME = 128;
+const MAX_PATH = 2048;
+const EVT_RL_MAX = 120;    // 事件上限：120 次 / 5 分钟 / 原始 IP
+const EVT_RL_WINDOW = 300; // 秒
 
 async function sha256Hex(s) {
   const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
@@ -45,6 +51,11 @@ export default {
     if (url.pathname === '/api/waitlist') {
       if (request.method !== 'POST') return j({ ok: false, error: 'method_not_allowed' }, 405, { Allow: 'POST' });
       return handleWaitlist(request, env);
+    }
+    // Shipsite 站点事件（owner-accounts.md「Events」）：page_view 与关键动作发生时各报一次
+    if (url.pathname === '/api/_site/events') {
+      if (request.method !== 'POST') return j({ ok: false, error: 'method_not_allowed' }, 405, { Allow: 'POST' });
+      return handleSiteEvent(request, env);
     }
     if (url.pathname.startsWith('/api/')) {
       return j({ error: 'not_found' }, 404);
@@ -132,4 +143,62 @@ async function handleWaitlist(request, env) {
     return j({ ok: false, error: 'internal' }, 500);
   }
   return j({ ok: true }, 200);
+}
+
+// POST /api/_site/events — Shipsite 站点事件记录（owner-accounts.md「Events」）。
+// Body: { name, path, props?, occurred_at? } → shipsite_events 写一行；客户端 helper 在事件发生
+// 时刻逐条上报，不在页面加载时补报。校验失败 4xx 且不落库；KV 限流防滥用；成功返回 2xx。
+async function handleSiteEvent(request, env) {
+  // body size cap（同 waitlist §5.1）
+  const len = parseInt(request.headers.get('Content-Length') || '0', 10);
+  if (len > MAX_BODY) return j({ ok: false, error: 'invalid_payload' }, 400);
+
+  let body;
+  try { body = await request.json(); } catch { return j({ ok: false, error: 'invalid_payload' }, 400); }
+
+  // name / path：非空字符串，超长同样拒绝（4xx，不写库）
+  const name = typeof body.name === 'string' ? body.name.trim() : '';
+  const path = typeof body.path === 'string' ? body.path.trim() : '';
+  if (!name || !path || name.length > MAX_NAME || path.length > MAX_PATH) {
+    return j({ ok: false, error: 'invalid_payload' }, 400);
+  }
+
+  // props：可选 JSON，序列化后限量
+  let propsJson = '{}';
+  if (body.props !== undefined && body.props !== null) {
+    try { propsJson = JSON.stringify(body.props); } catch { return j({ ok: false, error: 'invalid_payload' }, 400); }
+    if (propsJson.length > MAX_PROPS) return j({ ok: false, error: 'invalid_payload' }, 400);
+  }
+
+  // occurred_at：缺省取当前时间（ISO 8601）
+  const occurredAt = (typeof body.occurred_at === 'string' && body.occurred_at.length > 0 && body.occurred_at.length <= 64)
+    ? body.occurred_at
+    : new Date().toISOString();
+
+  // KV 速率限制：EVT_RL_MAX 次 / EVT_RL_WINDOW 秒 / 原始 IP（键 evt:{ip}，模式同 waitlist §5.7）
+  const ip = request.headers.get('CF-Connecting-IP') || '0.0.0.0';
+  const rlKey = 'evt:' + ip;
+  let count = 0, ttl = EVT_RL_WINDOW;
+  const prev = await env.RATELIMIT.getWithMetadata(rlKey);
+  if (prev && prev.value) {
+    count = parseInt(prev.value, 10) || 0;
+    if (prev.metadata && prev.metadata.exp) ttl = Math.max(1, Math.min(EVT_RL_WINDOW, Math.ceil((prev.metadata.exp - Date.now()) / 1000)));
+  }
+  if (count >= EVT_RL_MAX) return j({ ok: false, error: 'rate_limited', retry_after_sec: ttl }, 429, { 'Retry-After': String(ttl) });
+  await env.RATELIMIT.put(rlKey, String(count + 1), { expirationTtl: ttl, metadata: { exp: Date.now() + ttl * 1000 } });
+
+  // id = 'evt_' + 16 hex（8 随机字节）
+  const bytes = new Uint8Array(8);
+  crypto.getRandomValues(bytes);
+  const id = 'evt_' + [...bytes].map(b => b.toString(16).padStart(2, '0')).join('');
+
+  try {
+    await env.DB.prepare(
+      `INSERT INTO shipsite_events (id, name, path, props, occurred_at)
+       VALUES (?1, ?2, ?3, ?4, ?5)`
+    ).bind(id, name, path, propsJson, occurredAt).run();
+  } catch (e) {
+    return j({ ok: false, error: 'internal' }, 500);
+  }
+  return j({ ok: true, id }, 200);
 }
