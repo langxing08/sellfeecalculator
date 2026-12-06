@@ -2,7 +2,34 @@
 // Contract: moshu-contract-v1 §5 (R7). DDL: worker/schema.sql (§5.6) + migrations/0001_shipsite_events.sql.
 // www→apex 301 + trailing-slash canonical handled before static assets (PRD §5.9).
 
+import siteConfig from '../site.config.json';
+
 const JSON_HEADERS = { 'Content-Type': 'application/json; charset=utf-8' };
+
+// 生产环境 CSP：放行 analytics 供应商主机（www.googletagmanager.com、*.google-analytics.com、
+// *.clarity.ms、static.cloudflareinsights.com、cloudflareinsights.com、Plausible 脚本主机——
+// 主机读自 site.config.json 的 analyticsTags，代码里不硬编码完整脚本地址）。
+// 仅生产域名响应附加 CSP；预览（workers.dev）响应头保持原状。
+const PROD_HOSTS = new Set(['sellfeecalculator.com', 'www.sellfeecalculator.com']);
+const PLAUSIBLE_ORIGIN = 'https://' + new URL(siteConfig.analyticsTags.plausible.src).host;
+const CSP_SCRIPT_SRC = [
+  "'self'", "'unsafe-inline'",
+  'www.googletagmanager.com',
+  '*.google-analytics.com',
+  '*.clarity.ms',
+  'static.cloudflareinsights.com',
+  'cloudflareinsights.com',
+  PLAUSIBLE_ORIGIN,
+].join(' ');
+const CSP_CONNECT_SRC = [
+  "'self'",
+  'www.googletagmanager.com',
+  '*.google-analytics.com',
+  '*.clarity.ms',
+  'cloudflareinsights.com',
+  PLAUSIBLE_ORIGIN,
+].join(' ');
+const ANALYTICS_CSP = 'script-src ' + CSP_SCRIPT_SRC + '; connect-src ' + CSP_CONNECT_SRC;
 const SOURCE_WHITELIST = new Set([
   '/', '/ebay-fee-calculator/', '/ebay-profit-calculator/', '/etsy-fee-calculator/',
   '/poshmark-fee-calculator/', '/mercari-fee-calculator/', '/ebay-paypal-fee-calculator/',
@@ -82,6 +109,8 @@ export default {
         html = html.replace('</head>', inject + '</head>');
       }
       const out = new Response(html, res);
+      // 仅生产域名附加 analytics CSP；workers.dev 预览不加，保持原响应头
+      if (PROD_HOSTS.has(url.hostname)) out.headers.set('Content-Security-Policy', ANALYTICS_CSP);
       if (headers.has('X-Robots-Tag')) out.headers.set('X-Robots-Tag', headers.get('X-Robots-Tag'));
       out.headers.set('X-SFC-Geo', country || 'unknown');
       return out;
