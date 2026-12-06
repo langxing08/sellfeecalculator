@@ -116,7 +116,7 @@
     if (btn) { btn.disabled = false; btn.textContent = 'Submit'; }
     if (ok) {
       if (state) { state.className = 'modal-state ok'; state.textContent = currentFeature === 'fee-alert' ? 'Success — you\u2019re on the list.' : 'Success — your download is starting.'; }
-      if (window.sfcTrack) window.sfcTrack('waitlist_submit', { feature: currentFeature, source_page: payload.source_page });
+      if (window.sfcEvent) window.sfcEvent('waitlist_submit', { feature: currentFeature, source_page: payload.source_page });
       if (currentFeature === 'template-download' || currentFeature === 'etsy-pricing-template') {
         sessionStorage.setItem(dlKey(), '1');
         downloadTemplate(currentFeature);
@@ -159,7 +159,7 @@
       'Insertion fee,250 free listings/month,then $0.35 each',
     ];
     saveCsv(rows, 'sellfee-ebay-fee-template.csv');
-    if (window.sfcTrack) window.sfcTrack('template_download', { template: 'ebay' });
+    if (window.sfcEvent) window.sfcEvent('template_download', { template: 'ebay' });
   }
 
   /* R20d ⑦: Etsy pricing template — costs + target profit in, list price out.
@@ -197,7 +197,7 @@
       'You keep,$50.01,costs + target profit (per-line rounding; 55.74 keeps exactly 50.00)',
     ];
     saveCsv(rows, 'sellfee-etsy-pricing-template.csv');
-    if (window.sfcTrack) window.sfcTrack('template_download', { template: 'etsy' });
+    if (window.sfcEvent) window.sfcEvent('template_download', { template: 'etsy' });
   }
 
   function saveCsv(rows, filename) {

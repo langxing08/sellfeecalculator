@@ -25,6 +25,38 @@
     } catch (e) { /* analytics must never break the page */ }
   };
 
+  /* ---- site event record (shipsite_events → POST /api/_site/events) ----
+   * window.sfcEvent is the ONE helper that posts to the site's event endpoint:
+   * {name, path, props} via sendBeacon (fetch keepalive fallback). Fire-and-forget:
+   * never throws, never double-sends the same event+path+props, no unhandled
+   * rejections. Production host only, so preview stays clean (same discipline
+   * as the vendor loads above). */
+  const EVENT_URL = '/api/_site/events';
+  const SITE_EVENT_HOST = window.__SFC_PROD_HOST__ || 'sellfeecalculator.com';
+  const siteEventsOn = location.hostname === SITE_EVENT_HOST;
+  const seenEvents = {};
+  window.sfcEvent = function (name, props) {
+    try {
+      if (!siteEventsOn || !name) return;
+      const p = props && typeof props === 'object' ? props : {};
+      const sig = name + '|' + location.pathname + '|' + JSON.stringify(p);
+      if (seenEvents[sig]) return; // duplicate guard — identical event fires once per page
+      seenEvents[sig] = true;
+      const body = JSON.stringify({ name: String(name), path: location.pathname, props: p });
+      if (navigator.sendBeacon && navigator.sendBeacon(EVENT_URL, new Blob([body], { type: 'application/json' }))) return;
+      fetch(EVENT_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body, keepalive: true })
+        .catch(function () { /* route not deployed yet / offline — ignore */ });
+    } catch (e) { /* analytics must never break the page */ }
+  };
+
+  /* page_view: fired once, at the moment the document (route) is ready — never a
+   * blanket call at script-eval time. */
+  function firePageView() {
+    window.sfcEvent('page_view', { title: document.title, referrer: document.referrer || '' });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', firePageView);
+  else firePageView();
+
   if (!isProd) return;
 
   // Load vendors only on the production host — GA4 additionally gated by geo
