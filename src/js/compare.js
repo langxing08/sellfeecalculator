@@ -135,7 +135,7 @@
       }).join('');
       Array.from(list.querySelectorAll('details.plat-detail')).forEach(function (d) {
         d.addEventListener('toggle', function () {
-          if (d.open && window.sfcTrack) window.sfcTrack('compare_expanded', { platform: d.getAttribute('data-platform') });
+          if (d.open && window.sfcEvent) window.sfcEvent('compare_expanded', { platform: d.getAttribute('data-platform') });
         });
       });
     }, 120);

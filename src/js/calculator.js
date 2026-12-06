@@ -118,7 +118,7 @@
       root.dataset.lastResult = JSON.stringify({ feesTotal: result.feesTotal, netProceeds: result.netProceeds, orderTotal: result.orderTotal });
       if (firstRender && result.orderTotal > 0) {
         firstRender = false;
-        if (window.sfcTrack) window.sfcTrack('calc_completed', { calculator: document.body.dataset.calc || platform, category: String(currentInputs().category) });
+        if (window.sfcEvent) window.sfcEvent('calc_completed', { calculator: document.body.dataset.calc || platform, category: String(currentInputs().category) });
       }
       // history save button state
       const saveBtn = root.querySelector('[data-save-history]');

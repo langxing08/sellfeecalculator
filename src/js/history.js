@@ -1,7 +1,9 @@
 /* SellFee Calculator — localStorage history (contract §6)
  * key efc.history.v1 = { v:1, updated:<epoch ms>, rows:[newest first] }
  * row = { id:"h_<ts>_<rand4>", ts:<epoch ms>, name, inputs(cents), summary, feeVersion }
- * 50 rows FIFO, <1KB each. Privacy red line: zero network calls in this module.
+ * 50 rows FIFO, <1KB each. Privacy red line: this module itself makes zero network
+ * calls and never uploads stored rows — its analytics go through the shared
+ * window.sfcEvent helper (event name + row id only, production-host guarded).
  */
 (function () {
   'use strict';
@@ -45,7 +47,7 @@
       };
       store.rows.unshift(rec);
       write(store);
-      if (window.sfcTrack) window.sfcTrack('history_save');
+      if (window.sfcEvent) window.sfcEvent('history_save', { id: rec.id });
       return rec;
     },
     list: function () { return read().rows; },
@@ -69,7 +71,7 @@
     },
     clear: function () {
       write(empty());
-      if (window.sfcTrack) window.sfcTrack('history_clear');
+      if (window.sfcEvent) window.sfcEvent('history_clear');
     },
     exportCsv: function () {
       const rows = read().rows;
@@ -88,7 +90,7 @@
       a.download = 'sellfee-history.csv';
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
-      if (window.sfcTrack) window.sfcTrack('history_export_csv');
+      if (window.sfcEvent) window.sfcEvent('history_export_csv');
     },
   };
 
