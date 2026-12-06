@@ -89,6 +89,26 @@ try {
   console.warn('WARN: src/assets/og-card.png missing — pages ship without og:image');
 }
 
+/* ---------- R26: production-only analytics tags (site.config.json → analyticsTags) ----------
+ * The live page shipped with no measurement — this bakes the loader in at build time.
+ * Shipsite keeps cfg.analyticsTags current from the owner's settings, so an id change is
+ * a config edit, never a code edit: no id is hardcoded in src/js/analytics-tags-loader.js
+ * and that file names no address beyond the vendor endpoints. Gate baked at build time:
+ * NEXT_PUBLIC_BUILD_ENV=production → the loader is inlined ONCE per page in <head>;
+ * any other build env (preview/dev) emits NOTHING — analytics never runs on a preview.
+ * Vendor bootstrap is ordinary code (document.createElement), never assembled script text. */
+const ANALYTICS_ON = process.env.NEXT_PUBLIC_BUILD_ENV === 'production';
+let ANALYTICS_LOADER = '';
+if (ANALYTICS_ON) {
+  if (!cfg.analyticsTags || typeof cfg.analyticsTags !== 'object') {
+    console.error('BUILD FAIL (NEXT_PUBLIC_BUILD_ENV=production): site.config.json has no analyticsTags — production pages would ship with zero measurement');
+    process.exit(1);
+  }
+  const loaderSrc = readFileSync(path.join(ROOT, 'src', 'js', 'analytics-tags-loader.js'), 'utf8');
+  const tagsJson = JSON.stringify(cfg.analyticsTags).replace(/</g, '\\u003c');
+  ANALYTICS_LOADER = '<script data-analytics-loader>/* analyticsTags @ build */window.__SFC_ANALYTICS_TAGS__=' + tagsJson + ';\n' + loaderSrc + '</script>';
+}
+
 /* fees data file (hash-named, immutable) + window.__FEES__ inline payload */
 const feesStr = JSON.stringify(fees);
 const feesHashed = `fees.${hash(feesStr)}.json`;
@@ -273,7 +293,7 @@ ${og}
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="${assets['site.css']}">
-</head>
+${ANALYTICS_LOADER ? ANALYTICS_LOADER + '\n' : ''}</head>
 <body data-page="${r.r === '/' ? 'home' : r.r.replace(/\//g, '').replace(/\/$/, '')}">`;
 }
 
