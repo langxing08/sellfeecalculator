@@ -1,36 +1,36 @@
 # QA Evidence — run_qa_checks · analytics + site_events
 
-Change: chg-analytics-63ed5879 (统计装到正式站) · Task: task_06488f420cd54f5591e1 (Run run_qa_checks and record evidence)
-Snapshot under QA: pinned base commit `4f6f3b03ee9c2b1bd040326715d2fb843e3f1ac5` (change branch `shipsite/change-chg-analytics-63ed5879-v3`)
+Change: chg-analytics-63ed5879 (统计装到正式站) · Task: task_54668972ca7e404a9b0c (Run run_qa_checks, record evidence, and release)
+Snapshot under QA: pinned base commit `716343714a73b767ed1f14dd6991709a96a9da28` — change branch `shipsite/change-chg-analytics-63ed5879-v3` at its integrated merge (supersedes the earlier evidence run task_06488f420cd54f5591e1, recorded at `4f6f3b03ee9c2b1bd040326715d2fb843e3f1ac5`)
 
-Method: the data-line checks below are static source inspections performed against the pinned snapshot; every quoted line is verbatim from the files at that SHA. The executed checks (`npm test`, preview build + dist grep) are run and recorded by the deterministic runtime / repository CI under the required check `shipsite-check` — per the change contract they are never self-reported here. This document records what was verified at source level and points to the runtime record for executions.
+Method: the data-line checks below are static source inspections performed against the pinned snapshot; every quoted line is verbatim from the files at that SHA. The executed checks (`npm test`, preview build + dist grep) are run and recorded by the deterministic runtime / repository CI under the required check `shipsite-check` — per the change contract they are never self-reported here. This document records what was verified at source level and points to the runtime record for executions. Release execution likewise sits with the deterministic pipeline: branch integration, the two D1 migration applies (preview + production), the production build + deploy, and the post-release production re-read (the home page must load Clarity; `POST /api/_site/events` must record) are performed and recorded after handover — never self-reported in this document.
 
 ## Check 1 — POST /api/_site/events exists in worker/worker.js and inserts into shipsite_events — PASS
 
 Routing (`worker/worker.js`, fetch handler):
 
 ```js
-if (url.pathname === '/api/_site/events') {
-  if (request.method !== 'POST') return j({ ok: false, error: 'method_not_allowed' }, 405, { Allow: 'POST' });
-  return handleSiteEvent(request, env);
-}
+    if (url.pathname === '/api/_site/events') {
+      if (request.method !== 'POST') return j({ ok: false, error: 'method_not_allowed' }, 405, { Allow: 'POST' });
+      return handleSiteEvent(request, env);
+    }
 ```
 
 Insert (`handleSiteEvent`) — the full row shape required by read_plan `owner-accounts.md` § Events:
 
 ```js
-await env.DB.prepare(
-  `INSERT INTO shipsite_events (id, name, path, props, occurred_at)
-   VALUES (?1, ?2, ?3, ?4, ?5)`
-).bind(id, name, path, propsJson, occurredAt).run();
+    await env.DB.prepare(
+      `INSERT INTO shipsite_events (id, name, path, props, occurred_at)
+       VALUES (?1, ?2, ?3, ?4, ?5)`
+    ).bind(id, name, path, propsJson, occurredAt).run();
 ```
 
 id = evt_ + 16 hex (8 random bytes), as the plan specifies:
 
 ```js
-const bytes = new Uint8Array(8);
-crypto.getRandomValues(bytes);
-const id = 'evt_' + [...bytes].map(b => b.toString(16).padStart(2, '0')).join('');
+  const bytes = new Uint8Array(8);
+  crypto.getRandomValues(bytes);
+  const id = 'evt_' + [...bytes].map(b => b.toString(16).padStart(2, '0')).join('');
 ```
 
 Table: `migrations/0001_shipsite_events.sql` creates `shipsite_events` (id TEXT PRIMARY KEY, name, path, props, occurred_at) plus `idx_shipsite_events_name` / `idx_shipsite_events_time`, idempotent IF NOT EXISTS DDL; `DB` is the D1 binding in `wrangler.toml` (`[[d1_databases]] binding = "DB"`). The migration ships under `migrations/` and is applied to both preview and production D1 by the release pipeline (release-notes.md §Release steps: `npx wrangler d1 migrations apply ebay-fee-db --remote --env preview`, then `npx wrangler d1 migrations apply ebay-fee-db --remote`); the executed applies are recorded by the pipeline, never self-reported here. Surrounding contract verified in the same handler: body-size cap, name ≤ 128 / path ≤ 2048, props ≤ 4 KB JSON, occurred_at defaults to now (ISO 8601), KV rate limit 120 / 5 min / IP (key evt:{ip}), non-POST → 405, other /api/* → 404 — the live 404 is fixed by exactly this route.
@@ -95,11 +95,57 @@ if (ANALYTICS_ON) {
 const PLAUSIBLE_ORIGIN = 'https://' + new URL(siteConfig.analyticsTags.plausible.src).host;
 ```
 
-Source grep at `4f6f3b03ee9c…`: the tag values (G-XE6L049MHM, zm55eqhtlu, d3292ef612e24d0e82cc609847f40b0f, plausible.shipsolo.io) have **zero occurrences** in `worker/worker.js` and `scripts/build.mjs` — they live only in `site.config.json`. The only address literals in loader/CSP code are the vendor endpoints the change contract permits (www.googletagmanager.com, *.google-analytics.com, *.clarity.ms, static.cloudflareinsights.com, cloudflareinsights.com). `src/js/analytics.js` consumes build-injected globals (`__SFC_GA4__` / `__SFC_PLAUSIBLE__` / `__SFC_PLAUSIBLE_SRC__`) populated by `scripts/build.mjs` from `site.config.json` — config-sourced as well.
+Source grep at `716343714a73…`: the tag values (G-XE6L049MHM, zm55eqhtlu, d3292ef612e24d0e82cc609847f40b0f, plausible.shipsolo.io) have **zero occurrences** in `worker/worker.js`, `scripts/build.mjs`, and `src/js/analytics-tags-loader.js` — they live only in `site.config.json`. The only address literals in loader/CSP code are the vendor endpoints the change contract permits (www.googletagmanager.com, *.google-analytics.com, *.clarity.ms, static.cloudflareinsights.com, cloudflareinsights.com). `src/js/analytics.js` consumes build-injected globals (`__SFC_GA4__` / `__SFC_PLAUSIBLE__` / `__SFC_PLAUSIBLE_SRC__`) populated by `scripts/build.mjs` from `site.config.json` — config-sourced as well.
 
 Result: **PASS** — every id flows from `site.config.json` → `analyticsTags`; a later id change needs no code change.
 
-Caveat (recorded honestly): `src/js/analytics-tags-loader.js` — the runtime half that build.mjs inlines — was not in this task's supplied read set. Its presence is build-enforced (the production build FAILs without it) and its contract (consume `window.__SFC_ANALYTICS_TAGS__`, vendor endpoints only, no ids) is documented in `docs/shipsite/changes/release-notes.md` §1. The config-sourcing enforcement point (`scripts/build.mjs`) is fully verified above.
+Loader verification (added this run — the file is in this task's supplied read set): `src/js/analytics-tags-loader.js` at this SHA. Verbatim data lines — the loader consumes only the build-injected config object (`window.__SFC_ANALYTICS_TAGS__`, written by `scripts/build.mjs` from `cfg.analyticsTags`), gates every tag on its key, bootstraps vendors with ordinary code (`document.createElement` inside `addScript`, `setAttribute` for `data-domain` / `data-cf-beacon` — never assembled script text), and reads Plausible's src/domain from the config. Its complete address inventory is exactly the five permitted endpoints — `www.googletagmanager.com/gtag/js?id=`, `www.clarity.ms/tag/`, `www.googletagmanager.com/gtm.js?id=`, `static.cloudflareinsights.com/beacon.min.js`, and `tags.plausible.src` (config) — no other address, zero tag-value literals:
+
+```js
+  var tags = window.__SFC_ANALYTICS_TAGS__ || {};
+
+  function addScript(src, attrs) {
+    var s = document.createElement('script');
+    s.src = src;
+    s.async = true;
+    if (attrs) {
+      for (var k in attrs) {
+        if (attrs[k] != null) s.setAttribute(k, attrs[k]);
+      }
+    }
+    document.head.appendChild(s);
+  }
+
+  if (tags.ga4) {
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { window.dataLayer.push(arguments); };
+    window.gtag('js', new Date());
+    window.gtag('config', tags.ga4);
+    addScript('https://www.googletagmanager.com/gtag/js?id=' + tags.ga4);
+  }
+
+  if (tags.clarity) {
+    window.clarity = window.clarity || function () {
+      (window.clarity.q = window.clarity.q || []).push(arguments);
+    };
+    addScript('https://www.clarity.ms/tag/' + tags.clarity);
+  }
+
+  if (tags.gtm) {
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
+    addScript('https://www.googletagmanager.com/gtm.js?id=' + tags.gtm);
+  }
+
+  if (tags.cloudflare) {
+    addScript('https://static.cloudflareinsights.com/beacon.min.js',
+      { 'data-cf-beacon': JSON.stringify({ token: tags.cloudflare }) });
+  }
+
+  if (tags.plausible && tags.plausible.src) {
+    addScript(tags.plausible.src, { 'data-domain': tags.plausible.domain });
+  }
+```
 
 ## Check 3 — preview build emits no analytics code — PASS (verified)
 
@@ -126,6 +172,7 @@ Executor note: tests r24 / r25 / r25f read rendered pages from `dist/`, so `npm 
 | # | Check | Result | Evidence |
 |---|-------|--------|----------|
 | 1 | POST /api/_site/events route + shipsite_events insert | PASS | quoted data lines above (`worker/worker.js`, `migrations/0001_shipsite_events.sql`) |
-| 2 | loader reads analyticsTags, no hardcoded/env ids | PASS | quoted data lines above (`scripts/build.mjs`, `worker/worker.js`) + zero id literals in code |
+| 2 | loader reads analyticsTags, no hardcoded/env ids | PASS | quoted data lines above (`scripts/build.mjs`, `worker/worker.js`, `src/js/analytics-tags-loader.js`) + zero id literals in code |
 | 3 | preview build emits no analytics code | PASS (verified) | build gate + host guards quoted above; executed grep in runtime/CI record |
 | 4 | npm test green on merge SHA | executed and recorded by shipsite-check (required check; never self-reported) | runtime/CI record |
+| 5 | release acceptance: live home page loads Clarity; POST /api/_site/events records | post-release verification only — Shipsite re-reads production after deploy | release-pipeline record (never self-reported pre-release) |
