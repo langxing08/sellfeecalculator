@@ -5,7 +5,14 @@
   "canonicalBase": "https://sellfeecalculator.com",
   "version": "v2026.11.5",
   "adsenseEnabled": false,
-  "ga4Id": "G-XE6L049MHM",
-  "plausibleDomain": "sellfeecalculator.com",
-  "plausibleScriptUrl": "https://plausible.shipsolo.io/js/script.js"
+  "analyticsTags": {
+    "ga4": "G-XE6L049MHM",
+    "clarity": "zm55eqhtlu",
+    "cloudflare": "d3292ef612e24d0e82cc609847f40b0f",
+    "gtm": "GTM-KDNCN5XL",
+    "plausible": {
+      "src": "https://plausible.shipsolo.io/js/script.js",
+      "domain": "sellfeecalculator.com"
+    }
+  }
 }
