@@ -415,8 +415,17 @@ function scripts(r) {
   const cmp = (r.cmp || r.r === '/compare/') ? '<script src="' + assets['compare.js'] + '"></script>' : '';
   const hist = toolish ? '<script src="' + assets['history.js'] + '"></script>' : '';
   const fx = r.fx ? '<script src="' + assets['paypal-fx.js'] + '"></script>' : '';
+  /* R26: analyticsTags is the id source of truth Shipsite keeps current from the owner's
+   * settings — an id change is a config edit, never a code edit. The loader already reads
+   * only analyticsTags; these runtime vars feed window.sfcTrack/window.sfcEvent and must
+   * follow the same source, otherwise a config-side id change would leave the event
+   * helper sending to a stale id. Legacy flat keys remain as fallback for an older config. */
+  const TAGS = cfg.analyticsTags || {};
+  const ga4IdLive = TAGS.ga4 || cfg.ga4Id || '';
+  const plausibleDomainLive = (TAGS.plausible && TAGS.plausible.domain) || cfg.plausibleDomain || '';
+  const plausibleSrcLive = (TAGS.plausible && TAGS.plausible.src) || cfg.plausibleScriptUrl || '';
   return `
-<script>window.__SFC_PROD_HOST__=${JSON.stringify(cfg.prodHost)};window.__SFC_GA4__=${JSON.stringify(cfg.ga4Id)};window.__SFC_PLAUSIBLE__=${JSON.stringify(cfg.plausibleDomain)};window.__SFC_PLAUSIBLE_SRC__=${JSON.stringify(cfg.plausibleScriptUrl||'')};window.__SFC_VERSION__=${JSON.stringify(cfg.version)};</script>
+<script>window.__SFC_PROD_HOST__=${JSON.stringify(cfg.prodHost)};window.__SFC_GA4__=${JSON.stringify(ga4IdLive)};window.__SFC_PLAUSIBLE__=${JSON.stringify(plausibleDomainLive)};window.__SFC_PLAUSIBLE_SRC__=${JSON.stringify(plausibleSrcLive)};window.__SFC_VERSION__=${JSON.stringify(cfg.version)};</script>
 ${feesInline}${engine}
 <script src="${assets['main.js']}"></script>${calc}${cmp}${hist}${fx}
 <script src="${assets['waitlist.js']}"></script>
