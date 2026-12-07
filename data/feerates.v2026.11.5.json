@@ -61,6 +61,11 @@
       "date": "2026-11-19",
       "version": "v2026.11.5",
       "changes": "R25e data corrections (R25a review P-2/P-3); no rate values changed. (1) paypal micropayments note corrected: breakeven vs. standard card (2.99%+$0.49) is $20.00 — the ~$26.67 figure is the breakeven vs. PayPal Checkout (3.49%+$0.49); the note now states both with explicit comparands. The official merchant-fees PDF (2026-05-14 edition) publishes no breakeven figure — $26.67 was an unattributed in-house annotation (PDF re-verified 2026-11-19). (2) mercari selling_fee note date corrected 2026-01-06 → 2025-01-06: official articles 169 and 2517 both date the fee restructure (flat 10% selling fee + 3.6% buyer protection, buyer-paid 2.9%+$0.50 payment processing and ACH cash-out fee both abolished) January 6, 2025; payment_processing note re-attributed accordingly (Instant Pay $3/cash-out still applies, not modelled). Mercari sources re-verified 2026-11-19 (article 169 page stamp 10/23/2026). Site copy — 'new 2025 structure' on home/compare/mercari pages and the engine label — confirmed accurate as-is, no copy change."
+    },
+    {
+      "date": "2026-12-07",
+      "version": "v2026.11.5",
+      "changes": "Added amazon_fba (US) for /amazon-fba-fee-calculator/ (strat-2026-12-07-935870aa): referral fee category table (most 15%; clothing 17%; jewelry 20%; consumer electronics 8% <=$100 then 15%; grocery 8% <=$15 then 15%; health & personal care 8% <=$10 then 15%), $0.30 per-item minimum referral, standard-size FBA fulfillment tiers ($3.06 small standard up to $5.93 + $0.39/lb above 4 lb), inbound placement bands (approximate), monthly storage per cu ft (0.78 Jan-Sep / 2.40 Oct-Dec standard; 0.48/1.20 oversize), Professional plan 39.99/mo reference. Additive only — no existing rate values changed; schema_version unchanged (locked to site.config version)."
     }
   ],
   "platforms": {
@@ -3323,6 +3328,251 @@
         "promotional commission rates (unpublished)",
         "Grailed Label cost (seller logistics cost, not a Grailed fee)",
         "payout timing"
+      ]
+    },
+    "amazon_fba": {
+      "name": "Amazon FBA",
+      "country": "US",
+      "currency": "USD",
+      "official_url": "https://sell.amazon.com/pricing",
+      "verified_date": "2026-12-07",
+      "entry_note": "Added for /amazon-fba-fee-calculator/ (strat-2026-12-07-935870aa). Additive namespace only — no existing rate values changed; schema_version stays v2026.11.5 (version is locked to site.config).",
+      "fvf_base": "referral fee base = total sales price (item price + seller-charged shipping + gift wrap, excl. sales tax); engine models item + seller-charged shipping",
+      "referral_fee": {
+        "base": "total sales price excl. sales tax (gift wrap not modelled)",
+        "default_rate": 0.15,
+        "categories": {
+          "most": {
+            "label": "most categories",
+            "default": true,
+            "rate": 0.15,
+            "source": {
+              "official_url": "https://sell.amazon.com/pricing",
+              "verified_date": "2026-12-07"
+            }
+          },
+          "books": {
+            "label": "Books (incl. media)",
+            "rate": 0.15,
+            "source": {
+              "official_url": "https://sell.amazon.com/pricing",
+              "verified_date": "2026-12-07"
+            }
+          },
+          "clothing_accessories": {
+            "label": "Clothing & Accessories (incl. shoes)",
+            "rate": 0.17,
+            "source": {
+              "official_url": "https://sell.amazon.com/pricing",
+              "verified_date": "2026-12-07"
+            }
+          },
+          "jewelry": {
+            "label": "Jewelry",
+            "rate": 0.2,
+            "note": "flat 20%; the official table's >$250 portion fork kept as footnote, not modelled",
+            "source": {
+              "official_url": "https://sell.amazon.com/pricing",
+              "verified_date": "2026-12-07"
+            }
+          },
+          "consumer_electronics": {
+            "label": "Consumer Electronics",
+            "tiers": [
+              {
+                "up_to": 100,
+                "rate": 0.08
+              },
+              {
+                "rate": 0.15
+              }
+            ],
+            "note": "8% of the portion <= $100.00, then 15% above (marginal)",
+            "source": {
+              "official_url": "https://sell.amazon.com/pricing",
+              "verified_date": "2026-12-07"
+            }
+          },
+          "grocery": {
+            "label": "Grocery & Gourmet Food",
+            "tiers": [
+              {
+                "up_to": 15,
+                "rate": 0.08
+              },
+              {
+                "rate": 0.15
+              }
+            ],
+            "note": "8% of the portion <= $15.00, then 15% above (marginal)",
+            "source": {
+              "official_url": "https://sell.amazon.com/pricing",
+              "verified_date": "2026-12-07"
+            }
+          },
+          "health_personal_care": {
+            "label": "Health & Personal Care",
+            "tiers": [
+              {
+                "up_to": 10,
+                "rate": 0.08
+              },
+              {
+                "rate": 0.15
+              }
+            ],
+            "note": "8% of the portion <= $10.00, then 15% above (marginal)",
+            "source": {
+              "official_url": "https://sell.amazon.com/pricing",
+              "verified_date": "2026-12-07"
+            }
+          },
+          "kitchen": {
+            "label": "Kitchen",
+            "rate": 0.15,
+            "source": {
+              "official_url": "https://sell.amazon.com/pricing",
+              "verified_date": "2026-12-07"
+            }
+          }
+        },
+        "source": {
+          "official_url": "https://sell.amazon.com/pricing",
+          "verified_date": "2026-12-07"
+        }
+      },
+      "minimum_referral_fee": {
+        "fee": 0.3,
+        "condition": "per item sold, all categories",
+        "source": {
+          "official_url": "https://sell.amazon.com/pricing",
+          "verified_date": "2026-12-07"
+        }
+      },
+      "fulfillment_fee": {
+        "base": "per unit shipped (pick/pack/ship)",
+        "default_tier": "small_standard",
+        "tiers": [
+          {
+            "id": "small_standard",
+            "label": "Small standard (<= 4 oz)",
+            "up_to_lb": 0.25,
+            "fee": 3.06
+          },
+          {
+            "id": "standard_1",
+            "label": "Standard 1 (4-6 oz)",
+            "up_to_lb": 0.375,
+            "fee": 3.22
+          },
+          {
+            "id": "standard_2",
+            "label": "Standard 2 (6-12 oz)",
+            "up_to_lb": 0.75,
+            "fee": 3.71
+          },
+          {
+            "id": "standard_3",
+            "label": "Standard 3 (12-16 oz)",
+            "up_to_lb": 1,
+            "fee": 4.07
+          },
+          {
+            "id": "standard_4",
+            "label": "Standard 4 (1-2 lb)",
+            "up_to_lb": 2,
+            "fee": 4.77
+          },
+          {
+            "id": "standard_5",
+            "label": "Standard 5 (2-3 lb)",
+            "up_to_lb": 3,
+            "fee": 5.35
+          },
+          {
+            "id": "standard_6",
+            "label": "Standard 6 (3-4 lb)",
+            "up_to_lb": 4,
+            "fee": 5.93
+          },
+          {
+            "id": "standard_7",
+            "label": "Standard 7 (4-20 lb)",
+            "up_to_lb": 20,
+            "fee": 5.93,
+            "per_lb_above": 0.39
+          }
+        ],
+        "note": "Standard-size, non-apparel subset of the official schedule; whole-pound round-up on the per-lb increment. Above 20 lb falls in oversize tiers (not modelled) — engine shows the continuation estimate with a disclosure note.",
+        "source": {
+          "official_url": "https://sell.amazon.com/pricing",
+          "verified_date": "2026-12-07"
+        }
+      },
+      "inbound_placement": {
+        "base": "per unit inbound, standard size (Amazon-distributed placement)",
+        "approximate": true,
+        "tiers": [
+          {
+            "up_to_lb": 1,
+            "fee": 0.1
+          },
+          {
+            "up_to_lb": 2,
+            "fee": 0.36
+          },
+          {
+            "fee": 0.62
+          }
+        ],
+        "option_note": "$0 when the seller ships inbound to every fulfillment center (split placement); bands simplified from the official per-unit schedule",
+        "source": {
+          "official_url": "https://sell.amazon.com/pricing",
+          "verified_date": "2026-12-07"
+        }
+      },
+      "monthly_storage": {
+        "unit": "USD per cubic foot per month",
+        "rates": {
+          "standard": {
+            "jan_sep": 0.78,
+            "oct_dec": 2.4
+          },
+          "oversize": {
+            "jan_sep": 0.48,
+            "oct_dec": 1.2
+          }
+        },
+        "note": "Published monthly rates on stored volume (cu ft); daily averaging, monthly minimums and the aged-inventory surcharge ladder not modelled. Engine amortizes across units sold per month (user-set, default 30) — same amortization pattern as the Shopify subscription line.",
+        "source": {
+          "official_url": "https://sell.amazon.com/pricing",
+          "verified_date": "2026-12-07"
+        }
+      },
+      "selling_plan": {
+        "monthly_fee": 39.99,
+        "individual_plan": "$0.99 per item sold",
+        "note": "Flat subscription, NOT a per-order fee — never in the per-unit calculator lines; page copy discloses it for the marketplace comparison.",
+        "source": {
+          "official_url": "https://sell.amazon.com/pricing",
+          "verified_date": "2026-12-07"
+        }
+      },
+      "payment_processing": null,
+      "payment_processing_note": "NONE — Amazon charges sellers no separate card-processing fee per order; the referral fee covers it (same structural fact as TikTok Shop).",
+      "not_modelled": [
+        "Oversize & large-standard fulfillment tiers",
+        "Apparel size-tier fee differential",
+        "Returns processing fee",
+        "Removal / disposal / liquidation fees",
+        "Aged inventory surcharge (181-365d / 365d+)",
+        "Low-inventory-level fee",
+        "New-selection placement-fee waivers & promos"
+      ],
+      "notes": [
+        "Referral base modeled as item price + seller-charged shipping (official: total sales price incl. gift wrap, excl. tax; gift wrap not modelled).",
+        "Marketplace-facilitator sales tax is collected by Amazon — pass-through, never seller revenue (conventions.net_proceeds).",
+        "All engine amounts read from this block, so future schedule corrections are data-only (see tests/fba-engine.test.mjs)."
       ]
     }
   },
