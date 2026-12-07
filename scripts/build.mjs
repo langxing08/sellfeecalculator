@@ -9,6 +9,14 @@ import { readFileSync, writeFileSync, mkdirSync, readdirSync, copyFileSync, stat
 import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+/* strat-2026-12-07-935870aa: engine.js is UMD — imported as ESM it has no
+ * module.exports, so the factory lands on globalThis.FeeEngine. The build uses it
+ * to render the Amazon FBA page's static rows/examples with the EXACT runtime math
+ * (integer cents, half-up per line) so page copy and calculator can never drift. */
+import '../src/js/engine.js';
+const FeeEngine = globalThis.FeeEngine;
+const fmtC = FeeEngine.fmt;    // cents → "$3.31"
+const toC = FeeEngine.toCents; // dollars → integer cents
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const STRICT = process.argv.includes('--strict');
@@ -68,7 +76,7 @@ function copyAsset(kind, name) {
   assets[name] = '/assets/' + out;
   return out;
 }
-['site.css', 'main.js', 'calculator.js', 'compare.js', 'history.js', 'waitlist.js', 'analytics.js', 'engine.js', 'geo.js', 'paypal-fx.js'].forEach(f => copyAsset('js', f));
+['site.css', 'main.js', 'calculator.js', 'compare.js', 'history.js', 'waitlist.js', 'analytics.js', 'engine.js', 'geo.js', 'paypal-fx.js', 'amazon-fba.js'].forEach(f => copyAsset('js', f));
 try {
   copyFileSync(path.join(ROOT, 'public', 'favicon.svg'), path.join(DIST, 'favicon.svg')); assets['favicon.svg'] = '/favicon.svg';
 } catch { }
@@ -174,6 +182,17 @@ if (UKAU_LIVE) {
   }
 }
 
+/* ---------- strat-2026-12-07-935870aa gate: /amazon-fba-fee-calculator/ ----------
+ * The page renders every number from platforms.amazon_fba (feerate-db v2026.11.5)
+ * through the <!--AMZN:*--> injections below — a missing namespace is a hard FAIL,
+ * never a silently-wrong page (same shape as the R20d/R21e gates). The read also
+ * proves the page body exists before routes are processed. */
+readFileSync(path.join(ROOT, 'src/pages', 'amazon-fba-fee-calculator.html'), 'utf8');
+if (!fees.platforms.amazon_fba) {
+  console.error('BUILD FAIL: amazon-fba-fee-calculator.html is routed but feerates lacks the amazon_fba namespace (needs v2026.11.5+)');
+  process.exit(1);
+}
+
 /* ---------- routes ---------- */
 function latestVerified(f) {
   let latest = '';
@@ -209,6 +228,9 @@ const routes = [
   { r: '/whatnot-fee-calculator/', body: 'whatnot-fee-calculator.html', title: 'Whatnot Fee Calculator – Commission Tiers & Payout', desc: 'Whatnot fee calculator: commission by category (8% sports, 4% coins) on item price, plus 2.9% + $0.30 processing. Exact payout, verified rates.', nav: 'whatnot', calc: true, wa: true, crumb: ['Tools', 'Whatnot Fee Calculator'] },
   { r: '/depop-fee-calculator/', body: 'depop-fee-calculator.html', title: 'Depop Fee Calculator 2026 – US Seller Fees & Payout', desc: 'Depop fee calculator for US sellers: 0% selling fee, 3.3% + $0.45 payments fee, exact net payout. See how Depop compares to eBay and Poshmark.', nav: 'depop', calc: true, wa: true, crumb: ['Tools', 'Depop Fee Calculator'] },
   { r: '/stockx-fee-calculator/', body: 'stockx-fee-calculator.html', title: 'StockX Fee Calculator – Seller Fees, Levels & Payout', desc: 'StockX fee calculator: 9% Level 1 transaction fee, 3% processing, $5 shipping, $5 minimum — your exact payout at every seller level, verified 2026.', nav: 'stockx', calc: true, wa: true, crumb: ['Tools', 'StockX Fee Calculator'] },
+  /* strat-2026-12-07-935870aa: tool_variant vertical for "amazon fba fee calculator" —
+   * every number renders from platforms.amazon_fba via the <!--AMZN:*--> injections (see gate + amznInject). */
+  { r: '/amazon-fba-fee-calculator/', body: 'amazon-fba-fee-calculator.html', title: 'Amazon FBA Fee Calculator – Referral, Storage & Fulfillment Fees', desc: `Amazon FBA fee calculator: referral fee by category (~15% most, $0.30 per-item minimum), FBA fulfillment per unit, monthly storage Jan–Sep vs Q4 peak and inbound placement — itemized per line with a live eBay/Etsy comparison. Free, verified ${DATE}.`, nav: null, calc: true, wa: true, crumb: ['Tools', 'Amazon FBA Fee Calculator'], lm0: '2026-12-07' },
   { r: '/ebay-spreadsheet-template/', body: 'ebay-spreadsheet-template.html', title: 'Free eBay Spreadsheet Template – Fees, Profit & Inventory', desc: 'Free eBay fee and profit tracking spreadsheet — same sourced rates as our calculator, works in Excel and Google Sheets. Email for the download.', nav: 'ebay-spreadsheet-template', crumb: ['Resources', 'Spreadsheet Template'] },
   { r: '/methodology/', body: 'methodology.html', title: 'Fee Methodology – How We Calculate Every Rate', desc: 'Official sources only, category-level precision, versioned rate library with regression tests, and a clear list of what we don\u2019t model.', nav: 'methodology', crumb: ['Resources', 'Methodology'] },
   { r: '/changelog/', body: 'changelog.html', title: 'Fee Rate Changelog – Every Change, Versioned', desc: 'Every rate change is versioned, dated, and logged. Current library: v' + cfg.version.slice(1) + ', verified ' + verifiedAt + '.', nav: null, crumb: ['Resources', 'Fee Rate Changelog'] },
@@ -395,10 +417,15 @@ function scripts(r) {
   const cmp = (r.cmp || r.r === '/compare/') ? '<script src="' + assets['compare.js'] + '"></script>' : '';
   const hist = toolish ? '<script src="' + assets['history.js'] + '"></script>' : '';
   const fx = r.fx ? '<script src="' + assets['paypal-fx.js'] + '"></script>' : '';
+  /* strat-2026-12-07-935870aa: the FBA page ships its own bootstrap (amazon-fba.js) —
+   * calculator.js still loads (r.calc) but finds no [data-calculator] root and bails:
+   * the page's inputs (weight, volume, units/month, storage toggles) are outside its
+   * data-in contract, so the FBA page never mounts the generic flow. */
+  const afba = r.r === '/amazon-fba-fee-calculator/' ? '<script src="' + assets['amazon-fba.js'] + '"></script>' : '';
   return `
 <script>window.__SFC_PROD_HOST__=${JSON.stringify(cfg.prodHost)};window.__SFC_GA4__=${JSON.stringify(cfg.ga4Id)};window.__SFC_PLAUSIBLE__=${JSON.stringify(cfg.plausibleDomain)};window.__SFC_PLAUSIBLE_SRC__=${JSON.stringify(cfg.plausibleScriptUrl||'')};window.__SFC_VERSION__=${JSON.stringify(cfg.version)};</script>
 ${feesInline}${engine}
-<script src="${assets['main.js']}"></script>${calc}${cmp}${hist}${fx}
+<script src="${assets['main.js']}"></script>${calc}${cmp}${hist}${fx}${afba}
 <script src="${assets['waitlist.js']}"></script>
 <script src="${assets['geo.js']}"></script>
 <script src="${assets['analytics.js']}"></script>
@@ -542,6 +569,7 @@ const WN = P.whatnot;
 const SX = P.stockx;
 const GR = P.grailed;
 const TK = P.tiktok_shop;
+const AF = P.amazon_fba; // strat-2026-12-07-935870aa — /amazon-fba-fee-calculator/ data namespace
 const DP = P.depop.markets.us;
 const dp50keep = c2d(5000 - cents(50 * DP.payment_processing.rate) - cents(DP.payment_processing.fixed)); // $47.90
 const SH = P.shopify.subscription.plans.find(x => x.id === 'basic');
@@ -558,6 +586,150 @@ const PPCHK = P.paypal.fees.find(f => f.id === 'checkout');
 const pp100 = c2d(cents(100 * PP.rate));                         // $2.99 G&S fee on $100
 const storeBasic = EB.store_tiers.tiers.basic;
 const storeMost = EB.store_tiers.fvf_basic_plus.most.fvf_tiers[0].rate; // 12.7% Basic+ most-categories
+
+/* ---------- strat-2026-12-07-935870aa: /amazon-fba-fee-calculator/ templating ----------
+ * Every rate on the page renders from platforms.amazon_fba (feerate-db v2026.11.5);
+ * the worked examples run through the REAL engine (imported above → globalThis.FeeEngine)
+ * so page copy and calculator math cannot drift. Body markers:
+ *   <!--AMZN:CATOPTS--> category options   <!--AMZN:TIEROPTS--> size-tier options
+ *   <!--AMZN:DEFAULTROWS--> initial fee lines   <!--AMZN:NET--> initial You-keep row
+ *   <!--AMZN:CATS--> referral table   <!--AMZN:FUL--> fulfillment bands
+ *   <!--AMZN:STORAGE--> storage rates   <!--AMZN:COMPARE--> FBA vs eBay vs Etsy
+ *   {{A.token}} inline numbers for prose/FAQ. Unknown marker/token = BUILD FAIL. */
+const AMZN_DEMO = { price: 50, shipping: 0, weightLb: 0.75, volumeCuFt: 0.15, unitsPerMonth: 30, storageType: 'standard', peakSeason: false, inboundPlacement: true };
+
+function amznTiers(C, R) {
+  return (C && C.tiers) || (C && C.rate !== undefined ? [{ rate: C.rate }] : [{ rate: R && R.default_rate }]);
+}
+function amznRateDesc(tiers) {
+  let d = pc(tiers[0].rate);
+  for (let i = 1; i < tiers.length; i++) d += ', then ' + pc(tiers[i].rate) + ' above ' + usd(tiers[i - 1].up_to);
+  return d;
+}
+function amznMoney(v) { return (v === undefined || v === null || isNaN(Number(v))) ? '—' : fmtC(toC(v)); }
+function amznChip(s) { return s && s.verified_date ? `<span class="chip-verify">${s.verified_date} ↗</span>` : ''; }
+function amznSrcLine(l) {
+  const s = (l && l.source) || {};
+  if (!s.url) return '';
+  const chip = s.verifiedAt ? `<span class="chip-verify">Verified ${s.verifiedAt} ↗</span>` : '';
+  return ` <span class="srcline">— <a href="${s.url}" target="_blank" rel="noopener">${s.label || 'official source'}</a>${chip}</span>`;
+}
+function amznLineRow(l) {
+  const note = l.note ? ` <span class="note">${l.note}</span>` : '';
+  return `          <tr><td class="c-name">${l.label}${note}${amznSrcLine(l)}</td><td class="c-amt fee-amt">−${fmtC(l.amount)}</td></tr>`;
+}
+function amznLead(AF) {
+  const R = AF.referral_fee || {};
+  const most = (R.categories || {}).most || {};
+  const F = AF.fulfillment_fee || {};
+  const S = ((AF.monthly_storage || {}).rates || {}).standard || {};
+  const ip0 = ((AF.inbound_placement || {}).tiers || [])[0] || {};
+  const min = AF.minimum_referral_fee ? ' with a ' + amznMoney(AF.minimum_referral_fee.fee) + ' per-item minimum' : '';
+  const ex = FeeEngine.calc('amazon_fba', fees, AMZN_DEMO);
+  return `<p class="lead-answer">Amazon charges a <strong>${pc(amznTiers(most, R)[0].rate)} referral fee in most categories</strong>${min}, plus FBA fulfillment from ${amznMoney((F.tiers || [])[0] && F.tiers[0].fee)} per unit, monthly storage from ${amznMoney(S.jan_sep)} per cu ft (Jan–Sep) and inbound placement from ${amznMoney(ip0.fee)} per unit — a $50 small-standard sale costs about ${fmtC(ex.feesTotal)} all-in and keeps ${fmtC(ex.netProceeds)} — per Amazon's official seller fee pages, verified ${DATE}.</p>`;
+}
+
+function amznInject(body) {
+  const R = AF.referral_fee || {};
+  const cats = R.categories || {};
+  const keys = Object.keys(cats).sort((a, b) => (a === 'most' ? -1 : b === 'most' ? 1 : 0));
+  const most = cats.most || {};
+  const mostTiers = amznTiers(most, R);
+  const F = AF.fulfillment_fee || {};
+  const S = AF.monthly_storage || {};
+  const st = (S.rates || {}).standard || {};
+  const ov = (S.rates || {}).oversize || {};
+  const IP = AF.inbound_placement || {};
+
+  const catOpts = keys.map(k => `<option value="${k}"${k === 'most' ? ' selected' : ''}>${(cats[k] || {}).label || k} — ${amznRateDesc(amznTiers(cats[k], R))}</option>`).join('');
+  const tierOpts = (F.tiers || []).map(t => `<option value="${t.id}"${t.id === F.default_tier ? ' selected' : ''}>${t.label || t.id}${t.fee !== undefined ? ' — ' + amznMoney(t.fee) + '/unit' : ''}</option>`).join('');
+  const demo = FeeEngine.calc('amazon_fba', fees, AMZN_DEMO);
+  const defaultRows = demo.lines.map(amznLineRow).join('\n')
+    + '\n          <tr class="fee-total"><td class="c-name fee-total-lbl">Fees total</td><td class="c-amt fee-total-amt">−' + fmtC(demo.feesTotal) + '</td></tr>';
+  const netRow = '<div class="net-row" data-afba-net><span class="lbl">You keep</span><span class="val">' + fmtC(demo.netProceeds) + ' <small>of ' + fmtC(demo.orderTotal) + '</small></span></div>';
+
+  const catRows = keys.map(k => {
+    const C = cats[k] || {};
+    const s = C.source || {};
+    const link = s.official_url ? `<a href="${s.official_url}" target="_blank" rel="noopener">source ↗</a> ` : '';
+    return `      <tr><td>${C.label || k}</td><td>${amznRateDesc(amznTiers(C, R))}</td><td>${link}${amznChip(s)}</td></tr>`;
+  }).join('\n');
+  const catsBlock = `<div class="tbl-wrap"><table class="data num">
+    <thead><tr><th>Category</th><th>Referral fee</th><th>Verified</th></tr></thead>
+    <tbody>
+${catRows}
+    </tbody>
+  </table></div>
+  <p class="note"><span class="srcline">Minimum referral fee: ${AF.minimum_referral_fee ? amznMoney(AF.minimum_referral_fee.fee) + ' per item sold — applies when the category rate computes to less' : 'varies by category'}${AF.minimum_referral_fee && AF.minimum_referral_fee.source && AF.minimum_referral_fee.source.official_url ? ' — <a href="' + AF.minimum_referral_fee.source.official_url + '" target="_blank" rel="noopener">official source ↗</a>' : ''}</span></p>`;
+
+  const fulRows = (F.tiers || []).map(t => `      <tr><td>${t.label || t.id || ''}</td><td>${t.up_to_lb !== undefined ? '≤ ' + t.up_to_lb + ' lb' : '—'}</td><td>${amznMoney(t.fee)}${t.per_lb_above !== undefined ? ' + ' + amznMoney(t.per_lb_above) + '/lb above ' + t.up_to_lb + ' lb' : ''}</td><td>${amznChip(t.source || F.source)}</td></tr>`).join('\n');
+  const fulBlock = `<div class="tbl-wrap"><table class="data num">
+    <thead><tr><th>Size tier</th><th>Weight band</th><th>Fee per unit</th><th>Verified</th></tr></thead>
+    <tbody>
+${fulRows}
+    </tbody>
+  </table></div>`;
+
+  const stChip = amznChip(S.source);
+  const storageBlock = `<div class="tbl-wrap"><table class="data num">
+    <thead><tr><th>Volume type</th><th>Jan–Sep</th><th>Oct–Dec (Q4 peak)</th><th>Verified</th></tr></thead>
+    <tbody>
+      <tr><td>Standard-size</td><td>${amznMoney(st.jan_sep)}/cu ft</td><td>${amznMoney(st.oct_dec)}/cu ft</td><td>${stChip}</td></tr>
+      <tr><td>Oversize</td><td>${amznMoney(ov.jan_sep)}/cu ft</td><td>${amznMoney(ov.oct_dec)}/cu ft</td><td>${stChip}</td></tr>
+    </tbody>
+  </table></div>`;
+
+  function compareCol(label, price) {
+    const fba = FeeEngine.calc('amazon_fba', fees, Object.assign({}, AMZN_DEMO, { price }));
+    const eb = FeeEngine.calc('ebay', fees, { price, shipping: 0, category: 'most' });
+    const et = FeeEngine.calc('etsy', fees, { price, shipping: 0 });
+    return `<div class="tbl-wrap"><table class="data num">
+    <thead><tr><th>${label} — fees / you keep</th><th>Amazon FBA</th><th>eBay (most)</th><th>Etsy</th></tr></thead>
+    <tbody>
+      <tr><td>Fees on the sale</td><td>${fmtC(fba.feesTotal)}</td><td>${fmtC(eb.feesTotal)}</td><td>${fmtC(et.feesTotal)}</td></tr>
+      <tr><td>You keep</td><td>${fmtC(fba.netProceeds)}</td><td>${fmtC(eb.netProceeds)}</td><td>${fmtC(et.netProceeds)}</td></tr>
+    </tbody>
+  </table></div>`;
+  }
+  const compareBlock = compareCol('$50 sale', 50) + '\n  ' + compareCol('$100 sale', 100);
+
+  const allRates = keys.flatMap(k => amznTiers(cats[k], R).map(t => t.rate)).filter(x => typeof x === 'number');
+  const ip0 = (IP.tiers || [])[0] || {};
+  const srcUrl = (most.source || {}).official_url || (R.source || {}).official_url || 'https://sell.amazon.com/pricing';
+  const tok = {
+    mostRate: pc(mostTiers[0].rate),
+    rateLow: pc(Math.min.apply(null, allRates)),
+    rateHigh: pc(Math.max.apply(null, allRates)),
+    minFee: AF.minimum_referral_fee ? amznMoney(AF.minimum_referral_fee.fee) : '—',
+    fulFrom: amznMoney((F.tiers || [])[0] && F.tiers[0].fee),
+    ipFrom: amznMoney(ip0.fee),
+    stJan: amznMoney(st.jan_sep), stOct: amznMoney(st.oct_dec),
+    stOvrJan: amznMoney(ov.jan_sep), stOvrOct: amznMoney(ov.oct_dec),
+    sto3Jan: st.jan_sep !== undefined ? fmtC(toC(st.jan_sep) * 3) : '—',
+    sto3Q4: amznMoney(st.oct_dec),
+    stoRatio: (st.jan_sep > 0 && st.oct_dec !== undefined) ? (Math.round(st.oct_dec / st.jan_sep * 10) / 10) + '×' : 'n/a',
+    ex50Fees: fmtC(demo.feesTotal), ex50Keep: fmtC(demo.netProceeds),
+    ebay50: fmtC(FeeEngine.calc('ebay', fees, { price: 50, shipping: 0, category: 'most' }).feesTotal),
+    etsy50: fmtC(FeeEngine.calc('etsy', fees, { price: 50, shipping: 0 }).feesTotal),
+    srcUrl,
+  };
+  return body
+    .replace('<!--AMZN:CATOPTS-->', () => catOpts)
+    .replace('<!--AMZN:TIEROPTS-->', () => tierOpts)
+    .replace('<!--AMZN:DEFAULTROWS-->', () => defaultRows)
+    .replace('<!--AMZN:NET-->', () => netRow)
+    .replace('<!--AMZN:CATS-->', () => catsBlock)
+    .replace('<!--AMZN:FUL-->', () => fulBlock)
+    .replace('<!--AMZN:STORAGE-->', () => storageBlock)
+    .replace('<!--AMZN:COMPARE-->', () => compareBlock)
+    .replace(/\{\{A\.(\w+)\}\}/g, (m, k) => {
+      if (!(k in tok)) {
+        console.error(`BUILD FAIL (amazon page): unknown token {{A.${k}}}`);
+        process.exit(1);
+      }
+      return tok[k];
+    });
+}
 
 const DIRECT = {
   '/ebay-profit-calculator/': `<p class="lead-answer">eBay takes <strong>${pc(ebMost)} of the total amount of the sale</strong> — item price plus shipping charged to the buyer plus sales tax — plus <strong>${usd(poHi)} per order</strong> on orders over $10 (${usd(poLo)} at $10 or below), so you keep ${usd(100 - EB100)} of a $100 sale after fees — per eBay's official selling fees page, verified ${DATE}.</p>`,
@@ -587,6 +759,7 @@ const DIRECT = {
   '/depop-fee-calculator/': `<p class="lead-answer">US Depop sellers pay <strong>no selling fee</strong> — only <strong>${pc(DP.payment_processing.rate)} + ${usd(DP.payment_processing.fixed)} Depop Payments processing</strong> on item plus shipping plus tax; a $50 item nets ${usd(dp50keep)} — per Depop's official seller fees page, verified ${DATE}.</p>`,
   '/stockx-fee-calculator/': `<p class="lead-answer">StockX takes a <strong>${pc(SX.transaction_fee.levels[0].rate)} transaction fee at Level 1</strong> (down to ${pc(SX.transaction_fee.levels[4].rate)} at Level 5) plus <strong>${pc(SX.payment_processing.rate)} payment processing</strong>, with $5 minimums and $5 US shipping — per StockX's official seller fees page, verified ${DATE}.</p>`,
   '/ebay-spreadsheet-template/': `<p class="lead-answer">The spreadsheet computes the same stack as our calculators: <strong>${pc(ebMost)} final value fee plus ${usd(poHi)} per order</strong> on most categories, every rate linked to its official source and version-stamped — per eBay's official selling fees page, verified ${DATE}.</p>`,
+  '/amazon-fba-fee-calculator/': amznLead(AF),
 };
 /* '/' and '/ebay-fee-calculator/': lead-answer lands with the R24c copy — see header note. */
 
@@ -708,6 +881,16 @@ for (const r of routes) {
   // R20d: <!--ETCHIPS--> renders the Etsy US|UK switch on the US etsy page (unconditional — cluster live at birth)
   if (body.includes('<!--ETCHIPS-->')) {
     body = body.replace('<!--ETCHIPS-->', etsyChips('US'));
+  }
+  // strat-2026-12-07-935870aa: resolve the Amazon FBA page's data-driven markers
+  // (category/tier options, default result rows, tables, worked examples, {{A.*}} tokens)
+  // from platforms.amazon_fba BEFORE lead-answer injection, LD extraction and the gates.
+  if (r.r === '/amazon-fba-fee-calculator/') {
+    body = amznInject(body);
+    if (/<!--AMZN:[A-Z]+-->/.test(body)) {
+      console.error(`BUILD FAIL: unresolved <!--AMZN:…--> marker on ${r.r} — amznInject missed a marker`);
+      process.exit(1);
+    }
   }
   // R14c: site-wide result-area CTA copy (moyin-bridge-outline §5) — one replace,
   // takes effect on the 7 calculator pages (compare itself is worded in its own body)
@@ -839,6 +1022,7 @@ const LLMS_GROUPS = [
     ['/depop-fee-calculator/', 'Depop Fee Calculator'],
     ['/grailed-fee-calculator/', 'Grailed Fee Calculator'],
     ['/stockx-fee-calculator/', 'StockX Fee Calculator'],
+    ['/amazon-fba-fee-calculator/', 'Amazon FBA Fee Calculator'],
   ] },
   { h: 'Payments & comparisons', pages: [
     ['/paypal-fee-calculator/', 'PayPal Fee Calculator'],
