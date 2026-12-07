@@ -1,0 +1,148 @@
+<div class="crumbs"><a href="/">Home</a> › Tools › Amazon FBA Fee Calculator</div>
+  <h1>Amazon FBA Fee Calculator</h1>
+  <p class="hero-sub">The four FBA fees on one sale — referral, fulfillment, monthly storage, inbound placement — itemized line by line at the exact per-category rate, with a live eBay/Etsy comparison. Free, no account, everything computed in your browser.</p>
+  <div style="margin:10px 0 18px"><span class="page-badge">✓ Rates verified Oct 18, 2026 · v2026.11.5 — <a href="/methodology/">how we verify</a></span></div>
+
+  <section class="card calc-card" aria-label="Amazon FBA fee calculator" data-fba-calculator="amazon_fba">
+    <div class="calc-grid">
+      <div class="field"><label for="af-price">Item price (sale price)</label>
+        <input class="inp" id="af-price" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="50.00" data-in="price"></div>
+      <div class="field"><label for="af-ship">Shipping you charge the buyer <span class="hint">added to the referral base</span></label>
+        <input class="inp" id="af-ship" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="0.00" data-in="shipping"></div>
+      <div class="field span2"><label for="af-cat">Category — sets the referral fee</label>
+        <select class="inp" id="af-cat" data-in="category">
+<!--AMZN:CATOPTS-->
+        </select></div>
+      <div class="field"><label for="af-weight">Unit weight, lb <span class="hint">blank = use the size tier below</span></label>
+        <input class="inp" id="af-weight" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="0.75" data-in="weightLb"></div>
+      <div class="field"><label for="af-tier">Fulfillment size tier (no weight entered)</label>
+        <select class="inp" id="af-tier" data-in="sizeTier">
+<!--AMZN:TIEROPTS-->
+        </select></div>
+      <div class="field"><label for="af-vol">Storage volume per unit, cu ft</label>
+        <input class="inp" id="af-vol" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="0.15" data-in="volumeCuFt"></div>
+      <div class="field"><label for="af-units">Units sold per month <span class="hint">amortizes the storage line</span></label>
+        <input class="inp" id="af-units" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="30" data-in="unitsPerMonth"></div>
+      <div class="field"><label for="af-stype">Storage type</label>
+        <select class="inp" id="af-stype" data-in="storageType">
+          <option value="standard" selected>Standard-size</option>
+          <option value="oversize">Oversize</option>
+        </select></div>
+      <div class="field span2" style="display:flex; align-items:center; gap:10px; margin-bottom:0">
+        <input type="checkbox" id="af-split" data-check="split-shipment" style="width:18px;height:18px;accent-color:var(--keep)">
+        <label for="af-split" style="margin:0; font-size:13.5px">Split shipment to every fulfillment center <span class="hint">waives the inbound placement fee</span></label>
+      </div>
+      <div class="field span2" style="display:flex; align-items:center; gap:10px; margin-bottom:0">
+        <input type="checkbox" id="af-peak" data-check="peak-season" style="width:18px;height:18px;accent-color:var(--keep)">
+        <label for="af-peak" style="margin:0; font-size:13.5px">October–December peak storage rates <span class="hint">Q4 monthly storage</span></label>
+      </div>
+    </div>
+    <div class="result-card">
+      <div class="result-head">
+        <strong style="font-size:14px" data-afba-head>Results</strong>
+        <span class="chip-verify">Verified 2026-10-17 ↗</span>
+      </div>
+      <table class="fee-lines">
+        <thead><tr><th>Fee line</th><th style="width:110px">Amount</th></tr></thead>
+        <tbody data-afba-lines>
+<!--AMZN:DEFAULTROWS-->
+        </tbody>
+      </table>
+<!--AMZN:NET-->
+    </div>
+    <div class="result-card" style="margin-top:12px">
+      <div class="result-head">
+        <strong style="font-size:14px">Same sale on eBay and Etsy</strong>
+        <span class="note">recomputed live from the same price</span>
+      </div>
+      <table class="fee-lines">
+        <thead><tr><th>Platform</th><th style="width:96px">Fees</th><th style="width:96px">You keep</th></tr></thead>
+        <tbody>
+          <tr><td class="c-name">Amazon FBA — the four lines above</td><td class="c-amt" data-cmp-fees="amazon">—</td><td class="c-amt" data-cmp-keep="amazon">—</td></tr>
+          <tr><td class="c-name"><a href="/ebay-fee-calculator/">eBay</a> — final value fee + per-order fee, most categories <span class="note">no shipping label included</span></td><td class="c-amt" data-cmp-fees="ebay">—</td><td class="c-amt" data-cmp-keep="ebay">—</td></tr>
+          <tr><td class="c-name"><a href="/etsy-fee-calculator/">Etsy</a> — listing + transaction + processing <span class="note">no Offsite Ads, no label</span></td><td class="c-amt" data-cmp-fees="etsy">—</td><td class="c-amt" data-cmp-keep="etsy">—</td></tr>
+        </tbody>
+      </table>
+      <div class="fx-box" style="margin:12px 14px 14px" data-cmp-note></div>
+    </div>
+    <div class="hist-head">
+      <h3>Save &amp; compare this calculation</h3>
+      <div style="display:flex; gap:10px; flex-wrap:wrap">
+        <button class="btn" type="button" data-afba-save disabled>Save result</button>
+        <button class="btn btn-ghost" type="button" data-afba-export>Export CSV</button>
+        <button class="link-btn danger" type="button" data-afba-clear>Clear history</button>
+      </div>
+    </div>
+    <p class="hist-empty" data-afba-empty>Nothing saved yet — run a calculation and tap “Save result”. History lives in this browser only (localStorage); nothing is uploaded.</p>
+    <ul class="hist-list" data-afba-list></ul>
+    <div class="cta-compare">
+      <div><div class="t">Where should this product be listed?</div>
+      <div class="d">One input, 8 marketplaces + your own store, ranked by true payout.</div></div>
+      <a class="btn" href="/compare/">Compare platforms →</a>
+    </div>
+    <p class="errline">Fees change — <a href="#" data-waitlist-open="fee-alert">get an email when they do</a> · Found an error? <a href="mailto:contact@sellfeecalculator.com">Report it</a></p>
+  </section>
+
+  <div class="geo-answer">
+    <span class="k">Quick answer</span>
+    Amazon's referral fee runs {{A.rateLow}}–{{A.rateHigh}} by category — <strong>{{A.mostRate}} in most categories</strong>, with a {{A.minFee}} per-item minimum — and it already includes payment processing, the same way eBay's final value fee does. FBA fulfillment adds {{A.fulFrom}} and up per unit shipped, monthly storage runs {{A.stJan}} per cubic foot Jan–Sep ({{A.stOct}} in Oct–Dec, standard size), and inbound placement adds {{A.ipFrom}} and up per unit — per Amazon's official seller fee pages, verified Oct 18, 2026. <a href="{{A.srcUrl}}" target="_blank" rel="noopener">Amazon: seller fees (official) ↗</a>
+  </div>
+
+  <h2>The FBA fee stack: four charges on every sale</h2>
+  <p>FBA pricing looks complicated because Amazon splits the money across four separate charges with different bases. Read them once, in order:</p>
+  <div class="tbl-wrap"><table class="data">
+    <thead><tr><th>Fee</th><th>Rule</th><th>Base</th><th>Verified</th></tr></thead>
+    <tbody>
+      <tr><td>Referral fee</td><td>{{A.mostRate}} in most categories; {{A.rateLow}}–{{A.rateHigh}} across the table; {{A.minFee}} per-item minimum</td><td>total sales price — item price plus the shipping you charge, excluding sales tax</td><td><span class="chip-verify">2026-10-17 ↗</span></td></tr>
+      <tr><td>FBA fulfillment fee</td><td>from {{A.fulFrom}} per unit by size/weight band — enter the weight and the band picks itself</td><td>per unit shipped (pick, pack, ship)</td><td><span class="chip-verify">2026-10-17 ↗</span></td></tr>
+      <tr><td>Monthly inventory storage</td><td>{{A.stJan}}/cu ft Jan–Sep · {{A.stOct}}/cu ft Oct–Dec (standard)</td><td>volume stored, billed monthly</td><td><span class="chip-verify">2026-10-17 ↗</span></td></tr>
+      <tr><td>Inbound placement service fee</td><td>from {{A.ipFrom}} per unit — waived when you split shipments to every fulfillment center</td><td>per unit received at the fulfillment center</td><td><span class="chip-verify">2026-10-17 ↗</span></td></tr>
+    </tbody>
+  </table></div>
+  <p>There is no fifth line to hunt for: the referral fee already includes payment processing — Amazon charges sellers no separate per-order card fee, the same structure as eBay's final value fee and unlike Etsy, which bills processing on top of its transaction fee.</p>
+
+  <h2 id="referral-fees">Per-category referral fees: mostly ~15%, with real exceptions</h2>
+  <p>The question behind most searches for this page is simply “what percentage does Amazon take?” — and the honest answer is {{A.mostRate}} for most categories, inside a full table that runs {{A.rateLow}}–{{A.rateHigh}}. The two places generic calculators copy wrong are the marginal forks (several high-volume categories step down on a middle price band, then step back up) and the {{A.minFee}} per-item minimum, which binds on low-priced items where a flat percentage would compute to pennies:</p>
+<!--AMZN:CATS-->
+  <p>The calculator above carries every row of that table — pick your category and the referral line re-labels itself with the exact rate, fork and minimum where one applies.</p>
+
+  <h2 id="fulfillment-fees">FBA fulfillment fees: the band picks itself from the weight</h2>
+  <p>The fulfillment fee is the per-unit pick, pack and ship charge — a real logistics cost, not a commission. Type the unit weight into the calculator and it drops into the correct band automatically; above the heaviest modelled standard band the per-pound increment rounds partial pounds up.</p>
+<!--AMZN:FUL-->
+  <p class="note">Units heavier than the largest band shown here fall into oversize tiers — the calculator flags the estimate as a continuation rather than pretending to model oversize, consistent with <a href="/methodology/">the site methodology</a>.</p>
+
+  <h2 id="storage-fees">Monthly inventory storage: cheap most of the year, expensive in Q4</h2>
+  <p>Storage bills per cubic foot for every month inventory sits in a fulfillment center, on two calendars — January–September and the October–December peak. The calculator amortizes your stored volume across the units you sell per month, so the storage line shows per unit sold:</p>
+<!--AMZN:STORAGE-->
+  <p>Worked example: a 1-cu-ft standard product held for three off-peak months costs {{A.sto3Jan}} in storage; the same cube held through a single peak month costs {{A.sto3Q4}}. That step — roughly a {{A.stoRatio}} jump — is why Q4 inventory planning matters more than the per-unit math.</p>
+  <p>Not modelled, on purpose: long-term storage surcharges (aged inventory), removal and disposal fees, returns processing and advertising. They depend on how long stock sits and how it sells, not on the sale this page prices — <a href="/methodology/">the methodology</a> lists what every calculator here declines to model.</p>
+
+  <h2 id="vs">Amazon FBA vs eBay vs Etsy on the same sale</h2>
+  <p>Same item price, three platforms, every number computed by the same fee engine this site uses everywhere — integer cents, half-up per fee line:</p>
+<!--AMZN:COMPARE-->
+  <p>Read the bases before the totals. Amazon's referral fee already includes payment processing — like eBay's final value fee, there is no separate card fee — while Etsy bills 3% + $0.25 processing on top of its 6.5% transaction fee. The bigger asymmetry is structural: FBA's fulfillment, storage and inbound lines are <em>fulfillment costs</em> you would otherwise pay a 3PL or the post office, not marketplace commission — an eBay or Etsy order shipped to the same buyer still needs a label on top. Compare commission to commission first, then compare logistics separately; for the full ranked picture across eight marketplaces plus your own store, use <a href="/compare/">the comparison tool</a>, and for store-vs-marketplace economics see <a href="/ebay-fees-vs-shopify/">eBay fees vs Shopify</a>.</p>
+
+  <h2>Methodology and sources</h2>
+  <p>Every rate on this page comes from Amazon's official seller fee pages, captured into a versioned, dated rate library — currently <span class="num">v2026.11.5</span> — where each rule carries its own official URL and verification date. The calculator runs the same integer-cents, per-line half-up math as every calculator on this site, and the tables above are rendered from that same library at build time, so the page and the tool cannot drift apart. See <a href="/methodology/">the full methodology</a> and <a href="/changelog/">the rate changelog</a> for what changed and when.</p>
+
+  <h2>Related fee calculators</h2>
+  <p>Same engine, other platforms: the <a href="/ebay-fee-calculator/">eBay fee calculator</a> and <a href="/etsy-fee-calculator/">Etsy fee calculator</a> price marketplace sales, the <a href="/ebay-profit-calculator/">eBay profit calculator</a> adds item cost and label cost for margin math, the <a href="/shopify-fee-calculator/">Shopify fee calculator</a> prices selling from your own store, and the <a href="/paypal-fee-calculator/">PayPal fee calculator</a> covers merchant payments outside marketplaces — FBA settles by bank transfer, so PayPal never touches an FBA payout.</p>
+
+  <div class="ad-slot" data-slot="after-content"></div>
+
+  <h2>FAQ</h2>
+  <section class="faq">
+    <details open><summary>How much does Amazon FBA charge per sale?</summary><p>The referral fee is {{A.mostRate}} in most categories ({{A.minFee}} per-item minimum), plus the FBA fulfillment fee per unit. On a $50 small-standard sale the worked example above totals {{A.ex50Fees}} in fees — referral, fulfillment, inbound placement and amortized storage included — and keeps {{A.ex50Keep}}.</p></details>
+    <details><summary>What is Amazon's referral fee?</summary><p>A percentage of the total sales price — item price plus the shipping you charge, excluding sales tax — running {{A.rateLow}}–{{A.rateHigh}} across the category table, {{A.mostRate}} in most categories, with a {{A.minFee}} per-item minimum when the percentage computes to less. Several high-volume categories use marginal tiers that step down on a middle price band and back up above it.</p></details>
+    <details><summary>How much are FBA monthly storage fees?</summary><p>Charged per cubic foot per month on two calendars: standard-size storage runs {{A.stJan}} Jan–Sep and {{A.stOct}} in the October–December peak; oversize runs {{A.stOvrJan}} and {{A.stOvrOct}}. The calculator amortizes stored volume across units sold per month, so the storage line shows per unit.</p></details>
+    <details><summary>Does the referral fee include payment processing?</summary><p>Yes — Amazon charges sellers no separate per-order card or processing fee; the referral fee is the all-in commission, the same structure as eBay's final value fee. Etsy is the contrast: 6.5% transaction plus 3% + $0.25 processing.</p></details>
+    <details><summary>Is FBA cheaper than eBay or Etsy?</summary><p>It depends on the price band and on whether you would pay for fulfillment anyway. On a $50 sale this page's example shows FBA at {{A.ex50Fees}} versus {{A.ebay50}} on eBay and {{A.etsy50}} on Etsy — but the FBA figure already includes picking, packing and shipping the unit, which the marketplace figures don't. Run your own price through the calculator above and compare the keeps directly.</p></details>
+    <details><summary>Is this Amazon FBA fee calculator free?</summary><p>Yes — free, no account, no signup, no limits, and every calculation runs entirely in your browser. Results can be saved to your browser's local history or exported to CSV; nothing is uploaded.</p></details>
+    <details><summary>Are these rates current for 2026?</summary><p>Yes — every rate is captured from Amazon's official seller fee pages into a versioned, dated library and re-verified on a schedule. The badge above the calculator shows the current verification date, and <a href="/changelog/">the changelog</a> lists every change with its version.</p></details>
+  </section>
+
+  <div class="cta-compare" style="background:var(--surface); border-color:var(--line-strong)">
+    <div><div class="t" style="color:var(--ink)">Price the same product everywhere</div>
+    <div class="d">Save this calculation to history, then run the item through the eBay and Etsy calculators — your saved rows line up in one CSV export.</div></div>
+    <a class="btn btn-ghost" href="/compare/">Open the comparison →</a>
+  </div>
