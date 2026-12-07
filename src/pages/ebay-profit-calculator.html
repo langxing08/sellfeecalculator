@@ -1,6 +1,6 @@
 <div class="crumbs"><a href="/">Home</a> › Tools › eBay Profit Calculator</div>
   <h1>eBay Profit Calculator</h1>
-  <p class="hero-sub">Fee calculators stop at fees. This one goes one step further: enter what you paid for the item, and see actual profit after eBay's final value fee, per-order fee and your cost of goods.</p>
+  <p class="hero-sub">Fee calculators stop at fees. This eBay profit calculator goes one step further: enter what you paid for the item and see net profit, profit margin and your break-even price after eBay's final value fee and per-order fee — the same fee base eBay officially bills on. Cross-listing on Etsy, or paying suppliers through PayPal? The FAQ below explains how those fee stacks change the math.</p>
   <div style="margin:10px 0 18px"><span class="page-badge">✓ Rates verified Oct 18, 2026 · v2026.10.2 — <a href="/methodology/">how we verify</a></span></div>
 
   <section class="card calc-card" aria-label="Calculator" data-calculator="ebay" data-category="most" data-profit="1">
@@ -77,6 +77,21 @@
     </tbody>
   </table></div>
 
+  <h2>Profit margin and break-even price, worked out</h2>
+  <p>Two numbers sellers actually price with, both derived from the same fee base above. <strong>Profit margin</strong> is profit divided by the sale price: $46.00 profit on a $100 sale is a 46% margin. <strong>Break-even price</strong> is the lowest list price where profit is exactly zero. With a 13.6% final value fee and a $0.40 per-order fee, every extra dollar of price keeps $0.864, so break-even = (item cost + $0.40) ÷ 0.864 — for a $40 item that is $46.76; list at $46.77 or more and every sale is net-positive, fees included.</p>
+  <div class="tbl-wrap"><table class="data num">
+    <thead><tr><th>Question</th><th>Formula (most categories)</th><th>$40-cost example</th></tr></thead>
+    <tbody>
+      <tr><td>Profit</td><td>0.864 × price − $0.40 − item cost</td><td>$46.00 on a $100 sale</td></tr>
+      <tr><td>Profit margin</td><td>profit ÷ sale price</td><td>46%</td></tr>
+      <tr><td>Break-even price</th></tr><td>(item cost + $0.40) ÷ 0.864</td><td>$46.76</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note"><span class="srcline">Fee rates in the formula: <a href="https://www.ebay.com/help/selling/fees/fees?id=4822" target="_blank" rel="noopener">eBay: selling fees (official) ↗</a> · <span class="chip-verify">Verified Oct 18, 2026 ↗</span> — 0.864 = 1 − 13.6%; the $0.40 per-order fee applies to orders over $10.</span></p>
+
+  <h2>Same item on Etsy? The profit math changes shape</h2>
+  <p>eBay's final value fee already bundles payment processing — one percentage plus a per-order fee, as modeled above. Etsy bills four separate lines: $0.20 listing, 6.5% transaction, 3% + $0.25 processing, plus an Offsite Ads fee of 15% or 12% capped at $100 per sale when it applies. At low prices the fixed lines weigh heaviest; at higher prices the percentage gap decides. If you cross-list, price each platform on its own stack instead of porting the eBay profit number over — and watch Offsite Ads, which on a single sale can exceed eBay's entire fee bill.</p>
+
   <h2>Fee basics, in one table</h2>
   <p>Full category tiers and edge cases live on the <a href="/ebay-fee-calculator/">eBay fee calculator</a> page. The short version:</p>
   <div class="tbl-wrap"><table class="data num">
@@ -99,6 +114,10 @@
   <h2>FAQ</h2>
   <section class="faq">
     <details open><summary>How is profit different from payout?</summary><p>Payout is the sale minus eBay fees. Profit subtracts what you paid for the item (and any other costs you track). This calculator shows both.</p></details>
+    <details><summary>How do I calculate profit margin on an eBay sale?</summary><p>Margin is profit divided by sale price. Work it in order: payout = sale price − (13.6% × sale price + $0.40 per-order fee), then profit = payout − item cost, then margin = profit ÷ sale price. On a $100 sale with a $40 item cost: $86.00 payout, $46.00 profit, 46% margin — rates per <a href="https://www.ebay.com/help/selling/fees/fees?id=4822" target="_blank" rel="noopener">eBay's official selling fees page</a>.</p></details>
+    <details><summary>What is my break-even price on eBay?</summary><p>The lowest price where profit is exactly zero. In most categories: break-even = (item cost + $0.40) ÷ 0.864, because each extra dollar of price keeps 86.4 cents after the 13.6% fee. A $40-cost item breaks even at $46.76 — the results table above updates the margin row live as you type.</p></details>
+    <details><summary>Is this eBay profit calculator the same as an Etsy profit calculator?</summary><p>No — the fee stacks differ, so net profit differs at the same price. eBay takes one final value fee (13.6% most categories, payment processing already included) plus $0.40 per order. Etsy takes $0.20 listing + 6.5% transaction + 3% + $0.25 processing, plus Offsite Ads (15%/12%, capped $100 per sale) when they apply. Price each platform on its own fee stack rather than reusing one profit number.</p></details>
+    <details><summary>Which eBay fees does this profit calculator include?</summary><p>The final value fee at your category's rate on the total amount of the sale (item price plus shipping charged to the buyer), the $0.30/$0.40 per-order fee, and the $0.35 insertion fee once you're past 250 free listings — each line linked to its official source. Sales tax eBay collects from the buyer is pass-through money and never part of your profit.</p></details>
     <details><summary>Does this include shipping label costs?</summary><p>eBay labels you buy are deducted from your payout separately; model them by raising the item cost, or track them in the <a href="/ebay-spreadsheet-template/">spreadsheet template</a>.</p></details>
     <details><summary>Are the fee rates current?</summary><p>Yes — verified against eBay's official selling fees page, versioned v2026.10.2, verified Oct 18, 2026. Every fee line links to its source.</p></details>
     <details><summary>Is this calculator free?</summary><p>Yes — free, no account, runs entirely in your browser.</p></details>
