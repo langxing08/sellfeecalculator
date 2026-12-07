@@ -183,7 +183,7 @@ function latestVerified(f) {
 
 const routes = [
   { r: '/', body: 'home.html', title: 'eBay Fee Calculator 2026 – Category-Accurate, Source-Linked', desc: 'Calculate exact eBay seller fees by category and price tier — per-order fees, thresholds, and every rate linked to its official source. Verified Oct 2026.', nav: null, calc: true, wa: true },
-  { r: '/ebay-fee-calculator/', body: 'ebay-fee-calculator.html', title: 'eBay Seller Fee Calculator – Exact FVF by Category & Tier', desc: 'Exact final value fee for your category and price tier — including the $0.30/$0.40 per-order fee and the $2,000 / $5,000 / $1,000 thresholds others miss.', nav: 'ebay-fee-calculator', calc: true, wa: true, crumb: ['Tools', 'eBay Fee Calculator'] },
+  { r: '/ebay-fee-calculator/', body: 'ebay-fee-calculator.html', title: 'eBay Seller Fee Calculator – Exact FVF by Category & Tier', desc: 'Exact final value fee for your category and price tier — including the $0.30/$0.40 per-order fee and the $2,000 / $5,000 / $1,000 thresholds others miss.', nav: 'ebay-fee-calculator', calc: true, wa: true, crumb: ['Tools', 'eBay Fee Calculator'], lm0: '2026-12-02' },
   { r: '/ebay-profit-calculator/', body: 'ebay-profit-calculator.html', title: 'eBay Profit Calculator – Net Payout After All Fees & Costs', desc: 'See true profit after eBay fees, shipping, and item cost. Same sourced rates as our fee calculator, with margin and break-even math.', nav: null, calc: true, wa: true, crumb: ['Tools', 'eBay Profit Calculator'] },
   { r: '/etsy-fee-calculator/', body: 'etsy-fee-calculator.html', title: 'Etsy Fee Calculator – Listing, Transaction & Processing', desc: 'The full Etsy fee stack in one calculation: $0.20 listing, 6.5% transaction, 3% + $0.25 processing, and the Offsite Ads 15%/12% tiers with the $100 cap.', nav: null, calc: true, wa: true, crumb: ['Tools', 'Etsy Fee Calculator'], hreflang: 'en' },
   { r: '/etsy-fee-calculator/uk/', body: 'etsy-fee-calculator-uk.html', title: 'Etsy Fee Calculator UK – Exact Fees in £ by Category', desc: 'UK Etsy fee calculator: listing, transaction and processing fees in pounds, Offsite Ads explained, worked £ example. Free and source-linked.', nav: null, calc: true, wa: true, crumb: ['Tools', ['Etsy Fee Calculator', '/etsy-fee-calculator/'], 'UK'], hreflang: 'en-GB' },
@@ -760,7 +760,11 @@ for (const r of routes) {
   {
     const h = hash(out);
     const prev = LASTMOD_STORE[r.r];
-    LASTMOD[r.r] = prev && prev.h === h ? prev.d : BUILD_DATE;
+    /* lm0 (optional, per route): source-declared content finalization date. A brand-new
+     * route's FIRST build stamps its sitemap lastmod from lm0 instead of the wall-clock
+     * BUILD_DATE — deterministic from src/pages even when scripts/.lastmod.json (gitignored)
+     * has no prior state. Subsequent edits re-bump via the rendered-HTML hash as before. */
+    LASTMOD[r.r] = prev && prev.h === h ? prev.d : (r.lm0 || BUILD_DATE);
     LASTMOD_STORE[r.r] = { h, d: LASTMOD[r.r] };
   }
   const file = r.r === '/' ? '/index.html' : r.r + 'index.html';
