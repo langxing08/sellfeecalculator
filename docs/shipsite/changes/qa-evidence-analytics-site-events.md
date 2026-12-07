@@ -1,7 +1,7 @@
 # QA Evidence — run_qa_checks · analytics + site_events
 
 Change: chg-analytics-63ed5879 (统计装到正式站) · Task: task_06488f420cd54f5591e1 (Run run_qa_checks and record evidence)
-Snapshot under QA: pinned base commit `23a0d08d39198804a4b7f660191a485082c043bd` (change branch `shipsite/change-chg-analytics-63ed5879-v2`)
+Snapshot under QA: pinned base commit `4f6f3b03ee9c2b1bd040326715d2fb843e3f1ac5` (change branch `shipsite/change-chg-analytics-63ed5879-v3`)
 
 Method: the data-line checks below are static source inspections performed against the pinned snapshot; every quoted line is verbatim from the files at that SHA. The executed checks (`npm test`, preview build + dist grep) are run and recorded by the deterministic runtime / repository CI under the required check `shipsite-check` — per the change contract they are never self-reported here. This document records what was verified at source level and points to the runtime record for executions.
 
@@ -33,9 +33,27 @@ crypto.getRandomValues(bytes);
 const id = 'evt_' + [...bytes].map(b => b.toString(16).padStart(2, '0')).join('');
 ```
 
-Table: `migrations/0001_shipsite_events.sql` creates `shipsite_events` (id TEXT PRIMARY KEY, name, path, props, occurred_at) plus `idx_shipsite_events_name` / `idx_shipsite_events_time`, idempotent IF NOT EXISTS DDL; `DB` is the D1 binding in `wrangler.toml` (`[[d1_databases]] binding = "DB"`). Surrounding contract verified in the same handler: body-size cap, name ≤ 128 / path ≤ 2048, props ≤ 4 KB JSON, occurred_at defaults to now (ISO 8601), KV rate limit 120 / 5 min / IP (key evt:{ip}), non-POST → 405, other /api/* → 404 — the live 404 is fixed by exactly this route.
+Table: `migrations/0001_shipsite_events.sql` creates `shipsite_events` (id TEXT PRIMARY KEY, name, path, props, occurred_at) plus `idx_shipsite_events_name` / `idx_shipsite_events_time`, idempotent IF NOT EXISTS DDL; `DB` is the D1 binding in `wrangler.toml` (`[[d1_databases]] binding = "DB"`). The migration ships under `migrations/` and is applied to both preview and production D1 by the release pipeline (release-notes.md §Release steps: `npx wrangler d1 migrations apply ebay-fee-db --remote --env preview`, then `npx wrangler d1 migrations apply ebay-fee-db --remote`); the executed applies are recorded by the pipeline, never self-reported here. Surrounding contract verified in the same handler: body-size cap, name ≤ 128 / path ≤ 2048, props ≤ 4 KB JSON, occurred_at defaults to now (ISO 8601), KV rate limit 120 / 5 min / IP (key evt:{ip}), non-POST → 405, other /api/* → 404 — the live 404 is fixed by exactly this route.
 
-Client side: `window.sfcEvent` in `src/js/analytics.js` is the ONE helper POSTing `{name, path, props}` to `/api/_site/events` (sendBeacon → fetch keepalive fallback), production-host only and duplicate-guarded; page_view fires when the document is ready and key actions report at the moment they happen.
+Client side: `window.sfcEvent` in `src/js/analytics.js` is the ONE helper POSTing `{name, path, props}` to `/api/_site/events` (sendBeacon → fetch keepalive fallback), production-host only and duplicate-guarded; page_view fires when the document is ready and key actions report at the moment they happen. Verbatim data lines — the exact payload shape the route persists (`{name, path, props}`):
+
+```js
+  const EVENT_URL = '/api/_site/events';
+      const body = JSON.stringify({ name: String(name), path: location.pathname, props: p });
+      if (navigator.sendBeacon && navigator.sendBeacon(EVENT_URL, new Blob([body], { type: 'application/json' }))) return;
+      fetch(EVENT_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body, keepalive: true })
+        .catch(function () { /* route not deployed yet / offline — ignore */ });
+```
+
+page_view timing — fired once when the document (route) is ready; the plan's key events go through this same helper at their action moment, never as blanket page-load firing beyond page_view:
+
+```js
+  function firePageView() {
+    window.sfcEvent('page_view', { title: document.title, referrer: document.referrer || '' });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', firePageView);
+  else firePageView();
+```
 
 Result: **PASS**
 
@@ -77,7 +95,7 @@ if (ANALYTICS_ON) {
 const PLAUSIBLE_ORIGIN = 'https://' + new URL(siteConfig.analyticsTags.plausible.src).host;
 ```
 
-Source grep at `23a0d08d…`: the tag values (G-XE6L049MHM, zm55eqhtlu, d3292ef612e24d0e82cc609847f40b0f, plausible.shipsolo.io) have **zero occurrences** in `worker/worker.js` and `scripts/build.mjs` — they live only in `site.config.json`. The only address literals in loader/CSP code are the vendor endpoints the change contract permits (www.googletagmanager.com, *.google-analytics.com, *.clarity.ms, static.cloudflareinsights.com, cloudflareinsights.com). `src/js/analytics.js` consumes build-injected globals (`__SFC_GA4__` / `__SFC_PLAUSIBLE__` / `__SFC_PLAUSIBLE_SRC__`) populated by `scripts/build.mjs` from `site.config.json` — config-sourced as well.
+Source grep at `4f6f3b03ee9c…`: the tag values (G-XE6L049MHM, zm55eqhtlu, d3292ef612e24d0e82cc609847f40b0f, plausible.shipsolo.io) have **zero occurrences** in `worker/worker.js` and `scripts/build.mjs` — they live only in `site.config.json`. The only address literals in loader/CSP code are the vendor endpoints the change contract permits (www.googletagmanager.com, *.google-analytics.com, *.clarity.ms, static.cloudflareinsights.com, cloudflareinsights.com). `src/js/analytics.js` consumes build-injected globals (`__SFC_GA4__` / `__SFC_PLAUSIBLE__` / `__SFC_PLAUSIBLE_SRC__`) populated by `scripts/build.mjs` from `site.config.json` — config-sourced as well.
 
 Result: **PASS** — every id flows from `site.config.json` → `analyticsTags`; a later id change needs no code change.
 

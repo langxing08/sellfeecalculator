@@ -1,6 +1,6 @@
 # Release Notes — 统计装到正式站 (analytics + site_events)
 
-Change: chg-analytics-63ed5879 · Pinned base: b79157537a3a8a622a9696e048f9c0f78675592d · Risk: medium
+Change: chg-analytics-63ed5879 · Pinned base: 4f6f3b03ee9c2b1bd040326715d2fb843e3f1ac5 · Risk: medium
 
 ## What ships
 
