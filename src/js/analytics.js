@@ -1,48 +1,71 @@
-/* SellFee Calculator — analytics (GA4 + Plausible dual-send, hostname guard at load layer, A7)
- * Loads nothing and sends nothing unless location.hostname === PROD_HOST (build-injected).
- * Preview (workers.dev) stays clean: zero network requests to either analytics vendor.
+/* SellFee Calculator — owner analytics tag loader + dual-send event helper.
+ *
+ * Change 统计装到正式站: every vendor tag is driven by the site config's analyticsTags,
+ * which the build wires into each rendered page's <head> as window.__SFC_ANALYTICS_TAGS__
+ * — PRODUCTION BUILD ONLY (NEXT_PUBLIC_BUILD_ENV=production). Preview builds inject no
+ * config, so this loader loads nothing and sends nothing there. Ids are never hardcoded:
+ * the only addresses named in this file are the five vendor endpoints. Vendor bootstraps
+ * (dataLayer/gtag, clarity queue, gtm.start push) are ordinary code, never script text.
+ * The prod-host guard stays as a second layer.
  */
 (function () {
   'use strict';
   const PROD_HOST = window.__SFC_PROD_HOST__ || '';
-  const GA4_ID = window.__SFC_GA4__ || '';
-  const PLAUSIBLE_DOMAIN = window.__SFC_PLAUSIBLE__ || '';
-  const PLAUSIBLE_SRC = window.__SFC_PLAUSIBLE_SRC__ || 'https://plausible.io/js/script.js';
-  const isProd = location.hostname === PROD_HOST && !!PROD_HOST;
-  /* R18b geo split (decisions #15 ①): UK/EU + unknown visitors get cookieless
+  const TAGS = window.__SFC_ANALYTICS_TAGS__ || null;
+  const isProd = !!PROD_HOST && location.hostname === PROD_HOST;
+  /* R18b geo split (decisions #15 ①) — unchanged: UK/EU + unknown visitors get cookieless
    * Plausible ONLY; GA4 loads just for known non-EU countries. Country comes from
    * the Worker (request.cf.country -> window.__SFC_GEO__); missing => UNKNOWN => GA4 off. */
   const GEO = window.__SFC_GEO__ || '';
-  const geoRegion = typeof window.sfcGeoRegion === 'function' ? window.sfcGeoRegion(GEO) : 'UNKNOWN';
   const ga4Allowed = typeof window.sfcGeoGA4Allowed === 'function' ? window.sfcGeoGA4Allowed(GEO) : false;
+
+  function appendScript(src, attrs, useDefer) {
+    const s = document.createElement('script');
+    if (useDefer) s.defer = true; else s.async = true;
+    s.src = src;
+    if (attrs) for (const k in attrs) s.setAttribute(k, attrs[k]);
+    document.head.appendChild(s);
+  }
 
   window.sfcTrack = function (event, params) {
     if (!isProd) return;
     const p = params || {};
     try {
-      if (ga4Allowed && GA4_ID && typeof gtag === 'function') gtag('event', event, p);
-      if (PLAUSIBLE_DOMAIN && typeof window.plausible === 'function') window.plausible(event, { props: p });
+      if (TAGS && TAGS.ga4 && ga4Allowed && typeof gtag === 'function') gtag('event', event, p);
+      if (TAGS && TAGS.plausible && typeof window.plausible === 'function') window.plausible(event, { props: p });
     } catch (e) { /* analytics must never break the page */ }
   };
 
-  if (!isProd) return;
+  /* Nothing loads and nothing sends unless this is a production build on the prod host. */
+  if (!isProd || !TAGS) return;
 
-  // Load vendors only on the production host — GA4 additionally gated by geo
-  if (GA4_ID && ga4Allowed) {
-    const s = document.createElement('script');
-    s.async = true;
-    s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(GA4_ID);
-    document.head.appendChild(s);
+  /* GA4 — gtag.js, id from analyticsTags.ga4 (geo gate above still applies) */
+  if (TAGS.ga4 && ga4Allowed) {
     window.dataLayer = window.dataLayer || [];
     window.gtag = function () { window.dataLayer.push(arguments); };
     gtag('js', new Date());
-    gtag('config', GA4_ID, { anonymize_ip: true });
+    gtag('config', TAGS.ga4, { anonymize_ip: true });
+    appendScript('https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(TAGS.ga4));
   }
-  if (PLAUSIBLE_DOMAIN) {
-    const s = document.createElement('script');
-    s.defer = true;
-    s.setAttribute('data-domain', PLAUSIBLE_DOMAIN);
-    s.src = PLAUSIBLE_SRC;
-    document.head.appendChild(s);
+  /* Microsoft Clarity — queue bootstrap, id from analyticsTags.clarity */
+  if (TAGS.clarity) {
+    window.clarity = window.clarity || function () { (window.clarity.q = window.clarity.q || []).push(arguments); };
+    appendScript('https://www.clarity.ms/tag/' + encodeURIComponent(TAGS.clarity));
+  }
+  /* Google Tag Manager — dataLayer gtm.start push, container from analyticsTags.gtm */
+  if (TAGS.gtm) {
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
+    appendScript('https://www.googletagmanager.com/gtm.js?id=' + encodeURIComponent(TAGS.gtm));
+  }
+  /* Cloudflare Web Analytics — token from analyticsTags.cloudflare */
+  if (TAGS.cloudflare) {
+    appendScript('https://static.cloudflareinsights.com/beacon.min.js',
+      { 'data-cf-beacon': JSON.stringify({ token: TAGS.cloudflare }) }, true);
+  }
+  /* Plausible — src + domain read from analyticsTags.plausible (config only;
+   * no default script URL is ever written here) */
+  if (TAGS.plausible && TAGS.plausible.src && TAGS.plausible.domain) {
+    appendScript(TAGS.plausible.src, { 'data-domain': TAGS.plausible.domain }, true);
   }
 })();
