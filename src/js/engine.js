@@ -1,5 +1,5 @@
 /* SellFee Calculator — fee engine (pure, integer-cents, zero DOM)
- * Data source: data/feerates.v2026.11.1.json (R7 contract moshu-contract-v1 §3; UK/AU namespaces R17b; etsy_uk R20b)
+ * Data source: data/feerates.v2026.11.5.json (R7 contract moshu-contract-v1 §3; UK/AU R17b; etsy_uk R20b; amazon_fba strat-2026-12-07-935870aa)
  * Canonical math (contract §3.2):
  *   order_total  = price + handling + buyer shipping + sales tax
  *   net_proceeds = price + buyer shipping − seller fees (tax is pass-through)
@@ -325,6 +325,100 @@
     lines.push({ label: 'Payment processing ' + pct(geo.rate) + ' + ' + fmt(toCents(geo.fixed)) + (inp.international ? ' — international buyer' : ''), amount: hu(txnBase * geo.rate) + toCents(geo.fixed), note: 'base: full transaction incl. buyer shipping — Grailed does not publish the exact base, this is the consistent reading (disclosed assumption)', source: src(PP) });
     const feesTotal = lines.reduce((a, l) => a + l.amount, 0);
     return { lines, feesTotal, orderTotal: txnBase, netProceeds: txnBase - feesTotal };
+  };
+
+/* ===================== Amazon FBA (strat-2026-12-07-935870aa, feerate-db v2026.11.5) =====================
+ * tool_variant branch for /amazon-fba-fee-calculator/. Lines follow the official structure:
+ * referral fee (category table, ~15% most; marginal forks at $100/$15/$10 with 8% then 15%;
+ * $0.30 per-item minimum) + FBA fulfillment fee per unit (size/weight tier — weight auto-picks
+ * the tier; whole-pound round-up on the per-lb increment) + inbound placement per unit (waived
+ * on split shipment) + monthly storage (Jan–Sep / Oct–Dec peak per cu ft, amortized per unit
+ * sold). No separate payment-processing line — Amazon charges sellers no per-order card fee.
+ * Pure function, integer cents half-up per line, like every other branch. */
+  calculators.amazon_fba = function (P, inp) {
+    const price = Math.max(0, toCents(inp.price || 0));
+    const shipping = Math.max(0, toCents(inp.shipping || 0));
+    const tax = Math.max(0, toCents(inp.tax || 0));
+    const lines = [];
+
+    // Referral fee — base: total sales price (item + seller-charged shipping, excl. tax)
+    const R = P.referral_fee;
+    const cats = R.categories || {};
+    const catKey = cats[inp.category] ? inp.category : 'most';
+    const C = cats[catKey] || {};
+    const tiers = C.tiers || [{ rate: C.rate !== undefined ? C.rate : R.default_rate }];
+    const refBase = price + shipping;
+    let referral = tieredFeeCents(refBase, tiers);
+    const minRef = P.minimum_referral_fee ? toCents(P.minimum_referral_fee.fee) : 0;
+    const minApplied = referral < minRef;
+    if (minApplied) referral = minRef;
+    const headRate = tiers[0].rate;
+    const overRate = tiers.length > 1 ? tiers[tiers.length - 1].rate : null;
+    const overAbove = overRate !== null && refBase > toCents(tiers[0].up_to);
+    lines.push({
+      label: 'Referral fee — ' + pct(headRate)
+        + (overAbove ? ' + ' + pct(overRate) + ' above ' + fmt(toCents(tiers[0].up_to)) : '')
+        + ' (' + (C.label || catKey) + ')'
+        + (minApplied ? ' — ' + fmt(minRef) + ' minimum applied' : ''),
+      amount: referral,
+      note: 'base: total sales price (item + seller-charged shipping), excl. tax' + (overRate !== null ? ' — marginal tiers' : ''),
+      source: src(C, 'Amazon: referral fee (official)'),
+    });
+
+    // FBA fulfillment fee — per unit, size/weight tier (weightLb auto-picks the tier)
+    const F = P.fulfillment_fee;
+    const wRaw = Number(inp.weightLb);
+    const hasWeight = Number.isFinite(wRaw) && wRaw > 0;
+    const T = hasWeight
+      ? (F.tiers.find(t => t.up_to_lb !== undefined && wRaw <= t.up_to_lb) || F.tiers[F.tiers.length - 1])
+      : (F.tiers.find(t => t.id === inp.sizeTier) || F.tiers.find(t => t.id === F.default_tier) || F.tiers[0]);
+    let fulCents = toCents(T.fee);
+    let fulLabel = 'FBA fulfillment fee — ' + T.label;
+    let fulNote = 'per unit: pick/pack/ship';
+    if (T.per_lb_above !== undefined) {
+      if (hasWeight && wRaw > T.up_to_lb) {
+        const extraLb = Math.ceil(wRaw - T.up_to_lb);
+        fulCents += extraLb * toCents(T.per_lb_above);
+        fulLabel += ' + ' + fmt(toCents(T.per_lb_above)) + '/lb × ' + extraLb + ' lb above ' + T.up_to_lb + ' lb';
+      } else {
+        fulNote = 'weight above ' + T.up_to_lb + ' lb adds ' + fmt(toCents(T.per_lb_above)) + '/lb — enter item weight for the exact fee';
+      }
+      if (hasWeight && wRaw > 20) fulNote += ' — above 20 lb falls in oversize tiers (not modelled); continuation estimate shown';
+    }
+    lines.push({ label: fulLabel, amount: fulCents, note: fulNote, source: src(F) });
+
+    // Inbound placement — per unit, waived when the seller splits shipments to every FC
+    if (inp.inboundPlacement !== false) {
+      const IP = P.inbound_placement;
+      const bw = hasWeight ? wRaw : (T.up_to_lb !== undefined ? T.up_to_lb : 0);
+      const band = IP.tiers.find(t => t.up_to_lb === undefined || bw <= t.up_to_lb) || IP.tiers[IP.tiers.length - 1];
+      lines.push({
+        label: 'Inbound placement fee' + (band.up_to_lb !== undefined ? ' (≤ ' + band.up_to_lb + ' lb)' : ' (> 2 lb)'),
+        amount: toCents(band.fee),
+        note: IP.option_note,
+        source: src(IP),
+      });
+    }
+
+    // Monthly storage — per cu ft, peak season Oct–Dec; amortized across units sold/month
+    const S = P.monthly_storage;
+    const vol = Number(inp.volumeCuFt) || 0;
+    if (vol > 0) {
+      const st = inp.storageType === 'oversize' ? S.rates.oversize : S.rates.standard;
+      const peak = !!inp.peakSeason;
+      const rate = peak ? st.oct_dec : st.jan_sep;
+      const units = Math.max(1, Math.round(Number(inp.unitsPerMonth) || 30));
+      const perUnit = hu(toCents(vol * rate) / units);
+      lines.push({
+        label: 'Monthly storage — ' + (peak ? 'Oct–Dec peak' : 'Jan–Sep') + ' (' + inp.volumeCuFt + ' cu ft ÷ ' + units + ' units/mo)',
+        amount: perUnit,
+        note: 'amortized per unit sold; billed monthly on stored volume',
+        source: src(S),
+      });
+    }
+
+    const feesTotal = lines.reduce((a, l) => a + l.amount, 0);
+    return { lines, feesTotal, orderTotal: price + shipping + tax, netProceeds: price + shipping - feesTotal, currency: P.currency };
   };
 
 /* ===================== eBay UK / eBay AU (R17b, feerate-db v2026.11.1) =====================
