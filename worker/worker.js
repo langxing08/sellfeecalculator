@@ -26,6 +26,7 @@ const CSP_CONNECT_SRC = [
   'www.googletagmanager.com',
   '*.google-analytics.com',
   '*.clarity.ms',
+  'static.cloudflareinsights.com',
   'cloudflareinsights.com',
   PLAUSIBLE_ORIGIN,
 ].join(' ');
