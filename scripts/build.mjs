@@ -79,7 +79,7 @@ function copyAsset(kind, name) {
   assets[name] = '/assets/' + out;
   return out;
 }
-['site.css', 'main.js', 'calculator.js', 'compare.js', 'history.js', 'waitlist.js', 'analytics.js', 'engine.js', 'geo.js', 'paypal-fx.js'].forEach(f => copyAsset('js', f));
+['site.css', 'main.js', 'calculator.js', 'compare.js', 'history.js', 'waitlist.js', 'events.js', 'analytics.js', 'engine.js', 'geo.js', 'paypal-fx.js'].forEach(f => copyAsset('js', f));
 try {
   copyFileSync(path.join(ROOT, 'public', 'favicon.svg'), path.join(DIST, 'favicon.svg')); assets['favicon.svg'] = '/favicon.svg';
 } catch { }
@@ -412,6 +412,7 @@ function scripts(r) {
 ${feesInline}${engine}
 <script src="${assets['main.js']}"></script>${calc}${cmp}${hist}${fx}
 <script src="${assets['waitlist.js']}"></script>
+<script src="${assets['events.js']}"></script>
 <script src="${assets['geo.js']}"></script>
 <script src="${assets['analytics.js']}"></script>
 </body>
