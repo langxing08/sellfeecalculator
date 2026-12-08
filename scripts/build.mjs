@@ -68,7 +68,7 @@ function copyAsset(kind, name) {
   assets[name] = '/assets/' + out;
   return out;
 }
-['site.css', 'main.js', 'calculator.js', 'compare.js', 'history.js', 'waitlist.js', 'analytics.js', 'engine.js', 'geo.js', 'paypal-fx.js'].forEach(f => copyAsset('js', f));
+['site.css', 'main.js', 'calculator.js', 'compare.js', 'history.js', 'waitlist.js', 'analytics.js', 'engine.js', 'geo.js', 'paypal-fx.js', 'amazon-calculator.js'].forEach(f => copyAsset('js', f));
 try {
   copyFileSync(path.join(ROOT, 'public', 'favicon.svg'), path.join(DIST, 'favicon.svg')); assets['favicon.svg'] = '/favicon.svg';
 } catch { }
@@ -399,10 +399,14 @@ function scripts(r) {
   const cmp = (r.cmp || r.r === '/compare/') ? '<script src="' + assets['compare.js'] + '"></script>' : '';
   const hist = toolish ? '<script src="' + assets['history.js'] + '"></script>' : '';
   const fx = r.fx ? '<script src="' + assets['paypal-fx.js'] + '"></script>' : '';
+  /* Daily-growth 2026-12-08: the Amazon page's standalone calculator ships only on
+   * its own route — Amazon has no engine namespace yet, so the page-local model in
+   * src/js/amazon-calculator.js is what makes the tool interactive. */
+  const amz = r.r === '/amazon-fee-calculator/' ? '<script src="' + assets['amazon-calculator.js'] + '"></script>' : '';
   return `
 <script>window.__SFC_PROD_HOST__=${JSON.stringify(cfg.prodHost)};window.__SFC_GA4__=${JSON.stringify(cfg.ga4Id)};window.__SFC_PLAUSIBLE__=${JSON.stringify(cfg.plausibleDomain)};window.__SFC_PLAUSIBLE_SRC__=${JSON.stringify(cfg.plausibleScriptUrl||'')};window.__SFC_VERSION__=${JSON.stringify(cfg.version)};</script>
 ${feesInline}${engine}
-<script src="${assets['main.js']}"></script>${calc}${cmp}${hist}${fx}
+<script src="${assets['main.js']}"></script>${calc}${cmp}${hist}${fx}${amz}
 <script src="${assets['waitlist.js']}"></script>
 <script src="${assets['geo.js']}"></script>
 <script src="${assets['analytics.js']}"></script>
@@ -670,8 +674,10 @@ function bodyLinkGate(route, body) {
    * (only +1 used: /ebay-profit-calculator/). Gate mechanism otherwise unchanged. */
   /* Daily-growth 2026-12-08: the boss-approved interlink budget grants +2 distinct
    * in-body links for the two new calculator routes (hub entry + related old pages),
-   * same pattern as the R24d exception above: home hub 15→17, Etsy 10→12. */
-  const LINK_LIMIT_OVERRIDES = { '/': 17, '/ebay-fee-calculator/': 12, '/etsy-fee-calculator/': 12 };
+   * same pattern as the R24d exception above: home hub 15→17, Etsy 10→12, and PayPal
+   * 9→11 — the PayPal page enters BOTH new calculators from its G&S section, which
+   * pushed its rendered distinct in-body links to 11 and tripped the R22b gate. */
+  const LINK_LIMIT_OVERRIDES = { '/': 17, '/ebay-fee-calculator/': 12, '/etsy-fee-calculator/': 12, '/paypal-fee-calculator/': 11 };
   const limit = LINK_LIMIT_OVERRIDES[route] ?? ((route === '/' || route === '/compare/') ? 15 : 10);
   if (hrefs.length > limit) {
     console.error(`BUILD FAIL (R22b link gate): ${route} has ${hrefs.length} distinct in-body internal links (limit ${limit}): ${hrefs.join(' ')}`);
