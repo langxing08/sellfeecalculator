@@ -798,7 +798,10 @@ const RELATED = {
   '/etsy-fees-vs-shopify/':         ['tiktok', 'depop', 'stockx'],
   '/etsy-pricing-template/':        ['tiktok', 'whatnot', 'depop'],
   '/mercari-fee-calculator/':       ['tiktok', 'whatnot', 'stockx'],
-  '/paypal-fee-calculator/':        ['grailed', 'stockx', 'whatnot'],
+  /* strat-2026-12-07-935870aa build fix (R22b budget + r25f G2 pin 9): the FBA inbound
+   * link takes one of this page's slots — the whatnot RELATED card is trimmed; whatnot
+   * keeps seven other RELATED placements. */
+  '/paypal-fee-calculator/':        ['grailed', 'stockx'],
   '/poshmark-1099/':                ['whatnot', 'stockx', 'depop'],
   '/poshmark-fee-calculator/':      ['tiktok', 'grailed', 'stockx'],
   '/shopify-fee-calculator/':       ['tiktok', 'grailed', 'whatnot'],
@@ -814,7 +817,9 @@ const RELATED = {
   '/stockx-fee-calculator/':        ['tiktok', 'depop'],
   '/ebay-fee-calculator/uk/':       ['tiktok', 'depop'],
   '/ebay-vs-poshmark-vs-mercari/':  ['tiktok'],
-  '/etsy-fee-calculator/':          ['depop'],
+  /* strat-2026-12-07-935870aa build fix (R22b budget): the Amazon FBA inbound link fills
+   * /etsy-fee-calculator/'s full 10-link budget (r25f G2 pins it at 10) — its depop RELATED
+   * slot is given up; depop keeps five other RELATED placements. */
   '/ebay-fee-calculator/trading-cards/': ['tiktok'],
 };
 function relatedBlock(route, body) {

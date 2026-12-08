@@ -106,3 +106,15 @@ strat-2026-12-07-935870aa 的验收要点在新页自身逐项验证通过：新
 | 6 | 构建 & QA 全绿、无回归 | **BLOCKED — F-1 / F-2（`npm test` 静态预期红 6 项）；F-3 待运行时确认** |
 
 F-1/F-2 按 owner sign-off deliberate 重立基线、且 `shipsite-check`（build + test）在运行时记录为绿后，本 change 即 verified-complete。
+
+## Addendum — build repair（task_preview_repair_75d384f7876545979112_0）
+
+F-3 的条件性风险已被运行时 build 证实：`npm run build` → `node scripts/build.mjs` 在 R22b link gate 硬失败——`/etsy-fee-calculator/` 去重内链 11 > 预算 10（集成补丁 `889c423d4275` 的 FBA 入链落在一个 pre-change 恰为 10/10 的页面上，其预算含 `['depop']` RELATED 卡）；`/paypal-fee-calculator/` 同因 FBA 入链 9→10，虽不触闸门（10 ≤ 10）但击穿 r25f G2 的 pin 9。
+
+修复（全部在 `scripts/build.mjs` 的 RELATED 槽位配置内消化；不改任何 pin、预算上限或 LINK_LIMIT_OVERRIDES）：
+
+- 删除 `/etsy-fee-calculator/` 的 RELATED 槽 `['depop']` → 该页回到 10/10（gate 与 r25f pin 10 双 ✓），FBA 入链保留；depop 仍有 5 处 RELATED 落点（etsy-fees-vs-shopify / etsy-pricing-template / poshmark-1099 / whatnot / stockx），无内链孤儿。
+- `/paypal-fee-calculator/` RELATED 槽 `['grailed','stockx','whatnot']` → `['grailed','stockx']` → 该页回到 9（r25f pin ✓），FBA 入链保留；whatnot 仍有 7 处 RELATED 落点。
+- 其余 FBA 入链面不变：`/ebay-fee-calculator/`（10/12 override 预算内）、`/shopify-fee-calculator/`（恰 10/10）；FBA 页自身出链恰 10/10（DIRECT lead-answer 无锚链接，RELATED 对本页无注入）。
+
+修复后静态预期：`npm run build` 绿（validate-feerates → BUILD OK · 34 路由 sitemap · llms 27 条 · r25f G2 四个 pin 8/8/9/10 全部成立）。F-1/F-2（`tests/r24.test.mjs` / `tests/r25.test.mjs` 冻结计数基线：FAQ 29→30、sitemap 33→34、backdated 32→33、llms 26→27 + fixture）不在本修复任务 writable claims 内、未触碰——仍属上文所述的后续 deliberate 任务。
