@@ -209,6 +209,10 @@ const routes = [
   { r: '/whatnot-fee-calculator/', body: 'whatnot-fee-calculator.html', title: 'Whatnot Fee Calculator – Commission Tiers & Payout', desc: 'Whatnot fee calculator: commission by category (8% sports, 4% coins) on item price, plus 2.9% + $0.30 processing. Exact payout, verified rates.', nav: 'whatnot', calc: true, wa: true, crumb: ['Tools', 'Whatnot Fee Calculator'] },
   { r: '/depop-fee-calculator/', body: 'depop-fee-calculator.html', title: 'Depop Fee Calculator 2026 – US Seller Fees & Payout', desc: 'Depop fee calculator for US sellers: 0% selling fee, 3.3% + $0.45 payments fee, exact net payout. See how Depop compares to eBay and Poshmark.', nav: 'depop', calc: true, wa: true, crumb: ['Tools', 'Depop Fee Calculator'] },
   { r: '/stockx-fee-calculator/', body: 'stockx-fee-calculator.html', title: 'StockX Fee Calculator – Seller Fees, Levels & Payout', desc: 'StockX fee calculator: 9% Level 1 transaction fee, 3% processing, $5 shipping, $5 minimum — your exact payout at every seller level, verified 2026.', nav: 'stockx', calc: true, wa: true, crumb: ['Tools', 'StockX Fee Calculator'] },
+  /* Daily-growth 2026-12-08: two new calculators. lm0 = content finalization date,
+   * so the first build stamps the sitemap lastmod deterministically from source. */
+  { r: '/amazon-fee-calculator/', body: 'amazon-fee-calculator.html', title: 'Amazon Fee Calculator – Referral, FBA & Storage, Per Sale', desc: 'Amazon seller fee calculator: referral fee by category (~15% most), fillable FBA fulfillment and monthly storage per unit, and a standard vs Q4 peak monthly comparison — structure checked against official pages Dec 8, 2026.', nav: null, calc: true, wa: true, crumb: ['Tools', 'Amazon Fee Calculator'], lm0: '2026-12-08' },
+  { r: '/facebook-marketplace-fee-calculator/', body: 'facebook-marketplace-fee-calculator.html', title: 'Facebook Marketplace Fees Calculator – 5% Shipped, $0 Local Pickup', desc: 'Facebook Marketplace fee calculator: $0 on local pickup, 5% selling fee (flat $0.40 at $8 or less) on shipped checkout — one input, every rate sourced from the official Meta seller help pages.', nav: null, calc: true, wa: true, crumb: ['Tools', 'Facebook Marketplace Fees Calculator'], lm0: '2026-12-08' },
   { r: '/ebay-spreadsheet-template/', body: 'ebay-spreadsheet-template.html', title: 'Free eBay Spreadsheet Template – Fees, Profit & Inventory', desc: 'Free eBay fee and profit tracking spreadsheet — same sourced rates as our calculator, works in Excel and Google Sheets. Email for the download.', nav: 'ebay-spreadsheet-template', crumb: ['Resources', 'Spreadsheet Template'] },
   { r: '/methodology/', body: 'methodology.html', title: 'Fee Methodology – How We Calculate Every Rate', desc: 'Official sources only, category-level precision, versioned rate library with regression tests, and a clear list of what we don\u2019t model.', nav: 'methodology', crumb: ['Resources', 'Methodology'] },
   { r: '/changelog/', body: 'changelog.html', title: 'Fee Rate Changelog – Every Change, Versioned', desc: 'Every rate change is versioned, dated, and logged. Current library: v' + cfg.version.slice(1) + ', verified ' + verifiedAt + '.', nav: null, crumb: ['Resources', 'Fee Rate Changelog'] },
@@ -664,7 +668,10 @@ function bodyLinkGate(route, body) {
    * pages were already AT the 10-link line; the boss-approved R24b budget grants ≤2 new
    * distinct in-body links for the R24c depth backfill, so /ebay-fee-calculator/ caps at 12
    * (only +1 used: /ebay-profit-calculator/). Gate mechanism otherwise unchanged. */
-  const LINK_LIMIT_OVERRIDES = { '/ebay-fee-calculator/': 12 };
+  /* Daily-growth 2026-12-08: the boss-approved interlink budget grants +2 distinct
+   * in-body links for the two new calculator routes (hub entry + related old pages),
+   * same pattern as the R24d exception above: home hub 15→17, Etsy 10→12. */
+  const LINK_LIMIT_OVERRIDES = { '/': 17, '/ebay-fee-calculator/': 12, '/etsy-fee-calculator/': 12 };
   const limit = LINK_LIMIT_OVERRIDES[route] ?? ((route === '/' || route === '/compare/') ? 15 : 10);
   if (hrefs.length > limit) {
     console.error(`BUILD FAIL (R22b link gate): ${route} has ${hrefs.length} distinct in-body internal links (limit ${limit}): ${hrefs.join(' ')}`);
@@ -839,6 +846,8 @@ const LLMS_GROUPS = [
     ['/depop-fee-calculator/', 'Depop Fee Calculator'],
     ['/grailed-fee-calculator/', 'Grailed Fee Calculator'],
     ['/stockx-fee-calculator/', 'StockX Fee Calculator'],
+    ['/amazon-fee-calculator/', 'Amazon Fee Calculator'],
+    ['/facebook-marketplace-fee-calculator/', 'Facebook Marketplace Fees Calculator'],
   ] },
   { h: 'Payments & comparisons', pages: [
     ['/paypal-fee-calculator/', 'PayPal Fee Calculator'],
