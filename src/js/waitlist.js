@@ -15,7 +15,9 @@
     '/paypal-fee-calculator/', '/ebay-fee-calculator/uk/', '/ebay-fee-calculator/au/',
     '/ebay-vs-poshmark-vs-mercari/', '/ebay-fee-calculator/trading-cards/',
     '/etsy-1099-k/', '/poshmark-1099/', '/etsy-fee-calculator/uk/',
-    '/etsy-pricing-template/', '/ebay-store-fees/'];
+    '/etsy-pricing-template/', '/ebay-store-fees/',
+    // chg-ac95b06e86574f8a: /about/ joins the C2 source_page enum (lockstep w/ routes)
+    '/about/'];
 
   function detectSourcePage() {
     let p = location.pathname;
