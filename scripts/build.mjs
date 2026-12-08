@@ -676,8 +676,11 @@ function bodyLinkGate(route, body) {
   /* R24d (t_136704e6): route-level exception per moyin-depth-outline-v1 §0.3 — the depth
    * pages were already AT the 10-link line; the boss-approved R24b budget grants ≤2 new
    * distinct in-body links for the R24c depth backfill, so /ebay-fee-calculator/ caps at 12
-   * (only +1 used: /ebay-profit-calculator/). Gate mechanism otherwise unchanged. */
-  const LINK_LIMIT_OVERRIDES = { '/ebay-fee-calculator/': 12 };
+   * (only +1 used: /ebay-profit-calculator/). Gate mechanism otherwise unchanged.
+   * 2026-12-07 (每日增长): the hub's platform matrix gains the /ebay-profit-calculator/
+   * card — the change acceptance requires a hub → profit-calculator in-body link — so the
+   * directory budget for '/' is 16 distinct in-body links (15 + 1, hub card only). */
+  const LINK_LIMIT_OVERRIDES = { '/ebay-fee-calculator/': 12, '/': 16 };
   const limit = LINK_LIMIT_OVERRIDES[route] ?? ((route === '/' || route === '/compare/') ? 15 : 10);
   if (hrefs.length > limit) {
     console.error(`BUILD FAIL (R22b link gate): ${route} has ${hrefs.length} distinct in-body internal links (limit ${limit}): ${hrefs.join(' ')}`);
