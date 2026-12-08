@@ -16,6 +16,8 @@ binding = "ASSETS"
 directory = "./dist"
 not_found_handling = "404-page"
 html_handling = "auto-trailing-slash"
+# task_981a94a49c3343b7bf1f 核验记录：/about/ 由 dist/about/index.html 静态直出
+# （auto-trailing-slash），404 兜底仍走 404-page；配置确认无需改动
 # 无此项则静态资源直连、Worker 不跑：www 301 / 尾斜杠 / 预览 noindex 头都会变成死代码
 run_worker_first = true
 
