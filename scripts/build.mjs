@@ -225,6 +225,8 @@ const routes = [
   { r: '/changelog/', body: 'changelog.html', title: 'Fee Rate Changelog – Every Change, Versioned', desc: 'Every rate change is versioned, dated, and logged. Current library: v' + cfg.version.slice(1) + ', verified ' + verifiedAt + '.', nav: null, crumb: ['Resources', 'Fee Rate Changelog'] },
   { r: '/privacy/', body: 'privacy.html', title: 'Privacy Policy – What We Collect (Almost Nothing) and Why', desc: 'Calculations never leave your browser. Anonymous analytics plus an optional alert email — no accounts, no data selling, one email to delete. Effective Oct 18, 2026.', nav: null, crumb: ['About', 'Privacy Policy'] },
   { r: '/terms/', body: 'terms.html', title: 'Terms of Use – Estimates, Sources and Boundaries', desc: 'SellFee Calculator is an independent estimate tool: official fee pages govern, results are not tax advice, and every rate carries its source link. Effective Oct 18, 2026.', nav: null, crumb: ['About', 'Terms of Use'] },
+  /* chg-ac95b06e86574f8a: /about/ E-E-A-T trust page — maintainer, verification method, contact */
+  { r: '/about/', body: 'about.html', title: 'About & Contact – SellFee Calculator', desc: 'Who maintains SellFee Calculator, how every rate is verified against official fee pages, and how to reach us: contact@sellfeecalculator.com.', nav: null, crumb: ['About', 'About & Contact'] },
 ].concat(UKAU_LIVE ? UKAU_PAGES : []);
 /* hreflang cluster (outline §0.2): only when UK/AU live — US page is en + x-default */
 if (UKAU_LIVE) {
@@ -320,6 +322,7 @@ function header(activeNav) {
       </div>
       <a${on('ebay-1099-k')} href="/ebay-1099-k/">1099-K &amp; Taxes</a>
       <a${on('methodology')} href="/methodology/">Methodology</a>
+      <a${on('about')} href="/about/">About</a>
     </nav>
     <button class="nav-toggle" data-nav-toggle aria-label="Menu" aria-expanded="false">☰</button>
   </div>
@@ -346,6 +349,7 @@ function header(activeNav) {
     <a href="/ebay-spreadsheet-template/">Spreadsheet Template</a>
     <a href="/methodology/">Methodology</a>
     <a href="/changelog/">Fee Changes Log</a>
+    <a href="/about/">About &amp; Contact</a>
   </nav>
 </header>`;
 }
@@ -358,7 +362,7 @@ function footer() {
       <div>
         <div class="wordmark" style="margin-bottom:6px"><span class="wm-strong">SellFee</span><span class="wm-light">Calculator</span><span class="wm-dot"></span></div>
         <p class="small" style="max-width:300px">An independent calculator project. Every rate sourced from official fee pages and dated. <span class="num" data-fee-version>${cfg.version}</span></p>
-        <p class="small" style="margin-top:6px"><a href="#" data-waitlist-open="fee-alert">Get rate alerts</a> <span aria-hidden="true">·</span> <a href="mailto:contact@sellfeecalculator.com">Report an error</a></p>
+        <p class="small" style="margin-top:6px"><a href="mailto:contact@sellfeecalculator.com?subject=Rate%20change%20alerts" data-waitlist-open="fee-alert">Get rate alerts</a> <span aria-hidden="true">·</span> <a href="mailto:contact@sellfeecalculator.com">Report an error</a></p>
       </div>
       <div><h5>Tools</h5>
         <a href="/ebay-fee-calculator/">eBay Fee Calculator</a><a href="/ebay-profit-calculator/">eBay Profit</a><a href="/etsy-fee-calculator/">Etsy</a><a href="/poshmark-fee-calculator/">Poshmark</a><a href="/mercari-fee-calculator/">Mercari</a><a href="/ebay-paypal-fee-calculator/">eBay + PayPal</a><a href="/paypal-fee-calculator/">PayPal alone</a><a href="/shopify-fee-calculator/">Shopify</a><a href="/compare/">Compare (8 marketplaces + your store)</a>
@@ -367,7 +371,7 @@ function footer() {
         <a href="/ebay-fees-vs-own-website/">eBay vs your own website</a><a href="/ebay-fees-vs-shopify/">eBay vs Shopify fees</a><a href="/etsy-fees-vs-shopify/">Etsy vs Shopify fees</a><a href="/ebay-1099-k/">eBay 1099-K</a><a href="/ebay-spreadsheet-template/">Spreadsheet template</a><a href="/methodology/">Methodology</a><a href="/changelog/">Fee changes log</a>
       </div>
       <div><h5>Legal &amp; Policies</h5>
-        <a href="/privacy/">Privacy Policy</a><a href="/terms/">Terms of Use</a><a href="/affiliate-disclosure/">Affiliate Disclosure</a>
+        <a href="/about/">About &amp; Contact</a><a href="/privacy/">Privacy Policy</a><a href="/terms/">Terms of Use</a><a href="/affiliate-disclosure/">Affiliate Disclosure</a>
       </div>
     </div>
     <div class="foot-bottom">
@@ -688,6 +692,12 @@ function bodyLinkGate(route, body) {
   }
 }
 
+/* r24 Q-1 (chg-ac95b06e86574f8a): waitlist anchors never ship dead — every
+ * href="#" data-waitlist-open anchor is rewritten at build time to the mailto
+ * fallback (JS opens the signup modal; without JS the link still works as email). */
+const MAILTO_ALERTS = 'mailto:contact@sellfeecalculator.com?subject=Rate%20change%20alerts';
+const fixWaitlistHref = b => b.replace(/href="#"([^>]*data-waitlist-open=)/g, 'href="' + MAILTO_ALERTS + '"$1');
+
 for (const r of routes) {
   let body = readFileSync(path.join(ROOT, 'src/pages', r.body), 'utf8');
   // Normalize hardcoded literals in page bodies to build tokens FIRST (single
@@ -713,6 +723,8 @@ for (const r of routes) {
     .replace(/\{\{VERSION\}\}/g, cfg.version)
     .replace(/\{\{VERIFIED_AT\}\}/g, verifiedAt)
     .replace(/\{\{VERIFIED_PRETTY\}\}/g, prettyDate(verifiedAt));
+  // r24 Q-1 (chg-ac95b06e86574f8a): site-wide dead-link purge on waitlist anchors
+  body = fixWaitlistHref(body);
   // R18b country-variant gating: strip or activate <!--UKAU-ON-->…<!--UKAU-OFF--> blocks;
   // <!--GEOCHIPS--> marker (US ebay page) renders the US|UK|AU switch only when live.
   body = UKAU_LIVE
@@ -796,7 +808,7 @@ function prettyDate(iso) {
 
 /* ---------- 404 ---------- */
 {
-  const body404 = readFileSync(path.join(ROOT, 'src/pages/404.html'), 'utf8');
+  const body404 = fixWaitlistHref(readFileSync(path.join(ROOT, 'src/pages/404.html'), 'utf8'));
   const out = head({ r: '/404/', title: 'Page not found – ' + cfg.siteName, desc: 'The page you were looking for does not exist.' })
     .replace('<meta name="robots" content="index,follow">', '<meta name="robots" content="noindex,follow">')
     + header(null) + '<main class="wrap">' + body404 + '</main>' + footer() + scripts({ calc: false, r: '/404/' });
@@ -805,7 +817,7 @@ function prettyDate(iso) {
 
 /* ---------- affiliate disclosure (legal-style page, real route) ---------- */
 {
-  const bodyAff = readFileSync(path.join(ROOT, 'src/pages/affiliate-disclosure.html'), 'utf8');
+  const bodyAff = fixWaitlistHref(readFileSync(path.join(ROOT, 'src/pages/affiliate-disclosure.html'), 'utf8'));
   /* R24d (T-3, moyin-seo-geo-audit-v1): thin legal-style page — real crawlable route
    * (red line: legal pages are real routes, never a SPA fallback) but noindex,follow
    * so it never competes with calculator pages in search. */
@@ -872,6 +884,7 @@ const LLMS_GROUPS = [
   { h: 'Trust', pages: [
     ['/methodology/', 'Methodology'],
     ['/changelog/', 'Changelog'],
+    ['/about/', 'About & Contact'],
   ] },
 ];
 /* Deliberately not listed (mirrors the live R24d draft口径): the homepage (llms.txt

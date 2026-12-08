@@ -101,7 +101,7 @@ test('R24d ⑹: llms.txt ships at dist root, outside the sitemap', () => {
   assert.ok(existsSync(path.join(DIST, 'llms.txt')));
   const sm = readFileSync(path.join(DIST, 'sitemap.xml'), 'utf8');
   assert.ok(!sm.includes('llms'), 'llms.txt must not be a sitemap URL');
-  assert.equal(sm.match(/<url>/g).length, 33);
+  assert.equal(sm.match(/<url>/g).length, 34);
 });
 
 test('R24d T-3: affiliate disclosure is a real route but noindex', () => {
@@ -136,7 +136,7 @@ test('R24d T-2: sitemap lastmod is content-hash coupled (two-build semantics)', 
     fs.writeFileSync(g, orig); // revert — hash matches the 2026-01-01-era content? no: store now has today for grailed
     build();
     const sm4 = readFileSync(path.join(proj, 'dist', 'sitemap.xml'), 'utf8');
-    assert.equal(sm4.match(/<lastmod>2026-01-01<\/lastmod>/g).length, 32, 'other 32 routes stay backdated');
+    assert.equal(sm4.match(/<lastmod>2026-01-01<\/lastmod>/g).length, 33, 'other 33 routes stay backdated');
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }
@@ -161,4 +161,59 @@ test('R24d card: R24c depth numbers render on /ebay-fee-calculator/ (15.63 / 12.
   assert.ok(t.includes('$15.63'));
   assert.ok(t.includes('$1,032.15'));
   assert.ok(t.includes('$12.00'));
+});
+
+/* ---------- r24 Q-1…Q-4 (chg-ac95b06e86574f8a): dead-link purge + /about/ integrity ---------- */
+
+const stripScripts = t => t.replace(/<script\b[\s\S]*?<\/script>/gi, ' ');
+const deadLinks = t => (stripScripts(t).match(/href="#"/g) || []).length;
+
+test('Q-1: every data-waitlist-open anchor site-wide carries a real href (mailto or in-site), never href="#"', () => {
+  for (const p of pages) {
+    const t = stripScripts(readFileSync(p, 'utf8'));
+    for (const m of t.matchAll(/<a\s[^>]*data-waitlist-open=[^>]*>/g)) {
+      const href = (m[0].match(/href="([^"]*)"/) || [])[1];
+      assert.ok(href !== undefined, `${p}: waitlist anchor without href`);
+      assert.notEqual(href, '#', `${p}: waitlist anchor is a dead href="#"`);
+      assert.match(href, /^(mailto:|\/)/, `${p}: waitlist anchor href must be mailto: or in-site (/)`);
+    }
+  }
+});
+
+test('Q-2: zero dead href="#" in visible HTML on home + every route page — /ebay-1099-k/ sponsored placeholders (≤2) are the only documented exception', () => {
+  for (const p of pages) {
+    if (p.endsWith('404.html')) continue; // utility page, outside the change's scan scope
+    const n = deadLinks(readFileSync(p, 'utf8'));
+    if (p.includes('ebay-1099-k')) {
+      assert.ok(n <= 2, `/ebay-1099-k/: ${n} href="#" — only the two documented sponsored placeholders may remain (qa-report chg-ac95b06e86574f8a)`);
+    } else {
+      assert.equal(n, 0, `${p}: ${n} dead href="#" in visible HTML`);
+    }
+  }
+});
+
+test('Q-3: /about/ — route artifact with canonical, meta description, robots index,follow, and all three nav entries', () => {
+  const t = readFileSync(pageFor('/about/'), 'utf8');
+  assert.ok(t.includes('<link rel="canonical" href="https://sellfeecalculator.com/about/">'), 'canonical');
+  const desc = (t.match(/<meta name="description" content="([^"]*)">/) || [])[1];
+  assert.ok(desc && desc.length >= 50, 'meta description present');
+  assert.ok(t.includes('<meta name="robots" content="index,follow">'), 'robots index,follow');
+  const mainNav = t.slice(t.indexOf('<nav class="main-nav"'), t.indexOf('</nav>'));
+  const mobileNav = t.slice(t.indexOf('<nav class="mobile-nav"'));
+  const footer = t.slice(t.indexOf('<footer'));
+  assert.ok(mainNav.includes('href="/about/"'), 'main nav entry');
+  assert.ok(mobileNav.includes('href="/about/"'), 'mobile nav entry');
+  assert.ok(footer.includes('href="/about/"'), 'footer entry');
+  assert.ok((t.match(/href="\/about\/"/g) || []).length >= 3, 'three nav entry points');
+  assert.ok(t.includes('href="/methodology/"'), 'verification method link');
+  assert.ok(t.includes('mailto:contact@sellfeecalculator.com'), 'contact email');
+});
+
+test('Q-4: sitemap 34 URLs including /about/; llms.txt 27 entries including /about/', () => {
+  const sm = readFileSync(path.join(DIST, 'sitemap.xml'), 'utf8');
+  assert.equal(sm.match(/<url>/g).length, 34);
+  assert.ok(sm.includes('<loc>https://sellfeecalculator.com/about/</loc>'), 'sitemap must include /about/');
+  const llms = readFileSync(path.join(DIST, 'llms.txt'), 'utf8');
+  assert.equal((llms.match(/^- \[/gm) || []).length, 27);
+  assert.ok(llms.includes('(https://sellfeecalculator.com/about/):'), 'llms.txt must include /about/');
 });
