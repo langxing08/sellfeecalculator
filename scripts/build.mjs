@@ -14,6 +14,17 @@ const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const STRICT = process.argv.includes('--strict');
 const cfg = JSON.parse(readFileSync(path.join(ROOT, 'site.config.json'), 'utf8'));
 
+/* ---------- owner analytics tags (Change 统计装到正式站) ----------
+ * Single source of analytics ids: site.config.json analyticsTags (Shipsite keeps it
+ * current from the owner's settings — an id change needs no code). The map is wired
+ * into every rendered page's <head> as window.__SFC_ANALYTICS_TAGS__ — PRODUCTION
+ * BUILD ONLY (NEXT_PUBLIC_BUILD_ENV=production); preview builds emit no analytics
+ * tags at all. src/js/analytics.js turns the keys into the five vendor tags on the
+ * prod host; ids are never hardcoded in code. */
+const PROD_BUILD = process.env.NEXT_PUBLIC_BUILD_ENV === 'production';
+const ANALYTICS_TAGS = PROD_BUILD && cfg.analyticsTags ? cfg.analyticsTags : null;
+const tagsJson = o => JSON.stringify(o).replace(/</g, '\\u003c');
+
 /* ---------- fees data: version lock ---------- */
 const dataDir = path.join(ROOT, 'data');
 const candidates = readdirSync(dataDir).filter(f => /^feerates\..+\.json$/.test(f) && !f.includes('SCAFFOLD'));
@@ -68,7 +79,7 @@ function copyAsset(kind, name) {
   assets[name] = '/assets/' + out;
   return out;
 }
-['site.css', 'main.js', 'calculator.js', 'compare.js', 'history.js', 'waitlist.js', 'analytics.js', 'engine.js', 'geo.js', 'paypal-fx.js'].forEach(f => copyAsset('js', f));
+['site.css', 'main.js', 'calculator.js', 'compare.js', 'history.js', 'waitlist.js', 'events.js', 'analytics.js', 'engine.js', 'geo.js', 'paypal-fx.js'].forEach(f => copyAsset('js', f));
 try {
   copyFileSync(path.join(ROOT, 'public', 'favicon.svg'), path.join(DIST, 'favicon.svg')); assets['favicon.svg'] = '/favicon.svg';
 } catch { }
@@ -273,6 +284,7 @@ ${og}
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="${assets['site.css']}">
+${ANALYTICS_TAGS ? '<script>window.__SFC_ANALYTICS_TAGS__=' + tagsJson(ANALYTICS_TAGS) + ';</script>\n' : ''}
 </head>
 <body data-page="${r.r === '/' ? 'home' : r.r.replace(/\//g, '').replace(/\/$/, '')}">`;
 }
@@ -396,10 +408,11 @@ function scripts(r) {
   const hist = toolish ? '<script src="' + assets['history.js'] + '"></script>' : '';
   const fx = r.fx ? '<script src="' + assets['paypal-fx.js'] + '"></script>' : '';
   return `
-<script>window.__SFC_PROD_HOST__=${JSON.stringify(cfg.prodHost)};window.__SFC_GA4__=${JSON.stringify(cfg.ga4Id)};window.__SFC_PLAUSIBLE__=${JSON.stringify(cfg.plausibleDomain)};window.__SFC_PLAUSIBLE_SRC__=${JSON.stringify(cfg.plausibleScriptUrl||'')};window.__SFC_VERSION__=${JSON.stringify(cfg.version)};</script>
+<script>window.__SFC_PROD_HOST__=${JSON.stringify(cfg.prodHost)};window.__SFC_VERSION__=${JSON.stringify(cfg.version)};</script>
 ${feesInline}${engine}
 <script src="${assets['main.js']}"></script>${calc}${cmp}${hist}${fx}
 <script src="${assets['waitlist.js']}"></script>
+<script src="${assets['events.js']}"></script>
 <script src="${assets['geo.js']}"></script>
 <script src="${assets['analytics.js']}"></script>
 </body>

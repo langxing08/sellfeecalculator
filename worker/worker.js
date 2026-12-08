@@ -17,6 +17,33 @@ const FEATURE_WHITELIST = new Set(['fee-alert', 'template-download', 'etsy-prici
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const MAX_BODY = 8 * 1024;
 
+// Production CSP (Change 统计装到正式站 §1) — allow the owner analytics tag hosts:
+// www.googletagmanager.com (gtag.js + GTM), *.google-analytics.com (GA4 beacons),
+// *.clarity.ms (Clarity), static.cloudflareinsights.com + cloudflareinsights.com
+// (Cloudflare Web Analytics script + ingest) and the Plausible script host — keep
+// the Plausible entry in lockstep with site.config.json analyticsTags.plausible.src.
+// 'unsafe-inline' is required: the build ships inline JSON-LD / __FEES__ /
+// __SFC_GEO__ / __SFC_ANALYTICS_TAGS__ scripts and inline style attributes.
+const ANALYTICS_CSP_HOSTS = {
+  script: 'https://www.googletagmanager.com https://*.google-analytics.com https://*.clarity.ms https://static.cloudflareinsights.com https://plausible.shipsolo.io',
+  connect: 'https://www.googletagmanager.com https://*.google-analytics.com https://*.clarity.ms https://cloudflareinsights.com https://plausible.shipsolo.io',
+  img: 'https://www.googletagmanager.com https://*.google-analytics.com https://*.clarity.ms https://static.cloudflareinsights.com https://plausible.shipsolo.io',
+  frame: 'https://www.googletagmanager.com',
+};
+const CSP = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline' " + ANALYTICS_CSP_HOSTS.script,
+  "connect-src 'self' " + ANALYTICS_CSP_HOSTS.connect,
+  "img-src 'self' data: " + ANALYTICS_CSP_HOSTS.img,
+  "frame-src " + ANALYTICS_CSP_HOSTS.frame,
+  "style-src 'self' 'unsafe-inline'",
+  "font-src 'self' data:",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+].join('; ');
+const MAX_EVENT_BODY = 4 * 1024; // site events: name + path + small props JSON only
+
 async function sha256Hex(s) {
   const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
   return [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, '0')).join('');
@@ -46,6 +73,10 @@ export default {
       if (request.method !== 'POST') return j({ ok: false, error: 'method_not_allowed' }, 405, { Allow: 'POST' });
       return handleWaitlist(request, env);
     }
+    if (url.pathname === '/api/_site/events') {
+      if (request.method !== 'POST') return j({ ok: false, error: 'method_not_allowed' }, 405, { Allow: 'POST' });
+      return handleSiteEvent(request, env);
+    }
     if (url.pathname.startsWith('/api/')) {
       return j({ error: 'not_found' }, 404);
     }
@@ -73,6 +104,8 @@ export default {
       const out = new Response(html, res);
       if (headers.has('X-Robots-Tag')) out.headers.set('X-Robots-Tag', headers.get('X-Robots-Tag'));
       out.headers.set('X-SFC-Geo', country || 'unknown');
+      // Production CSP — analytics tag hosts (Change 统计装到正式站 §1); *.workers.dev preview untouched.
+      if (!isWorkersDev) out.headers.set('Content-Security-Policy', CSP);
       return out;
     }
     if (res && headers.has('X-Robots-Tag')) {
@@ -132,4 +165,44 @@ async function handleWaitlist(request, env) {
     return j({ ok: false, error: 'internal' }, 500);
   }
   return j({ ok: true }, 200);
+}
+
+// POST /api/_site/events — the site's event record (Change 统计装到正式站 §2,
+// owner-accounts.md "Events"): one row per reported event in shipsite_events
+// (id 'evt_' + 16 hex, name, path, props JSON, occurred_at ISO — the moment it happened).
+async function handleSiteEvent(request, env) {
+  const len = parseInt(request.headers.get('Content-Length') || '0', 10);
+  if (len > MAX_EVENT_BODY) return j({ ok: false, error: 'invalid_payload' }, 400);
+
+  let body;
+  try { body = await request.json(); } catch { return j({ ok: false, error: 'invalid_payload' }, 400); }
+  if (!body || typeof body !== 'object' || JSON.stringify(body).length > MAX_EVENT_BODY) {
+    return j({ ok: false, error: 'invalid_payload' }, 400);
+  }
+
+  const name = String(body.name || '').trim();
+  if (!/^[a-z0-9_]{1,64}$/i.test(name)) return j({ ok: false, error: 'invalid_name' }, 400);
+
+  let path = String(body.path || '/').trim() || '/';
+  if (!path.startsWith('/')) path = '/' + path;
+  if (path.length > 512) path = path.slice(0, 512);
+
+  let props = null;
+  if (body.props && typeof body.props === 'object' && !Array.isArray(body.props)) {
+    const s = JSON.stringify(body.props);
+    if (s.length <= 2048) props = s;
+  }
+
+  const bytes = crypto.getRandomValues(new Uint8Array(8)); // 8 bytes → 16 hex chars
+  const id = 'evt_' + [...bytes].map(b => b.toString(16).padStart(2, '0')).join('');
+  const occurredAt = new Date().toISOString();
+
+  try {
+    await env.DB.prepare(
+      `INSERT INTO shipsite_events (id, name, path, props, occurred_at) VALUES (?1, ?2, ?3, ?4, ?5)`
+    ).bind(id, name, path, props, occurredAt).run();
+  } catch (e) {
+    return j({ ok: false, error: 'internal' }, 500);
+  }
+  return j({ ok: true, id }, 200);
 }
