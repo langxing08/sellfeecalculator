@@ -572,9 +572,74 @@
     });
   }
 
+  /* ===================== Amazon FBA (feerate-db v2026.11.5 · /amazon-fba-fee-calculator/) =====================
+   * Per-order FBA seller cost stack, US standard size (≤ 20 lb), integer-cents half-up per line:
+   *   referral fee      — category fork (most 15% / consumer electronics 8% / jewelry 20%),
+   *                       base = total sales price (item + seller-charged shipping; Amazon-collected
+   *                       tax excluded), $0.30 per item minimum × units
+   *   fulfillment fee   — per-unit weight bands: ≤ 1 lb $3.06 · 1–2 lb $3.39 · > 2 lb $3.67
+   *                       + $0.34 per lb above the first 2 lb
+   *   inbound placement — $0.29 per unit standard size (AMP single-location plans pay $0, not modelled)
+   *   monthly storage   — optional estimate: $/cu ft season rate (Jan–Sep vs Oct–Dec) × storageCuFt
+   * net_proceeds = item price + seller-charged shipping − seller fees. Weight > 20 lb throws:
+   * oversize fulfillment tiers are recorded as not_modelled in feerates (official rate card only). */
+  calculators.amazon_fba = function (P, inp) {
+    const price = toCents(inp.price || 0), shipping = toCents(inp.shipping || 0);
+    const units = Math.max(1, Math.round(Number(inp.units) || 1));
+    const saleBase = price + shipping; // referral base: item + seller-charged shipping (Amazon tax pass-through excluded)
+    const lines = [];
+
+    const catKey = P.referral_fee.categories[inp.category] ? inp.category : 'most';
+    const cat = P.referral_fee.categories[catKey];
+    const rawRef = hu(saleBase * cat.rate);
+    const minEach = toCents(P.referral_fee.minimum_fee);
+    const minRef = minEach * units;
+    lines.push({
+      label: 'Referral fee — ' + cat.label + ' ' + pct(cat.rate) + (rawRef < minRef ? ' — ' + fmt(minEach) + '/item minimum' + (units > 1 ? ' × ' + units : '') + ' applied' : ''),
+      amount: Math.max(rawRef, minRef),
+      note: 'base: total sales price (item + seller-charged shipping; Amazon-collected sales tax excluded)',
+      source: src(cat, 'Amazon: selling on Amazon fee schedule (official)')
+    });
+
+    const w = Number(inp.weightLb) > 0 ? Number(inp.weightLb) : 1;
+    if (w > 20) throw new Error('amazon_fba: ' + w + ' lb exceeds the modelled standard-size ceiling (20 lb) — oversize fulfillment tiers are not modelled (feerates not_modelled)');
+    const T = P.fulfillment_fee.tiers;
+    const t = T.find(x => x.up_to_lb !== undefined && w <= x.up_to_lb) || T[T.length - 1];
+    const fulfillUnit = toCents(t.fee) + (t.per_lb_above !== undefined ? hu(Math.max(0, w - t.per_lb_above) * t.per_lb_fee * 100) : 0);
+    lines.push({
+      label: 'FBA fulfillment fee ' + fmt(fulfillUnit) + (units > 1 ? ' × ' + units : '') + ' (' + t.label + ')',
+      amount: fulfillUnit * units,
+      note: 'base: per unit, US standard size — pick/pack/ship',
+      source: src(P.fulfillment_fee, 'Amazon: FBA features and fees (official)')
+    });
+
+    const place = P.inbound_placement_fee.tiers.find(x => x.id === 'standard') || P.inbound_placement_fee.tiers[0];
+    lines.push({
+      label: 'Inbound placement service fee ' + fmt(toCents(place.fee)) + (units > 1 ? ' × ' + units : ''),
+      amount: toCents(place.fee) * units,
+      note: 'per unit, standard size — $0 when a single-location AMP-eligible inbound plan is used',
+      source: src(P.inbound_placement_fee, 'Amazon: FBA inbound placement service fee (official)')
+    });
+
+    if (Number(inp.storageCuFt) > 0) {
+      const season = inp.storageSeason === 'oct_dec' ? 'october_december' : 'january_september';
+      const rate = P.monthly_storage_fee.standard_size[season];
+      lines.push({
+        label: 'Monthly storage ' + fmt(toCents(rate)) + '/cu ft × ' + Number(inp.storageCuFt) + ' cu ft (standard, ' + (season === 'october_december' ? 'Oct–Dec' : 'Jan–Sep') + ')',
+        amount: hu(Number(inp.storageCuFt) * rate * 100),
+        note: 'monthly inventory storage estimate — billed monthly by cubic foot',
+        source: src(P.monthly_storage_fee, 'Amazon: monthly inventory storage fee (official)')
+      });
+    }
+
+    const feesTotal = lines.reduce((a, l) => a + l.amount, 0);
+    return { lines, feesTotal, orderTotal: saleBase, netProceeds: saleBase - feesTotal };
+  };
+
   /* ===================== public API ===================== */
   function calc(platform, FEES, inputs) {
-    const P = FEES.platforms[platform];
+    // hyphenated aliases (e.g. 'amazon-fba') resolve to the underscore platform key
+    const P = FEES.platforms[platform] || FEES.platforms[String(platform).replace(/-/g, '_')];
     if (!P) throw new Error('unknown platform: ' + platform);
     const r = calculators[platform](P, inputs || {});
     r.fmt = { fees: fmt(r.feesTotal), net: fmt(r.netProceeds), total: fmt(r.orderTotal) };
