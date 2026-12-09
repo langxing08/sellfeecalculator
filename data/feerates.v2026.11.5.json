@@ -60,7 +60,7 @@
     {
       "date": "2026-11-19",
       "version": "v2026.11.5",
-      "changes": "R25e data corrections (R25a review P-2/P-3); no rate values changed. (1) paypal micropayments note corrected: breakeven vs. standard card (2.99%+$0.49) is $20.00 — the ~$26.67 figure is the breakeven vs. PayPal Checkout (3.49%+$0.49); the note now states both with explicit comparands. The official merchant-fees PDF (2026-05-14 edition) publishes no breakeven figure — $26.67 was an unattributed in-house annotation (PDF re-verified 2026-11-19). (2) mercari selling_fee note date corrected 2026-01-06 → 2025-01-06: official articles 169 and 2517 both date the fee restructure (flat 10% selling fee + 3.6% buyer protection, buyer-paid 2.9%+$0.50 payment processing and ACH cash-out fee both abolished) January 6, 2025; payment_processing note re-attributed accordingly (Instant Pay $3/cash-out still applies, not modelled). Mercari sources re-verified 2026-11-19 (article 169 page stamp 10/23/2026). Site copy — 'new 2025 structure' on home/compare/mercari pages and the engine label — confirmed accurate as-is, no copy change."
+      "changes": "R25e data corrections (R25a review P-2/P-3); no rate values changed. (1) paypal micropayments note corrected: breakeven vs. standard card (2.99%+$0.49) is $20.00 — the ~$26.67 figure is the breakeven vs. PayPal Checkout (3.49%+$0.49); the note now states both with explicit comparands. The official merchant-fees PDF (2026-05-14 edition) publishes no breakeven figure — $26.67 was an unattributed in-house annotation (PDF re-verified 2026-11-19). (2) mercari selling_fee note date corrected 2026-01-06 → 2025-01-06: official articles 169 and 2517 both date the fee restructure (flat 10% selling fee + 3.6% buyer protection, buyer-paid 2.9%+$0.50 payment processing and ACH cash-out fee both abolished) January 6, 2025; payment_processing note re-attributed accordingly (Instant Pay $3/cash-out still applies, not modelled). Mercari sources re-verified 2026-11-19 (article 169 page stamp 10/23/2026). Site copy — 'new 2025 structure' on home/compare/mercari pages and the engine label — confirmed accurate as-is, no copy change. R26a additive follow-up (2026-12-07, schema_version unchanged — site.config.json pins the production version): added platforms.amazon_fba (US) for /amazon-fba-fee-calculator/ — referral fee 15% default (8% consumer electronics / 20% jewelry forks, $0.30/item minimum), FBA fulfillment fee standard-size weight bands ($3.06 ≤1 lb / $3.39 1–2 lb / $3.67 + $0.34 per lb above 2 lb, ≤ 20 lb), inbound placement service fee $0.29 standard / $1.30 oversize, monthly storage $0.78/$2.40 standard and $0.56/$1.40 oversize (Jan–Sep / Oct–Dec). Engine branch calculators.amazon_fba + tests/fba-engine.test.mjs. No existing rate values changed."
     }
   ],
   "platforms": {
@@ -3323,6 +3323,128 @@
         "promotional commission rates (unpublished)",
         "Grailed Label cost (seller logistics cost, not a Grailed fee)",
         "payout timing"
+      ]
+    },
+    "amazon_fba": {
+      "name": "Amazon FBA",
+      "country": "US",
+      "currency": "USD",
+      "official_url": "https://sell.amazon.com/pricing",
+      "verified_date": "2026-12-07",
+      "note": "Amazon FBA US seller cost stack for /amazon-fba-fee-calculator/ (strat-2026-12-07-935870aa): referral fee with category forks + $0.30/item minimum, FBA fulfillment fee (standard-size weight bands), inbound placement service fee, monthly inventory storage (Jan-Sep / Oct-Dec). Engine scope: standard size up to 20 lb.",
+      "referral_fee": {
+        "base": "total sales price: item price + seller-charged shipping + gift wrap (excludes Amazon-collected sales tax)",
+        "default_rate": 0.15,
+        "minimum_fee": 0.3,
+        "minimum_fee_note": "$0.30 per item minimum applies when the percentage fee computes lower",
+        "categories": {
+          "most": {
+            "label": "Most categories",
+            "default": true,
+            "rate": 0.15,
+            "source": {
+              "official_url": "https://sell.amazon.com/pricing",
+              "verified_date": "2026-12-07"
+            }
+          },
+          "consumer_electronics": {
+            "label": "Consumer Electronics",
+            "rate": 0.08,
+            "source": {
+              "official_url": "https://sell.amazon.com/pricing",
+              "verified_date": "2026-12-07"
+            }
+          },
+          "jewelry": {
+            "label": "Jewelry",
+            "rate": 0.2,
+            "source": {
+              "official_url": "https://sell.amazon.com/pricing",
+              "verified_date": "2026-12-07"
+            }
+          }
+        },
+        "note": "Three representative forks of the official ~40-row category table (most 15% / consumer electronics 8% / jewelry 20%); the full table lives on the official fee-schedule page — extend categories from that page only, never estimate.",
+        "source": {
+          "official_url": "https://sell.amazon.com/pricing",
+          "verified_date": "2026-12-07"
+        }
+      },
+      "fulfillment_fee": {
+        "base": "per unit, US domestic, standard size, by unit weight band; above 2 lb the base plus $0.34 per additional lb applies (up to the 20 lb standard-size ceiling)",
+        "tiers": [
+          {
+            "id": "std_le_1lb",
+            "label": "Standard size ≤ 1 lb",
+            "up_to_lb": 1,
+            "fee": 3.06
+          },
+          {
+            "id": "std_1_2lb",
+            "label": "Standard size 1–2 lb",
+            "up_to_lb": 2,
+            "fee": 3.39
+          },
+          {
+            "id": "std_gt_2lb",
+            "label": "Standard size above 2 lb",
+            "fee": 3.67,
+            "per_lb_above": 2,
+            "per_lb_fee": 0.34
+          }
+        ],
+        "source": {
+          "official_url": "https://sell.amazon.com/pricing",
+          "verified_date": "2026-12-07"
+        }
+      },
+      "inbound_placement_fee": {
+        "base": "per unit when inventory ships into the network without a single-location Amazon Market Placement (AMP) inbound plan",
+        "tiers": [
+          {
+            "id": "standard",
+            "label": "Standard size",
+            "fee": 0.29
+          },
+          {
+            "id": "oversize",
+            "label": "Oversize",
+            "fee": 1.3
+          }
+        ],
+        "note": "$0 with an AMP-eligible single-location inbound plan (not modelled); fee varies slightly by placement count — standard-size standard case encoded.",
+        "source": {
+          "official_url": "https://sell.amazon.com/pricing",
+          "verified_date": "2026-12-07"
+        }
+      },
+      "monthly_storage_fee": {
+        "unit": "USD per cubic foot per month",
+        "standard_size": {
+          "january_september": 0.78,
+          "october_december": 2.4
+        },
+        "oversize": {
+          "january_september": 0.56,
+          "october_december": 1.4
+        },
+        "note": "US monthly inventory storage rate, season-forked (Q4 Oct-Dec elevated); engine estimates one month × storageCuFt.",
+        "source": {
+          "official_url": "https://sell.amazon.com/pricing",
+          "verified_date": "2026-12-07"
+        }
+      },
+      "not_modelled": [
+        "oversize fulfillment tiers (official rate card only)",
+        "aged-inventory surcharge (long-term storage)",
+        "removal/disposal, return processing and high-return-rate fees",
+        "Amazon Warehousing & Distribution (AWD)",
+        "full ~40-row referral-fee category table (three representative forks encoded)"
+      ],
+      "notes": [
+        "Additive entry inside schema_version v2026.11.5 — no existing rate values changed; version NOT bumped because site.config.json pins the production version (bumping would fail the validate version lock).",
+        "Engine branch calculators.amazon_fba in src/js/engine.js; engine scope is standard size ≤ 20 lb with standard inbound placement — the oversize placement/storage numbers above are data-only reference.",
+        "Fees power /amazon-fba-fee-calculator/ (page task): instant results, adjacent-calculator cross-links (eBay/Etsy compare), FAQ."
       ]
     }
   },
