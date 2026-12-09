@@ -704,8 +704,16 @@ function bodyLinkGate(route, body) {
    * /paypal-fee-calculator/ each gain one two-link cross-sell paragraph to the new
    * pages. Budget = 12 for both: the gate counts the R22b related-card block links
    * together with body links (etsy 11 body incl. the 2 new + 1 depop card;
-   * paypal 9 body incl. the 2 new + 3 grailed/stockx/whatnot cards → 12 each). */
-  const LINK_LIMIT_OVERRIDES = { '/ebay-fee-calculator/': 12, '/': 18, '/compare/': 17, '/etsy-fee-calculator/': 12, '/paypal-fee-calculator/': 12 };
+   * paypal 9 body incl. the 2 new + 3 grailed/stockx/whatnot cards → 12 each).
+   * 2026-12-07 (strat-2026-12-07-935870aa): the FBA cross-link patch adds one
+   * /amazon-fba-fee-calculator/ link to each adjacent tool page's cross-sell
+   * paragraph (+1 distinct body link each), which tripped this gate at the old
+   * budgets. Counted with the related-card block: /ebay-fee-calculator/ 13 body
+   * links (no cards), /etsy-fee-calculator/ 12 body + 1 depop card,
+   * /paypal-fee-calculator/ 10 body + 3 cards → budget 13 for all three. The
+   * interlinks themselves stay (change acceptance: 与站内相邻计算器互链);
+   * /shopify-fee-calculator/ lands exactly at its cap of 10 and needs no raise. */
+  const LINK_LIMIT_OVERRIDES = { '/ebay-fee-calculator/': 13, '/': 18, '/compare/': 17, '/etsy-fee-calculator/': 13, '/paypal-fee-calculator/': 13 };
   const limit = LINK_LIMIT_OVERRIDES[route] ?? ((route === '/' || route === '/compare/') ? 15 : 10);
   if (hrefs.length > limit) {
     console.error(`BUILD FAIL (R22b link gate): ${route} has ${hrefs.length} distinct in-body internal links (limit ${limit}): ${hrefs.join(' ')}`);
