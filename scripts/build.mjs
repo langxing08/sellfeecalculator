@@ -79,7 +79,7 @@ function copyAsset(kind, name) {
   assets[name] = '/assets/' + out;
   return out;
 }
-['site.css', 'main.js', 'calculator.js', 'compare.js', 'history.js', 'waitlist.js', 'events.js', 'analytics.js', 'engine.js', 'geo.js', 'paypal-fx.js'].forEach(f => copyAsset('js', f));
+['site.css', 'main.js', 'calculator.js', 'compare.js', 'history.js', 'waitlist.js', 'events.js', 'analytics.js', 'engine.js', 'geo.js', 'paypal-fx.js', 'amazon-fba.js'].forEach(f => copyAsset('js', f));
 try {
   copyFileSync(path.join(ROOT, 'public', 'favicon.svg'), path.join(DIST, 'favicon.svg')); assets['favicon.svg'] = '/favicon.svg';
 } catch { }
@@ -224,6 +224,10 @@ const routes = [
    * lm0 = content finalization date stamped on both pages (Dec 8, 2026). */
   { r: '/amazon-fee-calculator/', body: 'amazon-fee-calculator.html', title: 'Amazon Fee Calculator – Referral, FBA Fulfillment & Storage', desc: 'Amazon seller fee calculator: category referral fee (~15% most categories, 8% electronics, $0.30 minimum), fillable FBA fulfillment and storage costs, monthly and Q4 comparison.', nav: null, calc: true, wa: true, crumb: ['Tools', 'Amazon Fee Calculator'], lm0: '2026-12-08' },
   { r: '/facebook-marketplace-fee-calculator/', body: 'facebook-marketplace-fee-calculator.html', title: 'Facebook Marketplace Fees Calculator – 5% Shipped, $0 Local', desc: 'Facebook Marketplace fee calculator: 5% selling fee (min $0.40) on shipped checkout, $0 on local pickup — shipped vs local vs PayPal payouts on one input.', nav: null, calc: true, wa: true, crumb: ['Tools', 'Facebook Marketplace Fees Calculator'], lm0: '2026-12-08' },
+  /* strat-2026-12-07-935870aa: /amazon-fba-fee-calculator/ — vertical long-tail
+   * "amazon fba fee calculator" (tool_variant); no existing page served the head
+   * term. lm0 stamps the first sitemap lastmod from the content-finalization date. */
+  { r: '/amazon-fba-fee-calculator/', body: 'amazon-fba-fee-calculator.html', title: 'Amazon FBA Fee Calculator – Referral, Storage & Fulfillment Fees', desc: 'Amazon FBA fee calculator: instant per-order breakdown — referral fee (~15% most categories, $0.30 minimum), FBA fulfillment by size tier, monthly storage estimate and inbound placement. Free, no signup.', nav: null, calc: true, wa: true, crumb: ['Tools', 'Amazon FBA Fee Calculator'], lm0: '2026-12-07' },
   { r: '/ebay-spreadsheet-template/', body: 'ebay-spreadsheet-template.html', title: 'Free eBay Spreadsheet Template – Fees, Profit & Inventory', desc: 'Free eBay fee and profit tracking spreadsheet — same sourced rates as our calculator, works in Excel and Google Sheets. Email for the download.', nav: 'ebay-spreadsheet-template', crumb: ['Resources', 'Spreadsheet Template'] },
   { r: '/methodology/', body: 'methodology.html', title: 'Fee Methodology – How We Calculate Every Rate', desc: 'Official sources only, category-level precision, versioned rate library with regression tests, and a clear list of what we don\u2019t model.', nav: 'methodology', crumb: ['Resources', 'Methodology'] },
   { r: '/changelog/', body: 'changelog.html', title: 'Fee Rate Changelog – Every Change, Versioned', desc: 'Every rate change is versioned, dated, and logged. Current library: v' + cfg.version.slice(1) + ', verified ' + verifiedAt + '.', nav: null, crumb: ['Resources', 'Fee Rate Changelog'] },
@@ -413,12 +417,16 @@ function scripts(r) {
   const engine = toolish ? '<script src="' + assets['engine.js'] + '"></script>' : '';
   const calc = r.calc && r.r !== '/compare/' ? '<script src="' + assets['calculator.js'] + '"></script>' : '';
   const cmp = (r.cmp || r.r === '/compare/') ? '<script src="' + assets['compare.js'] + '"></script>' : '';
+  /* strat-2026-12-07-935870aa: FBA page's dedicated module — owns its calculator
+   * bootstrap (FBA-specific inputs units/weight/storage never pass through
+   * calculator.js's fixed whitelist) plus the live eBay/Etsy comparison table. */
+  const afba = r.r === '/amazon-fba-fee-calculator/' ? '<script src="' + assets['amazon-fba.js'] + '"></script>' : '';
   const hist = toolish ? '<script src="' + assets['history.js'] + '"></script>' : '';
   const fx = r.fx ? '<script src="' + assets['paypal-fx.js'] + '"></script>' : '';
   return `
 <script>window.__SFC_PROD_HOST__=${JSON.stringify(cfg.prodHost)};window.__SFC_VERSION__=${JSON.stringify(cfg.version)};</script>
 ${feesInline}${engine}
-<script src="${assets['main.js']}"></script>${calc}${cmp}${hist}${fx}
+<script src="${assets['main.js']}"></script>${calc}${afba}${cmp}${hist}${fx}
 <script src="${assets['waitlist.js']}"></script>
 <script src="${assets['events.js']}"></script>
 <script src="${assets['geo.js']}"></script>
@@ -881,6 +889,7 @@ const LLMS_GROUPS = [
     ['/grailed-fee-calculator/', 'Grailed Fee Calculator'],
     ['/stockx-fee-calculator/', 'StockX Fee Calculator'],
     ['/amazon-fee-calculator/', 'Amazon Fee Calculator'],
+    ['/amazon-fba-fee-calculator/', 'Amazon FBA Fee Calculator'],
     ['/facebook-marketplace-fee-calculator/', 'Facebook Marketplace Fees Calculator'],
   ] },
   { h: 'Payments & comparisons', pages: [
