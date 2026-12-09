@@ -1,0 +1,126 @@
+<div class="crumbs"><a href="/">Home</a> › Tools › Amazon Fee Calculator</div>
+  <h1>Amazon Fee Calculator</h1>
+  <p class="lead-answer">Amazon's referral fee takes <strong>about 15% of the total sales price in most categories</strong> (8% electronics, $0.30 minimum per item), and FBA sellers add a per-unit fulfillment fee plus monthly storage — a $25 most-categories item with a $4.25 FBA fulfillment fee costs <strong>$8.06 in fees and keeps $16.94</strong> — as published on Amazon's official selling-fees pages, checked Dec 8, 2026.</p>
+  <p class="hero-sub">An Amazon fees calculator with the whole seller-side stack: switchable category referral rates, fillable FBA fulfillment and storage costs, and a monthly comparison that shows what October–December storage does to the same sales volume.</p>
+  <div style="margin:10px 0 18px"><span class="page-badge">✓ Amazon rates checked Dec 8, 2026 · marketplace library v2026.11.5 — <a href="/methodology/">how we verify</a></span></div>
+
+  <section class="card calc-card" aria-label="Amazon fee calculator" data-amazon-calculator>
+    <div class="calc-grid">
+      <div class="field"><label for="am-price">Item price</label>
+        <input class="inp" id="am-price" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="25.00" data-am="price"></div>
+      <div class="field"><label for="am-ship">Shipping charged to the buyer <span class="hint">in the referral base</span></label>
+        <input class="inp" id="am-ship" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="0.00" data-am="shipping"></div>
+      <div class="field"><label for="am-cat">Category — sets the referral rate</label>
+        <select class="inp" id="am-cat" data-am="category">
+          <option value="most" selected>Most categories — 15%</option>
+          <option value="electronics">Electronics — 8%</option>
+          <option value="grocery">Grocery &amp; Gourmet — 8% ≤ $15.00, then 15%</option>
+          <option value="health_beauty">Beauty / Health &amp; Personal Care — 8% ≤ $10.00, then 15%</option>
+          <option value="custom">Other category — type your exact rate below</option>
+        </select></div>
+      <div class="field"><label for="am-rate">Referral rate % <span class="hint">auto-filled by category — edit to override</span></label>
+        <input class="inp" id="am-rate" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="15" data-am="rate"></div>
+      <div class="field"><label for="am-fba">FBA fulfillment fee per unit <span class="hint">example default — set your size tier</span></label>
+        <input class="inp" id="am-fba" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="4.25" data-am="fba"></div>
+      <div class="field"><label for="am-storage">Monthly FBA storage cost, all units <span class="hint">at the Jan–Sep rate</span></label>
+        <input class="inp" id="am-storage" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="12.00" data-am="storage"></div>
+      <div class="field"><label for="am-units">Units sold per month</label>
+        <input class="inp" id="am-units" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" value="200" data-am="units"></div>
+    </div>
+    <div class="result-card">
+      <div class="result-head">
+        <strong style="font-size:14px" data-result-head>Results</strong>
+        <span class="chip-verify">Checked 2026-12-08 ↗</span>
+      </div>
+      <table class="fee-lines">
+        <thead><tr><th>Fee line</th><th style="width:110px">Amount</th></tr></thead>
+        <tbody>
+          <tr><td class="c-name">Referral fee — 15% (most categories) <span class="srcline">— <a href="https://sell.amazon.com/pricing" target="_blank" rel="noopener">Amazon: selling fees (official)</a><span class="chip-verify">Checked 2026-12-08 ↗</span> <span class="note">base: total sales price (item price + buyer shipping)</span></span></td><td class="c-amt fee-amt">−$3.75</td></tr>
+          <tr><td class="c-name">FBA fulfillment fee (per unit) <span class="srcline">— <a href="https://sell.amazon.com/fulfillment-by-amazon" target="_blank" rel="noopener">Amazon: Fulfillment by Amazon (official)</a><span class="chip-verify">Checked 2026-12-08 ↗</span> <span class="note">size-tiered — set your exact fee from Seller Central Fee Preview</span></span></td><td class="c-amt fee-amt">−$4.25</td></tr>
+          <tr><td class="c-name">FBA storage ($12.00/mo ÷ 200 units) <span class="srcline">— <a href="https://sell.amazon.com/fulfillment-by-amazon" target="_blank" rel="noopener">Amazon: Fulfillment by Amazon (official)</a><span class="chip-verify">Checked 2026-12-08 ↗</span> <span class="note">per unit-month at the Jan–Sep rate; Oct–Dec bills $2.40/cu ft</span></span></td><td class="c-amt fee-amt">−$0.06</td></tr>
+        <tr class="fee-total"><td class="c-name fee-total-lbl">Fees total</td><td class="c-amt fee-total-amt">−$8.06</td></tr>
+        </tbody>
+      </table>
+      <div class="net-row"><span class="lbl">You keep</span><span class="val">$16.94 <small>of $25.00</small></span></div>
+    </div>
+    <div class="calc-grid" style="margin-top:14px">
+      <div class="field span2" style="margin-bottom:0"><span class="note">Per-order result above · monthly comparison below. The Q4 column re-prices your storage input at the Oct–Dec rate ($2.40/cu ft vs $0.78/cu ft Jan–Sep) — the same inventory bills roughly 3.1× more in a Q4 month. FBA costs are inputs on purpose: fulfillment varies by size tier and storage by inventory volume, so the exact dollars come from your Seller Central Fee Preview, not a generic table.</span></div>
+    </div>
+    <div class="tbl-wrap" style="margin-top:14px"><table class="data num" data-am-monthly>
+      <thead><tr><th>Monthly comparison</th><th>Typical month (Jan–Sep)</th><th>Q4 month (Oct–Dec)</th><th>12-month total</th></tr></thead>
+      <tbody>
+        <tr><td>Units sold</td><td>200</td><td>200</td><td>2400</td></tr>
+        <tr><td>Referral fees</td><td>$750.00</td><td>$750.00</td><td>$9000.00</td></tr>
+        <tr><td>FBA fulfillment</td><td>$850.00</td><td>$850.00</td><td>$10200.00</td></tr>
+        <tr><td>FBA storage</td><td>$12.00</td><td>$36.92</td><td>$218.76</td></tr>
+        <tr><td><strong>Total fees</strong></td><td><strong>−$1612.00</strong></td><td><strong>−$1636.92</strong></td><td><strong>−$19418.76</strong></td></tr>
+        <tr><td><strong>Net payout</strong></td><td><strong>$3388.00</strong></td><td><strong>$3363.08</strong></td><td><strong>$40581.24</strong></td></tr>
+      </tbody>
+    </table></div>
+    <p class="errline">Found an error? <a href="mailto:contact@sellfeecalculator.com">Report it</a></p>
+  </section>
+
+  <div class="geo-answer">
+    <span class="k">Quick answer</span>
+    Amazon's core selling fee is the referral fee: <strong>about 15% of the total sales price (item price + buyer shipping) in most categories</strong>, 8% for electronics, with a $0.30 minimum per item — and FBA sellers add a per-unit fulfillment fee plus monthly storage that rises from $0.78 to $2.40 per cubic foot in October–December. A $25 most-categories item with a $4.25 FBA fee costs $8.06 all-in and keeps $16.94. <a href="https://sell.amazon.com/pricing" target="_blank" rel="noopener">Amazon: selling fees (official) ↗</a>
+  </div>
+
+  <h2>How this Amazon fees calculator works</h2>
+  <p>The calculator runs the same math conventions as every calculator on this site: integer-cents arithmetic, each fee line rounded half-up on its own and then summed, and net payout defined as the money you receive minus seller fees. Three Amazon-specific rules are built in:</p>
+  <ul>
+    <li><strong>The referral base is the total sales price</strong> — item price plus the shipping you charge the buyer. Amazon's referral fee applies to that combined number, so "passing shipping through" is never free here either.</li>
+    <li><strong>A $0.30 minimum referral fee</strong> applies per item — on a $1.50 accessory the 15% math produces $0.23, and Amazon bills $0.30 instead. The calculator applies the floor automatically and labels the line when it triggers.</li>
+    <li><strong>Category carve-outs are cliffs, not marginal tiers.</strong> A grocery item at a $15.01 total sales price takes 15% on the whole amount — not 8% on the first $15. That is the opposite of eBay's marginal tiers, and calculators that copy eBay's tier mechanics onto Amazon get these rows wrong.</li>
+  </ul>
+  <p>Sales tax is not an input: Amazon calculates, collects and remits marketplace tax in most states, so it never touches your payout — the same pass-through treatment every calculator on this site applies. Gift wrap charges, which Amazon also includes in the official referral base, are not modeled.</p>
+
+  <h2>Amazon referral fees by category</h2>
+  <p>The referral fee is the core Amazon selling fee: percentage-based, per category, applied to the total sales price. Most categories sit at 15% — which is why "about 15%" is the honest one-line answer — and the well-known exceptions are preset in the calculator. Amazon publishes roughly 40 category rows plus periodic promotions and temporary rate changes; the presets below cover the load-bearing rows, and the % field is always editable for your exact category:</p>
+  <div class="tbl-wrap"><table class="data num">
+    <thead><tr><th>Category</th><th>Referral fee</th><th>Where the rate breaks</th><th>Checked</th></tr></thead>
+    <tbody>
+      <tr><td>Most categories</td><td>15%</td><td>—</td><td><span class="chip-verify">2026-12-08 ↗</span></td></tr>
+      <tr><td>Electronics</td><td>8%</td><td>—</td><td><span class="chip-verify">2026-12-08 ↗</span></td></tr>
+      <tr><td>Grocery &amp; Gourmet</td><td>8%</td><td>15% above a $15.00 total sales price</td><td><span class="chip-verify">2026-12-08 ↗</span></td></tr>
+      <tr><td>Beauty / Health &amp; Personal Care</td><td>8%</td><td>15% above a $10.00 total sales price</td><td><span class="chip-verify">2026-12-08 ↗</span></td></tr>
+      <tr><td>All categories</td><td>$0.30 minimum per item</td><td>applies when the percentage fee lands below it</td><td><span class="chip-verify">2026-12-08 ↗</span></td></tr>
+    </tbody>
+  </table></div>
+  <p class="note"><span class="srcline">Source (all rows): <a href="https://sell.amazon.com/pricing" target="_blank" rel="noopener">Amazon: selling fees (official) ↗</a> · <span class="chip-verify">Checked Dec 8, 2026 ↗</span></span></p>
+
+  <h2>What the Amazon selling fees calculator adds: FBA fulfillment and storage</h2>
+  <p>The referral fee is only the percentage line. FBA sellers pay two more cost blocks, and both are deliberately inputs on this page rather than hardcoded rates:</p>
+  <ul>
+    <li><strong>FBA fulfillment fee (per unit)</strong> — Amazon's pick-pack-ship charge, tiered by item size and weight band (small standard, large standard, then the over-1-lb bands). The band your product lands in decides the dollars, so the honest move is to ask for the fee Seller Central's Fee Preview computes for your ASIN — the calculator ships an example default and lets you overwrite it.</li>
+    <li><strong>FBA monthly inventory storage</strong> — billed per cubic foot: <span class="num">$0.78/cu ft January–September</span> and <span class="num">$2.40/cu ft October–December</span> (US standard-size rates). Enter your current monthly storage cost once and the Q4 column derives the same inventory at the Q4 rate — no second input to keep in sync.</li>
+  </ul>
+  <p>Deliberately not modeled, so the result stays honest: aged-inventory surcharges, inbound placement service fees, the low-inventory-level fee, returns processing, removal/disposal fees and PPC advertising. They are real Amazon seller fees, but they depend on your operational choices — add them on top of this calculator's output rather than trusting any tool that silently bakes in an average.</p>
+
+  <h2>Amazon seller fees per month: the comparison</h2>
+  <p>Per-order math hides what actually hurts FBA sellers: the monthly bill. The comparison table re-prices the same unit economics across a typical month and a Q4 month. On the default example — 200 units a month at $25.00, a $4.25 fulfillment fee and $12.00 of storage — referral ($750.00) and fulfillment ($850.00) are identical in both months; storage is the only line that moves, $12.00 → $36.92, because October–December bills $2.40 per cubic foot against January–September's $0.78. That is a $24.92 swing on identical volume, and the 12-month column rolls it up: $19,418.76 in fees on $60,000 of revenue, $40,581.24 kept. Change the price, the category, the FBA inputs or the units field and every cell recomputes — the comparison always runs on your numbers, not the example's.</p>
+
+  <!-- Reserved cross-link slot: /amazon-fba-fee-calculator/ (Dec 7, 2026 planned page, not yet live).
+       When it ships, link it from the comparison section below and link back to
+       /amazon-fee-calculator/ from that page: this page owns the "amazon fee calculator"
+       head term, that page owns the "amazon fba fee calculator" long tail. -->
+
+  <h2>Amazon seller fees vs eBay, Etsy and PayPal</h2>
+  <p>Structure first, percentage second. Amazon takes a category referral fee on the total sales price plus FBA cost blocks you control; eBay takes a 13.6% final value fee plus $0.40 per order in most categories (<a href="/ebay-fee-calculator/">eBay fee calculator</a>); Etsy stacks a $0.20 listing fee, 6.5% transaction and 3% + $0.25 processing (<a href="/etsy-fee-calculator/">Etsy fee calculator</a>); PayPal only prices the payment itself (<a href="/paypal-fee-calculator/">PayPal fee calculator</a>). Fee structure moves the ranking: TikTok Shop's single 6% referral with no separate processing fee (<a href="/tiktok-shop-fee-calculator/">TikTok Shop calculator</a>) undercuts Amazon's 15% on paper — until FBA's conversion and Prime visibility enter the picture, a fee-per-unit vs conversion trade no flat snapshot can settle. Run your real price across all of them in the <a href="/compare/">comparison tool</a>.</p>
+
+  <h2>Methodology and sources</h2>
+  <p>Every calculator on this site normally draws rates from the versioned rate library (currently <span class="num">v2026.11.5</span>, twelve platforms, verified 2026-11-19) where each rule carries its own official URL and verification date — see <a href="/methodology/">the methodology</a> and <a href="/changelog/">the rate changelog</a>. Amazon is not yet a namespace in that library: the referral presets, the $0.30 minimum and the $0.78/$2.40 storage rates on this page are page-level constants captured from Amazon's official selling-fees pages with the check date Dec 8, 2026 stamped on every line, and the two volatile FBA costs are editable inputs so no stale constant can silently misprice your ASIN. When the amazon namespace is captured and verified into the library, these constants retire into it and the changelog records the move like every other rate change.</p>
+
+  <div class="ad-slot" data-slot="after-content"></div>
+
+  <h2>FAQ</h2>
+  <section class="faq">
+    <details open><summary>What fees does this Amazon fee calculator include?</summary><p>Three lines: the category referral fee on the total sales price (item price plus shipping you charge, $0.30 minimum per item), the FBA fulfillment fee per unit, and FBA monthly storage with the Q4 rate derived from your current storage cost. Aged-inventory surcharges, inbound placement, returns processing, removal fees and PPC ads are disclosed but not modeled — add them separately if they apply to you.</p></details>
+    <details><summary>Is this Amazon fees calculator free?</summary><p>Yes — free, no account, and every calculation runs entirely in your browser with the check date stamped on each rate line.</p></details>
+    <details><summary>Why is the Amazon referral fee about 15%?</summary><p>Because most categories sit at 15% of the total sales price — that is the honest short answer. The well-known exceptions (electronics at 8%, grocery at 8% up to a $15.00 total price, beauty and health at 8% up to $10.00) are preset in the calculator, and the rate field is editable for any category the presets don't cover.</p></details>
+    <details><summary>Why is the FBA fulfillment fee an input instead of a fixed rate?</summary><p>FBA fulfillment is tiered by item size and weight band, so one hardcoded number would be wrong for most products. The fee Seller Central's Fee Preview computes for your specific ASIN is the authoritative figure — enter it and the calculator does the percentage, minimum and monthly math around it.</p></details>
+    <details><summary>How much does Amazon storage cost in Q4?</summary><p>Monthly storage runs $0.78 per cubic foot January–September and $2.40 per cubic foot October–December for standard-size inventory — roughly 3.1× — which is why the comparison table shows a separate Q4 month derived from your own storage input.</p></details>
+    <details><summary>Does Amazon charge seller fees if the item doesn't sell?</summary><p>Referral and fulfillment fees only trigger on a sale. Storage bills every month your inventory sits in a fulfillment center — which is exactly what the monthly comparison exposes: slow-moving inventory pays the Q4 rate on the same cubes whether it sells or not.</p></details>
+    <details><summary>How accurate is this Amazon seller fees calculator for my account?</summary><p>The referral math is exact for the presets and for any rate you enter. The FBA lines are exactly as accurate as the numbers you pull from Seller Central's Fee Preview — by design, since size tier, weight band and inventory profile change them per ASIN. What the page never does is hide a guessed average inside the total.</p></details>
+  </section>
+
+  <p class="errline">Found an error? <a href="mailto:contact@sellfeecalculator.com">Report it</a> — we re-check against the official page and log the fix.</p>
