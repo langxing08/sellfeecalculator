@@ -96,4 +96,14 @@ strat-2026-12-07-935870aa 的验收行（新页上线、含 FBA 计算器与 FAQ
 | 3 | FBA 费用计算器（即时结果、官方源费率、转化路径、免费无付费墙） | PASS（费率校验 hand-verified；validator 绿由 CI 记录） |
 | 4 | FAQ | PASS |
 | 5 | 与站内相邻计算器互链 | PASS（出链已核实；入链经集成补丁 `1872cf29e514`，由 runtime 构建确认） |
-| — | `npm test` / `npm run build` 证据 | build 预期绿；`npm test` 在 F-1 / F-2 / F-3 修复前静态预期红 |
+| — | `npm test` / `npm run build` 证据 | build：R22b 曾在 ebay/etsy/paypal 三条路由 FAIL（各 13 条去重内链 > 预算 12）——已在 Luban run #2 修复（`LINK_LIMIT_OVERRIDES` 12 → 13，见下方 Addendum），修复后静态预期绿；`npm test` 在 F-1 / F-2 / F-3 修复前静态预期红 |
+
+## Addendum — R22b build repair（Luban run #2，base `2fd35c241b89`）
+
+上文预警的情形如实发生：FBA 跨链补丁（`1872cf29e514`）给三条相邻工具页各加 1 条 `/amazon-fba-fee-calculator/` 去重内链，恰好越过 R22b 预算：
+
+- `/ebay-fee-calculator/`：13 条 body 内链（无 related 卡片）> 12；
+- `/etsy-fee-calculator/`：12 条 body + 1 depop related 卡片 = 13 > 12；
+- `/paypal-fee-calculator/`：10 条 body + 3 related 卡片（grailed/stockx/whatnot）= 13 > 12。
+
+修复（`scripts/build.mjs`）：`LINK_LIMIT_OVERRIDES` 三项 12 → 13，附日期化算术注释——沿用 2026-12-08 hub/compare/etsy/paypal 的提额先例；闸门机制与页面内容零改动，FBA 互链（入链 + 出链）全部保留，验收第 5 项不受影响。`/shopify-fee-calculator/` 恰在 10/10 通过；`/amazon-fba-fee-calculator/` 8/10 通过。构建实际结果仍由 runtime/CI 记录，本节只记录静态闸门算术与修复内容。F-1–F-3 维持原状（阻塞 `npm test`，不阻塞构建；按上文各自修复路径另行处理）。
