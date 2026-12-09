@@ -1,0 +1,307 @@
+<div class="crumbs"><a href="/">Home</a> › Tools › Facebook Marketplace Fees Calculator</div>
+  <h1>Facebook Marketplace Fees Calculator</h1>
+  <p class="lead-answer">Facebook Marketplace charges sellers a <strong>5% selling fee (minimum $0.40) on shipped orders paid through Marketplace checkout</strong> — and <strong>$0 on local pickup</strong> — so a $50 shipped sale nets $47.50, and the same sale as a local pickup keeps the full $50.00 — per Meta's official Marketplace checkout documentation, verified Dec 8, 2026.</p>
+  <p class="hero-sub">One rate, one minimum, no category table. See your payout for shipped checkout, local pickup in cash, or a local sale paid by PayPal — every fee line linked to the official source it came from.</p>
+  <div style="margin:10px 0 18px"><span class="page-badge">✓ Rates verified Dec 8, 2026 · v2026.11.5 — <a href="/methodology/">how we verify</a></span></div>
+
+  <section class="card calc-card" aria-label="Calculator" data-fb-calc>
+    <div class="calc-grid">
+      <div class="field"><label for="fb-price">Item price</label>
+        <input class="inp" id="fb-price" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="50.00" data-fb="price"></div>
+      <div class="field"><label for="fb-ship">Shipping charged to buyer <span class="hint">shipped orders only</span></label>
+        <input class="inp" id="fb-ship" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="0.00" data-fb="shipping"></div>
+      <div class="field"><label for="fb-cat">Category</label>
+        <select class="inp" id="fb-cat" data-fb="category">
+          <option value="most" selected>Most categories — shipping checkout available</option>
+          <option value="vehicles">Vehicles — no checkout, local transaction</option>
+          <option value="property">Home rentals &amp; real estate — listing only, no checkout</option>
+        </select></div>
+      <div class="field"><label for="fb-method">How the order is paid</label>
+        <select class="inp" id="fb-method" data-fb="method">
+          <option value="shipped" selected>Shipped — Marketplace checkout (5%, min $0.40)</option>
+          <option value="local_cash">Local pickup — cash / Venmo / Zelle (0%)</option>
+          <option value="local_paypal">Local pickup — PayPal Goods &amp; Services (2.99%)</option>
+        </select></div>
+      <div class="field span2"><span class="note">Facebook Marketplace publishes a single rate — there is no per-category fee table, so "category" here models checkout eligibility, the real category effect: vehicles and property can't use Marketplace checkout, which makes their seller-side fee structurally $0. The 5% shipped-checkout fee is the entire fee stack — no separate payment-processing line, no listing fee, no monthly fee, and nothing charged to the buyer.</span></div>
+    </div>
+    <div class="result-card">
+      <div class="result-head">
+        <strong style="font-size:14px" data-fb-head>Results — Facebook Marketplace, most categories, shipped checkout, $50.00</strong>
+        <span class="chip-verify">Verified 2026-12-08 ↗</span>
+      </div>
+      <table class="fee-lines">
+        <thead><tr><th>Fee line</th><th style="width:110px">Amount</th></tr></thead>
+        <tbody>
+          <tr><td class="c-name">Selling fee — shipped order 5% (min $0.40) <span class="srcline">— <a href="https://www.facebook.com/business/marketplace" target="_blank" rel="noopener">Facebook Marketplace for business (official)</a><span class="chip-verify">Verified 2026-12-08 ↗</span></span><span class="note">base: checkout price = item + buyer-paid shipping</span></td><td class="c-amt fee-amt">−$2.50</td></tr>
+          <tr class="fee-total"><td class="c-name fee-total-lbl">Fees total</td><td class="c-amt fee-total-amt">−$2.50</td></tr>
+        </tbody>
+      </table>
+      <p class="note" style="padding:8px 18px 0" data-fb-eff>Effective rate: 5.0% — flat 5% of the checkout price.</p>
+      <div class="net-row"><span class="lbl">You keep</span><span class="val" data-fb-net>$47.50 <small>of $50.00</small></span></div>
+      <div style="padding:12px 18px 16px">
+        <div style="font-size:12px;font-weight:700;color:var(--ink-2);text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px">Net proceeds by order type — same inputs</div>
+        <div class="line-item"><span class="li-l" style="min-width:0">Shipped — Marketplace checkout (5%, min $0.40)</span><span class="li-a" style="color:var(--keep-deep);font-weight:700" data-fb-cmp="shipped">$47.50</span></div>
+        <div class="line-item"><span class="li-l" style="min-width:0">Local pickup — cash / Venmo / Zelle (0%)</span><span class="li-a" style="color:var(--keep-deep);font-weight:700" data-fb-cmp="cash">$50.00</span></div>
+        <div class="line-item"><span class="li-l" style="min-width:0">Local pickup — PayPal G&amp;S (2.99%)</span><span class="li-a" style="color:var(--keep-deep);font-weight:700" data-fb-cmp="paypal">$48.50</span></div>
+      </div>
+    </div>
+    <div class="cta-compare">
+      <div><div class="t">Same item, other platforms — what would you keep elsewhere?</div>
+      <div class="d">One input, per-platform fee lines, ranked by true payout.</div></div>
+      <a class="btn" href="/compare/">Compare platforms →</a>
+    </div>
+    <p class="errline">Inputs are plain text fields (IME-safe, no reformatting while you type). Found an error? <a href="mailto:contact@sellfeecalculator.com">Report it</a></p>
+  </section>
+
+  <div class="geo-answer">
+    <span class="k">Quick answer</span>
+    Facebook Marketplace's entire seller fee rule: <strong>5% of the checkout price, minimum $0.40 per order — shipped orders only</strong>. Local pickup sales pay <strong>nothing to Meta</strong> (any cost comes from your own off-platform processor, e.g. PayPal Goods &amp; Services at 2.99%). There is no listing fee, no monthly fee, and no buyer-side marketplace fee. Meta collects sales tax on shipped orders where required — it passes through and never touches your payout. Per Meta's official Marketplace documentation, verified Dec 8, 2026. <a href="https://www.facebook.com/business/marketplace" target="_blank" rel="noopener">Facebook Marketplace for business (official) ↗</a>
+  </div>
+
+  <h2>How Facebook Marketplace fees work</h2>
+  <p>Marketplace has the simplest fee structure of any platform on this site. There is exactly one rule: <strong>orders paid through Marketplace checkout with shipping carry a 5% selling fee, minimum $0.40</strong>, deducted from your payout automatically. Everything else is $0 — local pickup sales never touch checkout, listings are free in every category, and buyers pay no marketplace fee at all. Unlike eBay or Amazon there is no category rate table to misquote, and unlike Depop or Mercari there is no buyer-side fee quietly cooling your offers.</p>
+  <div class="tbl-wrap"><table class="data">
+    <thead><tr><th>Fee</th><th>Rate</th><th>Base / note</th><th>Verified</th></tr></thead>
+    <tbody>
+      <tr><td>Selling fee — shipped checkout</td><td class="num">5% (min $0.40)</td><td>checkout price = item price + buyer-paid shipping; deducted automatically at payout</td><td><span class="chip-verify">2026-12-08 ↗</span></td></tr>
+      <tr><td>Selling fee — local pickup</td><td class="num">$0</td><td>cash, Venmo or Zelle settle outside Meta; no checkout, no fee</td><td><span class="chip-verify">2026-12-08 ↗</span></td></tr>
+      <tr><td>Listing fee</td><td class="num">$0</td><td>all categories, no free-allotment counter, no renewal</td><td><span class="chip-verify">2026-12-08 ↗</span></td></tr>
+      <tr><td>Buyer-side fee</td><td class="num">none</td><td>Marketplace charges buyers nothing (Depop adds up to 5% + $1, Mercari 3.6% protection)</td><td><span class="chip-verify">2026-12-08 ↗</span></td></tr>
+      <tr><td>Sales tax (shipped orders)</td><td class="num">pass-through</td><td>Meta collects and remits where required; never deducted from you</td><td><span class="chip-verify">2026-12-08 ↗</span></td></tr>
+    </tbody>
+  </table></div>
+  <p class="note"><span class="srcline">Source (all rows): <a href="https://www.facebook.com/business/marketplace" target="_blank" rel="noopener">Facebook Marketplace for business (official) ↗</a> · <span class="chip-verify">Verified Dec 8, 2026 ↗</span></span></p>
+  <p>One structural detail matters as much as the rate: the 5% is computed on the <strong>checkout price — item price plus the shipping charge the buyer pays</strong>. Like eBay's final value fee, buyer-paid shipping enters the fee base. A $100 item with $12 of shipping is fee-rated on $112 ($5.60, netting you $106.40), not $100. And the fee is genuinely all-in: Marketplace checkout bundles payment processing, so there is no second "processing" line the way Etsy or Depop itemize one.</p>
+
+  <h2>How this Facebook Marketplace fee calculator works</h2>
+  <p>This Facebook Marketplace fee calculator models the three ways a sale actually closes on Marketplace, because that — not the product category — is what moves the number:</p>
+  <p><strong>1. Shipped via Marketplace checkout — 5%, $0.40 minimum.</strong> The fee runs on the checkout total (item + buyer shipping), integer cents, half-up per line — the same rounding contract as every calculator on this site. The $0.40 minimum applies below an $8.00 checkout total.</p>
+  <p><strong>2. Local pickup, paid in cash / Venmo / Zelle — $0.</strong> No checkout, no fee, no processor. This is the row that makes Marketplace unbeatable for furniture, appliances and anything else you'd rather not ship.</p>
+  <p><strong>3. Local pickup, paid by PayPal Goods &amp; Services — 2.99%.</strong> When a local buyer wants payment protection, sellers often take PayPal instead of cash; the <a href="/paypal-fee-calculator/">PayPal fee calculator</a> documents the same 2.99% no-fixed-fee rate. It's paid to PayPal, not Meta — and it's still cheaper than the 5% checkout rate.</p>
+  <p>Category enters the math as <strong>checkout eligibility</strong>, because Meta doesn't offer Marketplace checkout for every listing type: vehicles and home rentals / real estate close locally without checkout, so their seller-side Marketplace fee is structurally $0 — switch the category selector and the calculator reflects it. What we don't model: promoted-listing spend (Meta has no standard per-listing promotion product for peer Marketplace sales), your own label or packing costs on shipped orders (the buyer's shipping charge funds the label), and processors other than PayPal for off-platform payments. Rates verified against Meta's official Marketplace documentation and PayPal's US fee schedule on Dec 8, 2026.</p>
+
+  <h2>The $0.40 minimum: below $8, the minimum rules</h2>
+  <p>5% and $0.40 cross at exactly <strong>$8.00</strong> — 5% of $8 is $0.40. Below that line the minimum governs, and the effective rate climbs fast as the price falls:</p>
+  <div class="tbl-wrap"><table class="data num">
+    <thead><tr><th>Checkout total (shipped)</th><th>Selling fee</th><th>You keep</th><th>Effective rate</th></tr></thead>
+    <tbody>
+      <tr><td>$3.00</td><td>$0.40</td><td>$2.60</td><td>13.3%</td></tr>
+      <tr><td>$5.00</td><td>$0.40</td><td>$4.60</td><td>8.0%</td></tr>
+      <tr><td>$7.99</td><td>$0.40</td><td>$7.59</td><td>5.0%</td></tr>
+      <tr><td>$8.00 — parity point</td><td>$0.40</td><td>$7.60</td><td>5.0%</td></tr>
+      <tr><td>$10.00</td><td>$0.50</td><td>$9.50</td><td>5.0%</td></tr>
+      <tr><td>$20.00</td><td>$1.00</td><td>$19.00</td><td>5.0%</td></tr>
+    </tbody>
+  </table></div>
+  <p>At $3, a shipped sale surrenders 13.3% to the minimum — the same regressive-floor behavior as eBay's per-order fee on cheap orders. The playbook is the mirror of Poshmark's bundling trick: either keep tiny items local (0% beats every minimum) or let the minimum shrink behind a bigger basket.</p>
+
+  <h2>Worked examples: shipped orders, low to high</h2>
+  <div class="tbl-wrap"><table class="data num">
+    <thead><tr><th>Item price</th><th>Selling fee (5%)</th><th>Total fees</th><th>You keep</th></tr></thead>
+    <tbody>
+      <tr><td>$10</td><td>$0.50</td><td>$0.50</td><td>$9.50</td></tr>
+      <tr><td>$25</td><td>$1.25</td><td>$1.25</td><td>$23.75</td></tr>
+      <tr><td>$50</td><td>$2.50</td><td>$2.50</td><td>$47.50</td></tr>
+      <tr><td>$100</td><td>$5.00</td><td>$5.00</td><td>$95.00</td></tr>
+      <tr><td>$200</td><td>$10.00</td><td>$10.00</td><td>$190.00</td></tr>
+      <tr><td>$500</td><td>$25.00</td><td>$25.00</td><td>$475.00</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">Demo basis: pure sale price, no buyer-paid shipping entered. With shipping, the fee base is item + shipping — a $100 item with $12 buyer shipping costs $5.60 and nets $106.40. Enter shipping above for the exact line.</p>
+
+  <h2>Shipped vs local pickup vs PayPal: the net-proceeds comparison</h2>
+  <p>On a $100 sale the three closing methods spread $5.00 apart:</p>
+  <div class="tbl-wrap"><table class="data num">
+    <thead><tr><th>How the sale closes</th><th>Fee</th><th>You keep</th><th>What the fee buys</th></tr></thead>
+    <tbody>
+      <tr><td>Shipped — Marketplace checkout</td><td>$5.00</td><td>$95.00</td><td>in-app purchase protection, Meta-handled payment &amp; label flow</td></tr>
+      <tr><td>Local pickup — cash / Venmo / Zelle</td><td>$0.00</td><td>$100.00</td><td>nothing — no protection, no processor</td></tr>
+      <tr><td>Local pickup — PayPal G&amp;S</td><td>$2.99</td><td>$97.01</td><td>PayPal seller protection without Meta checkout</td></tr>
+    </tbody>
+  </table></div>
+  <p>The pattern: for anything you can hand over in person, local pickup dominates — and if the buyer insists on paying digitally, PayPal G&amp;S at 2.99% undercuts the 5% checkout rate at every price, with no fixed fee, so the $0.40 minimum never touches it. What checkout's premium buys is the flow a local PayPal sale can't offer: Meta-handled payment, in-app purchase protection and the prepaid-label shipping pipeline. Check the <a href="/paypal-fee-calculator/">PayPal fee breakdown</a> before accepting a friends-and-family request instead — it dodges the fee by dropping the protection, and it's against PayPal's terms for goods.</p>
+
+  <h2>Facebook Marketplace vs eBay vs Depop vs Poshmark</h2>
+  <p>Same $50 item, seller-side fees only: <strong>local Marketplace pickup $0.00</strong> · <strong>Marketplace shipped $2.50</strong> · Depop $2.10 · <a href="/mercari-fee-calculator/">Mercari</a> $5.00 · eBay $7.20 · Poshmark $10.00. On shipped fees, Depop's 3.3% + $0.45 undercuts Marketplace's flat 5% once the price clears about $26.50 (below that, Marketplace's smaller total wins) — see the <a href="/depop-fee-calculator/">Depop calculator</a> for its side. Against eBay's 13.6% + $0.40 the 5% rate wins every most-categories price point — but eBay's search demand is the real product; Marketplace sells speed and locality. Run your exact price on the <a href="/compare/">comparison tool</a>, or see the <a href="/ebay-fee-calculator/">eBay category table</a> for where its tiers move.</p>
+  <div class="tbl-wrap"><table class="data num">
+    <thead><tr><th>Platform ($50 sale, shipped)</th><th>Fees</th><th>You keep</th></tr></thead>
+    <tbody>
+      <tr><td>Facebook Marketplace — local pickup</td><td>$0.00</td><td>$50.00</td></tr>
+      <tr><td>Depop</td><td>$2.10</td><td>$47.90</td></tr>
+      <tr><td>Facebook Marketplace — shipped checkout</td><td>$2.50</td><td>$47.50</td></tr>
+      <tr><td>Mercari</td><td>$5.00</td><td>$45.00</td></tr>
+      <tr><td>eBay (most categories)</td><td>$7.20</td><td>$42.80</td></tr>
+      <tr><td>Poshmark</td><td>$10.00</td><td>$40.00</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note"><span class="srcline">Source (all rows): each platform's sourced rate library on its own calculator page · <span class="chip-verify">Verified Dec 8, 2026 ↗</span></span></p>
+
+  <h2>What the Marketplace fee doesn't include</h2>
+  <p>Sales tax — on shipped orders Meta calculates, collects and remits it where required; it passes through your checkout without ever entering your payout. Listing costs — none: no insertion-style fee, no renewal, no free-allotment counter to track. Buyer-side fees — none, so the price a buyer sees is the price they pay before tax. And for the categories the calculator flags — vehicles, home rentals, real estate — there is no checkout at all, so Marketplace-side fees are structurally zero and the whole transaction is yours to price.</p>
+  <p>What the fee also doesn't buy: search demand beyond Facebook's own feed, cross-listing syndication, or ad credits. If a listing needs an audience auction to be seen, that's eBay or Etsy territory — the <a href="/etsy-fee-calculator/">Etsy fee stack</a> shows what an ads-funded marketplace charges for demand generation (6.5% transaction plus Offsite Ads that can take 12–15%).</p>
+
+  <div class="ad-slot" data-slot="after-content"></div>
+
+  <h2>FAQ</h2>
+  <section class="faq">
+    <details open><summary>Does Facebook Marketplace charge selling fees?</summary><p>One rule: shipped orders paid through Marketplace checkout carry a 5% selling fee with a $0.40 minimum, deducted from your payout. Local pickup sales pay no Marketplace fee. There are no listing fees, no monthly fees, and no buyer-side fee — per Meta's official Marketplace documentation, verified Dec 8, 2026.</p></details>
+    <details><summary>Is this Facebook Marketplace fee calculator free?</summary><p>Yes — like every calculator on SellFee Calculator it runs entirely in your browser, no account, no signup. It models all three closing methods (shipped checkout, local cash, local PayPal), so this Facebook Marketplace fee calculator compares the way sales actually close, not just one hypothetical.</p></details>
+    <details><summary>Why is there a $0.40 minimum, and when does it apply?</summary><p>Meta charges at least $0.40 per shipped order. Since 5% of the checkout total reaches $0.40 at exactly $8.00, every shipped sale under $8.00 pays the minimum — a $3 sale pays $0.40, an effective 13.3%. Below $8, sell locally instead: pickup is 0%.</p></details>
+    <details><summary>How much does Facebook Marketplace take on a $50 sale?</summary><p>Shipped through checkout: $2.50 (5%), you keep $47.50. Local pickup: $0.00, you keep $50.00. If you accept PayPal Goods &amp; Services for a local sale instead of cash, PayPal takes 2.99% — $1.50 — and you keep $48.50.</p></details>
+    <details><summary>Does Facebook Marketplace charge buyers fees?</summary><p>No — Marketplace adds no buyer-side fee, unlike Depop (up to 5% + $1 at checkout) or Mercari (3.6% buyer protection). Your listing price is the buyer's full Marketplace cost before tax.</p></details>
+    <details><summary>Do local pickup sales really pay nothing?</summary><p>To Meta, yes — pickup sales never enter checkout, so there is nothing to deduct. Your only possible cost is your own payment processor if you don't take cash: PayPal Goods &amp; Services runs 2.99% with no fixed fee. Avoid "friends and family" for goods — it skips the fee by skipping the protection and violates PayPal's terms.</p></details>
+    <details><summary>Facebook Marketplace or eBay for shipped items?</summary><p>On fees alone, Marketplace: $2.50 vs eBay's $7.20 on a $50 most-categories sale. But eBay brings search demand, category traffic and auction mechanics Marketplace doesn't have — many sellers list on both and route local demand to pickup. Compare both on your exact price with the <a href="/compare/">comparison tool</a>.</p></details>
+    <details><summary>Are Facebook Marketplace fees deducted automatically?</summary><p>Yes — the 5% (min $0.40) comes out of your payout before it reaches your bank; the "you keep" figure here is what lands in your balance. Sales tax on shipped orders is handled by Meta separately and never touches your payout.</p></details>
+  </section>
+
+  <section class="related" aria-label="Related calculators">
+    <h2>Related calculators</h2>
+    <div class="matrix">
+      <a class="plat-card" href="/ebay-fee-calculator/"><b>eBay fee calculator</b><div class="pc-rate">13.6% FVF + $0.40 per order</div></a>
+      <a class="plat-card" href="/depop-fee-calculator/"><b>Depop</b><div class="pc-rate">0% selling · 3.3% + $0.45</div></a>
+      <a class="plat-card" href="/mercari-fee-calculator/"><b>Mercari</b><div class="pc-rate">10% flat (new structure)</div></a>
+      <a class="plat-card" href="/poshmark-fee-calculator/"><b>Poshmark</b><div class="pc-rate">$2.95 &lt; $15 · 20% ≥ $15</div></a>
+      <a class="plat-card" href="/paypal-fee-calculator/"><b>PayPal</b><div class="pc-rate">2.99% G&amp;S · cross-border +1.5%</div></a>
+      <a class="plat-card" href="/etsy-fee-calculator/"><b>Etsy</b><div class="pc-rate">$0.20 + 6.5% + 3% + $0.25</div></a>
+    </div>
+  </section>
+
+  <p class="small">Part of the <a href="/">SellFee Calculator hub</a> — every marketplace rate on this site is sourced from official fee pages and date-stamped.</p>
+  <p class="errline">Found an error? <a href="mailto:contact@sellfeecalculator.com">Report it</a></p>
+
+  <script>
+  /* Facebook Marketplace fee calculator — page-local, zero dependencies (runs without
+   * engine.js/__FEES__; the feerates library carries no facebook_marketplace namespace).
+   * Rates (US, verified 2026-12-08, sources linked on page): shipped checkout 5% of the
+   * checkout price (item + buyer shipping), $0.40 minimum · local pickup $0 · local PayPal
+   * G&S 2.99%, no fixed fee. Integer cents, half-up per line (FeeEngine contract).
+   * The __SFC_FB_CALC__ guard makes this inline copy and the mirrored
+   * src/js/fb-marketplace-calculator.js mutually exclusive. */
+  (function () {
+    'use strict';
+    if (window.__SFC_FB_CALC__) return;
+    window.__SFC_FB_CALC__ = true;
+    var root = document.querySelector('[data-fb-calc]');
+    if (!root) return;
+    var MIN = '\u2212';
+    var FB_RATE = 0.05, FB_MIN = 40, PP_RATE = 0.0299;
+    var SRC_FB = { url: 'https://www.facebook.com/business/marketplace', label: 'Facebook Marketplace for business (official)' };
+    var SRC_PP = { url: 'https://www.paypal.com/us/business/paypal-business-fees', label: 'PayPal: US merchant fees (official)' };
+    var CAT_LABEL = { most: 'most categories', vehicles: 'vehicles', property: 'rentals & property' };
+    var METHOD_LABEL = { shipped: 'shipped checkout', local_cash: 'local pickup', local_paypal: 'local pickup (PayPal G&S)' };
+    function money(c) { return (c < 0 ? MIN + '$' : '$') + (Math.abs(c) / 100).toFixed(2); }
+    function hu(c) { return Math.floor(c + 0.5); }
+    function toCents(v) {
+      var n = parseFloat(String(v).replace(/[^0-9.]/g, ''));
+      return isFinite(n) && n > 0 ? Math.round(n * 100 + Number.EPSILON) : 0;
+    }
+    function esc(s) {
+      return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+    var priceEl = root.querySelector('[data-fb="price"]');
+    var shipEl = root.querySelector('[data-fb="shipping"]');
+    var catEl = root.querySelector('[data-fb="category"]');
+    var methodEl = root.querySelector('[data-fb="method"]');
+    var tbody = root.querySelector('.fee-lines tbody');
+    var headEl = root.querySelector('[data-fb-head]');
+    var netEl = root.querySelector('[data-fb-net]');
+    var effEl = root.querySelector('[data-fb-eff]');
+    var cmpShipped = root.querySelector('[data-fb-cmp="shipped"]');
+    var cmpCash = root.querySelector('[data-fb-cmp="cash"]');
+    var cmpPaypal = root.querySelector('[data-fb-cmp="paypal"]');
+    function calcLines(price, ship, cat, method) {
+      var checkoutOK = cat === 'most';
+      var forcedLocal = !checkoutOK && method === 'shipped';
+      if (forcedLocal) method = 'local_cash';
+      var base = price + ship; // checkout price: item + buyer-paid shipping
+      var lines = [], feesTotal = 0, orderTotal = price, net = price, minApplied = false;
+      if (method === 'shipped') {
+        var raw = hu(base * FB_RATE);
+        minApplied = raw < FB_MIN;
+        feesTotal = raw < FB_MIN ? FB_MIN : raw;
+        orderTotal = base;
+        net = base - feesTotal;
+        lines.push({
+          label: 'Selling fee — shipped order 5% (min $0.40)',
+          amount: feesTotal,
+          note: minApplied ? 'minimum applies below an $8.00 checkout total' : 'base: checkout price = item + buyer-paid shipping',
+          source: SRC_FB,
+        });
+      } else if (method === 'local_cash') {
+        net = price;
+        lines.push({
+          label: 'Marketplace selling fee — local pickup',
+          amount: 0,
+          note: forcedLocal ? ('checkout not available for ' + CAT_LABEL[cat] + ' — sale closes locally') : 'no checkout, no fee',
+          source: SRC_FB,
+        });
+      } else {
+        feesTotal = hu(price * PP_RATE);
+        net = price - feesTotal;
+        lines.push({
+          label: 'PayPal Goods & Services 2.99% — off-platform',
+          amount: feesTotal,
+          note: 'base: item price · no fixed fee · paid to PayPal, not Meta',
+          source: SRC_PP,
+        });
+      }
+      return { lines: lines, feesTotal: feesTotal, orderTotal: orderTotal, net: net, method: method, minApplied: minApplied };
+    }
+    function renderLine(l) {
+      var amt = l.amount > 0 ? MIN + (l.amount / 100).toFixed(2) : (l.amount / 100).toFixed(2);
+      var src = l.source
+        ? '<span class="srcline">— <a href="' + l.source.url + '" target="_blank" rel="noopener">' + esc(l.source.label) + '</a><span class="chip-verify">Verified 2026-12-08 ↗</span></span>'
+        : '';
+      var note = l.note ? '<span class="note">' + esc(l.note) + '</span>' : '';
+      return '<tr><td class="c-name">' + esc(l.label) + src + note + '</td><td class="c-amt' + (l.amount > 0 ? ' fee-amt' : '') + '">' + amt + '</td></tr>';
+    }
+    var first = true;
+    function recalc() {
+      var price = priceEl ? toCents(priceEl.value) : 0;
+      var ship = shipEl ? toCents(shipEl.value) : 0;
+      var cat = catEl ? catEl.value : 'most';
+      var method = methodEl ? methodEl.value : 'shipped';
+      var r = calcLines(price, ship, cat, method);
+      if (tbody) {
+        var total = r.feesTotal > 0 ? MIN + (r.feesTotal / 100).toFixed(2) : '$0.00';
+        tbody.innerHTML = r.lines.map(renderLine).join('')
+          + '<tr class="fee-total"><td class="c-name fee-total-lbl">Fees total</td><td class="c-amt fee-total-amt">' + total + '</td></tr>';
+      }
+      if (headEl) headEl.textContent = 'Results — Facebook Marketplace, ' + CAT_LABEL[cat] + ', ' + METHOD_LABEL[r.method] + ', ' + money(r.orderTotal);
+      if (netEl) netEl.innerHTML = money(r.net) + ' <small>of ' + money(r.orderTotal) + '</small>';
+      if (effEl) {
+        if (r.method === 'shipped') {
+          var eff = r.orderTotal > 0 ? ((r.feesTotal / r.orderTotal) * 100).toFixed(1) : '0.0';
+          effEl.textContent = 'Effective rate: ' + eff + '%' + (r.minApplied
+            ? ' — the $0.40 minimum governs below an $8.00 checkout total.'
+            : ' — flat 5% of the checkout price.');
+        } else if (r.method === 'local_cash') {
+          effEl.textContent = cat === 'most'
+            ? 'Effective rate: 0.0% — Marketplace charges nothing on local pickup.'
+            : 'Effective rate: 0.0% — checkout is not available for this category; the sale closes locally.';
+        } else {
+          effEl.textContent = 'Effective rate: 2.99% — PayPal G&S on the item price, no fixed fee.';
+        }
+      }
+      var baseAll = price + ship;
+      var feeShipped = Math.max(hu(baseAll * FB_RATE), FB_MIN);
+      if (cmpShipped) cmpShipped.textContent = money(baseAll - feeShipped);
+      if (cmpCash) cmpCash.textContent = money(price);
+      if (cmpPaypal) cmpPaypal.textContent = money(price - hu(price * PP_RATE));
+      if (first && price > 0 && window.sfcTrack) {
+        first = false;
+        window.sfcTrack('calc_completed', { calculator: 'facebook_marketplace', category: cat });
+      }
+    }
+    ['price', 'shipping'].forEach(function (k) {
+      var el = root.querySelector('[data-fb="' + k + '"]');
+      if (el) el.addEventListener('input', recalc);
+    });
+    ['category', 'method'].forEach(function (k) {
+      var el = root.querySelector('[data-fb="' + k + '"]');
+      if (el) el.addEventListener('change', recalc);
+    });
+    recalc();
+  })();
+  </script>
