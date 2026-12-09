@@ -220,6 +220,10 @@ const routes = [
   { r: '/whatnot-fee-calculator/', body: 'whatnot-fee-calculator.html', title: 'Whatnot Fee Calculator – Commission Tiers & Payout', desc: 'Whatnot fee calculator: commission by category (8% sports, 4% coins) on item price, plus 2.9% + $0.30 processing. Exact payout, verified rates.', nav: 'whatnot', calc: true, wa: true, crumb: ['Tools', 'Whatnot Fee Calculator'] },
   { r: '/depop-fee-calculator/', body: 'depop-fee-calculator.html', title: 'Depop Fee Calculator 2026 – US Seller Fees & Payout', desc: 'Depop fee calculator for US sellers: 0% selling fee, 3.3% + $0.45 payments fee, exact net payout. See how Depop compares to eBay and Poshmark.', nav: 'depop', calc: true, wa: true, crumb: ['Tools', 'Depop Fee Calculator'] },
   { r: '/stockx-fee-calculator/', body: 'stockx-fee-calculator.html', title: 'StockX Fee Calculator – Seller Fees, Levels & Payout', desc: 'StockX fee calculator: 9% Level 1 transaction fee, 3% processing, $5 shipping, $5 minimum — your exact payout at every seller level, verified 2026.', nav: 'stockx', calc: true, wa: true, crumb: ['Tools', 'StockX Fee Calculator'] },
+  /* 每日增长 2026-12-08: Amazon head-term calculator + Facebook Marketplace fees calculator
+   * lm0 = content finalization date stamped on both pages (Dec 8, 2026). */
+  { r: '/amazon-fee-calculator/', body: 'amazon-fee-calculator.html', title: 'Amazon Fee Calculator – Referral, FBA Fulfillment & Storage', desc: 'Amazon seller fee calculator: category referral fee (~15% most categories, 8% electronics, $0.30 minimum), fillable FBA fulfillment and storage costs, monthly and Q4 comparison.', nav: null, calc: true, wa: true, crumb: ['Tools', 'Amazon Fee Calculator'], lm0: '2026-12-08' },
+  { r: '/facebook-marketplace-fee-calculator/', body: 'facebook-marketplace-fee-calculator.html', title: 'Facebook Marketplace Fees Calculator – 5% Shipped, $0 Local', desc: 'Facebook Marketplace fee calculator: 5% selling fee (min $0.40) on shipped checkout, $0 on local pickup — shipped vs local vs PayPal payouts on one input.', nav: null, calc: true, wa: true, crumb: ['Tools', 'Facebook Marketplace Fees Calculator'], lm0: '2026-12-08' },
   { r: '/ebay-spreadsheet-template/', body: 'ebay-spreadsheet-template.html', title: 'Free eBay Spreadsheet Template – Fees, Profit & Inventory', desc: 'Free eBay fee and profit tracking spreadsheet — same sourced rates as our calculator, works in Excel and Google Sheets. Email for the download.', nav: 'ebay-spreadsheet-template', crumb: ['Resources', 'Spreadsheet Template'] },
   { r: '/methodology/', body: 'methodology.html', title: 'Fee Methodology – How We Calculate Every Rate', desc: 'Official sources only, category-level precision, versioned rate library with regression tests, and a clear list of what we don\u2019t model.', nav: 'methodology', crumb: ['Resources', 'Methodology'] },
   { r: '/changelog/', body: 'changelog.html', title: 'Fee Rate Changelog – Every Change, Versioned', desc: 'Every rate change is versioned, dated, and logged. Current library: v' + cfg.version.slice(1) + ', verified ' + verifiedAt + '.', nav: null, crumb: ['Resources', 'Fee Rate Changelog'] },
@@ -684,7 +688,16 @@ function bodyLinkGate(route, body) {
    * 2026-12-07 (每日增长): the hub's platform matrix gains the /ebay-profit-calculator/
    * card — the change acceptance requires a hub → profit-calculator in-body link — so the
    * directory budget for '/' is 16 distinct in-body links (15 + 1, hub card only). */
-  const LINK_LIMIT_OVERRIDES = { '/ebay-fee-calculator/': 12, '/': 16 };
+  /* 2026-12-08 (每日增长): the hub and /compare/ each gain the Amazon and Facebook
+   * Marketplace matrix cards (+2 → 18 / 17). The hub had already used its +1 grant
+   * for the profit-calculator card (16 → 18); /compare/ carries no profit-calculator
+   * card, so its directory base stays 15 and the two new cards bring it to 17.
+   * /etsy-fee-calculator/ and
+   * /paypal-fee-calculator/ each gain one two-link cross-sell paragraph to the new
+   * pages. Budget = 12 for both: the gate counts the R22b related-card block links
+   * together with body links (etsy 11 body incl. the 2 new + 1 depop card;
+   * paypal 9 body incl. the 2 new + 3 grailed/stockx/whatnot cards → 12 each). */
+  const LINK_LIMIT_OVERRIDES = { '/ebay-fee-calculator/': 12, '/': 18, '/compare/': 17, '/etsy-fee-calculator/': 12, '/paypal-fee-calculator/': 12 };
   const limit = LINK_LIMIT_OVERRIDES[route] ?? ((route === '/' || route === '/compare/') ? 15 : 10);
   if (hrefs.length > limit) {
     console.error(`BUILD FAIL (R22b link gate): ${route} has ${hrefs.length} distinct in-body internal links (limit ${limit}): ${hrefs.join(' ')}`);
@@ -867,6 +880,8 @@ const LLMS_GROUPS = [
     ['/depop-fee-calculator/', 'Depop Fee Calculator'],
     ['/grailed-fee-calculator/', 'Grailed Fee Calculator'],
     ['/stockx-fee-calculator/', 'StockX Fee Calculator'],
+    ['/amazon-fee-calculator/', 'Amazon Fee Calculator'],
+    ['/facebook-marketplace-fee-calculator/', 'Facebook Marketplace Fees Calculator'],
   ] },
   { h: 'Payments & comparisons', pages: [
     ['/paypal-fee-calculator/', 'PayPal Fee Calculator'],
