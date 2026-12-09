@@ -689,9 +689,12 @@ function bodyLinkGate(route, body) {
    * card — the change acceptance requires a hub → profit-calculator in-body link — so the
    * directory budget for '/' is 16 distinct in-body links (15 + 1, hub card only). */
   /* 2026-12-08 (每日增长): the hub and /compare/ each gain the Amazon and Facebook
-   * Marketplace matrix cards; /etsy-fee-calculator/ and /paypal-fee-calculator/ each
-   * gain one two-link cross-sell paragraph to the new pages. */
-  const LINK_LIMIT_OVERRIDES = { '/ebay-fee-calculator/': 12, '/': 18, '/compare/': 16, '/etsy-fee-calculator/': 11, '/paypal-fee-calculator/': 11 };
+   * Marketplace matrix cards (+2 → 18 / 16); /etsy-fee-calculator/ and
+   * /paypal-fee-calculator/ each gain one two-link cross-sell paragraph to the new
+   * pages. Budget = 12 for both: the gate counts the R22b related-card block links
+   * together with body links (etsy 11 body incl. the 2 new + 1 depop card;
+   * paypal 9 body incl. the 2 new + 3 grailed/stockx/whatnot cards → 12 each). */
+  const LINK_LIMIT_OVERRIDES = { '/ebay-fee-calculator/': 12, '/': 18, '/compare/': 16, '/etsy-fee-calculator/': 12, '/paypal-fee-calculator/': 12 };
   const limit = LINK_LIMIT_OVERRIDES[route] ?? ((route === '/' || route === '/compare/') ? 15 : 10);
   if (hrefs.length > limit) {
     console.error(`BUILD FAIL (R22b link gate): ${route} has ${hrefs.length} distinct in-body internal links (limit ${limit}): ${hrefs.join(' ')}`);
