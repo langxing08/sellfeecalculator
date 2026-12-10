@@ -28,6 +28,14 @@
         credentials: 'omit'
       });
       if (p && p.catch) p.catch(function () {});
+      /* Mirror every recorded event to Clarity (Change 统计装到正式站 §2,
+       * owner-accounts.md "Events"): the owner opens Clarity's recordings of one
+       * step from Studio's data view. Calls stay literal so Shipsite finds them
+       * in the live scripts; optional-call syntax is safe when the tag is absent
+       * (cookieless Plausible routes, previews — track() runs on the production
+       * host only), and a Clarity throw is swallowed by the catch below. */
+      window.clarity?.("event", name);
+      window.clarity?.("set", "funnel_step", name);
     } catch (e) { /* measurement must never break the page */ }
   }
   window.sfcTrack = track;
