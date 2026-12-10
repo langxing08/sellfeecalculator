@@ -721,8 +721,14 @@ function bodyLinkGate(route, body) {
    * links (no cards), /etsy-fee-calculator/ 12 body + 1 depop card,
    * /paypal-fee-calculator/ 10 body + 3 cards → budget 13 for all three. The
    * interlinks themselves stay (change acceptance: 与站内相邻计算器互链);
-   * /shopify-fee-calculator/ lands exactly at its cap of 10 and needs no raise. */
-  const LINK_LIMIT_OVERRIDES = { '/ebay-fee-calculator/': 13, '/': 18, '/compare/': 17, '/etsy-fee-calculator/': 13, '/paypal-fee-calculator/': 13 };
+   * /shopify-fee-calculator/ lands exactly at its cap of 10 and needs no raise.
+   * 2026-12-10 (每日增长): the hub matrix gains the /ebay-calculator/ card and the
+   * hub FAQ answers link it (net +1 distinct → 19); /ebay-fee-calculator/ gains the
+   * /ebay-calculator/ cross-sell link in "Related eBay fee tools" (+1 distinct → 14).
+   * Budgets raised to match: '/' 18 → 19, '/ebay-fee-calculator/' 13 → 14. The new
+   * /ebay-calculator/ page renders exactly 10 distinct in-body links — at the
+   * default article cap, no override needed. */
+  const LINK_LIMIT_OVERRIDES = { '/ebay-fee-calculator/': 14, '/': 19, '/compare/': 17, '/etsy-fee-calculator/': 13, '/paypal-fee-calculator/': 13 };
   const limit = LINK_LIMIT_OVERRIDES[route] ?? ((route === '/' || route === '/compare/') ? 15 : 10);
   if (hrefs.length > limit) {
     console.error(`BUILD FAIL (R22b link gate): ${route} has ${hrefs.length} distinct in-body internal links (limit ${limit}): ${hrefs.join(' ')}`);
