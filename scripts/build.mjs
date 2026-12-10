@@ -79,7 +79,7 @@ function copyAsset(kind, name) {
   assets[name] = '/assets/' + out;
   return out;
 }
-['site.css', 'main.js', 'calculator.js', 'compare.js', 'history.js', 'waitlist.js', 'events.js', 'analytics.js', 'engine.js', 'geo.js', 'paypal-fx.js', 'amazon-fba.js'].forEach(f => copyAsset('js', f));
+['site.css', 'main.js', 'calculator.js', 'compare.js', 'history.js', 'waitlist.js', 'events.js', 'analytics.js', 'engine.js', 'geo.js', 'paypal-fx.js', 'amazon-fba.js', 'ebay-calculator.js'].forEach(f => copyAsset('js', f));
 try {
   copyFileSync(path.join(ROOT, 'public', 'favicon.svg'), path.join(DIST, 'favicon.svg')); assets['favicon.svg'] = '/favicon.svg';
 } catch { }
@@ -196,6 +196,11 @@ const routes = [
   { r: '/', body: 'home.html', title: 'eBay Fee Calculator 2026 – Category-Accurate, Source-Linked', desc: 'Calculate exact eBay seller fees by category and price tier — per-order fees, thresholds, and every rate linked to its official source. Verified Oct 2026.', nav: null, calc: true, wa: true },
   { r: '/ebay-fee-calculator/', body: 'ebay-fee-calculator.html', title: 'eBay Seller Fee Calculator – Exact FVF by Category & Tier', desc: 'Exact final value fee for your category and price tier — including the $0.30/$0.40 per-order fee and the $2,000 / $5,000 / $1,000 thresholds others miss.', nav: 'ebay-fee-calculator', calc: true, wa: true, crumb: ['Tools', 'eBay Fee Calculator'], lm0: '2026-12-02' },
   { r: '/ebay-profit-calculator/', body: 'ebay-profit-calculator.html', title: 'eBay Profit Calculator – Net Payout After All Fees & Costs', desc: 'See true profit after eBay fees, shipping, and item cost. Same sourced rates as our fee calculator, with margin and break-even math.', nav: null, calc: true, wa: true, crumb: ['Tools', 'eBay Profit Calculator'] },
+  /* 每日增长 2026-12-10: /ebay-calculator/ — general "ebay calculator" entry tool (GSC
+   * query with no dedicated page; the page H2/FAQ also cover "final value fee calculator").
+   * Own bootstrap ebay-calculator.js adds the Store-subscription tier on top of the
+   * standard eBay inputs; lm0 stamps the first sitemap lastmod deterministically. */
+  { r: '/ebay-calculator/', body: 'ebay-calculator.html', title: 'eBay Calculator – Final Value Fees by Category & Store Tier', desc: 'The general eBay calculator: category final value fees with tier breakpoints, Store subscription discounts, and the $0.30/$0.40 per-order fee on one input — every rate linked to its official source.', nav: null, calc: true, wa: true, crumb: ['Tools', 'eBay Calculator'], lm0: '2026-12-10' },
   { r: '/etsy-fee-calculator/', body: 'etsy-fee-calculator.html', title: 'Etsy Fee Calculator – Listing, Transaction & Processing', desc: 'The full Etsy fee stack in one calculation: $0.20 listing, 6.5% transaction, 3% + $0.25 processing, and the Offsite Ads 15%/12% tiers with the $100 cap.', nav: null, calc: true, wa: true, crumb: ['Tools', 'Etsy Fee Calculator'], hreflang: 'en' },
   { r: '/etsy-fee-calculator/uk/', body: 'etsy-fee-calculator-uk.html', title: 'Etsy Fee Calculator UK – Exact Fees in £ by Category', desc: 'UK Etsy fee calculator: listing, transaction and processing fees in pounds, Offsite Ads explained, worked £ example. Free and source-linked.', nav: null, calc: true, wa: true, crumb: ['Tools', ['Etsy Fee Calculator', '/etsy-fee-calculator/'], 'UK'], hreflang: 'en-GB' },
   { r: '/poshmark-fee-calculator/', body: 'poshmark-fee-calculator.html', title: 'Poshmark Fee Calculator – $2.95 or 20%, See What You Keep', desc: 'Poshmark charges a flat $2.95 under $15 and 20% at $15 and up. One input, exact payout, sourced from Poshmark\u2019s official fee page.', nav: null, calc: true, wa: true, crumb: ['Tools', 'Poshmark Fee Calculator'] },
@@ -415,7 +420,11 @@ function scripts(r) {
   const toolish = r.calc || r.cmp; // any page with an interactive fee tool needs the dataset + engine
   const feesInline = toolish ? '<script>window.__FEES__=' + feesStr + ';</script>' : '';
   const engine = toolish ? '<script src="' + assets['engine.js'] + '"></script>' : '';
-  const calc = r.calc && r.r !== '/compare/' ? '<script src="' + assets['calculator.js'] + '"></script>' : '';
+  /* 每日增长 2026-12-10: /ebay-calculator/ owns its bootstrap (ebay-calculator.js —
+   * the Store-subscription tier input never passes calculator.js's fixed whitelist),
+   * so the generic calculator.js bootstrap must not double-drive the same result card. */
+  const calc = r.calc && r.r !== '/compare/' && r.r !== '/ebay-calculator/' ? '<script src="' + assets['calculator.js'] + '"></script>' : '';
+  const ebc = r.r === '/ebay-calculator/' ? '<script src="' + assets['ebay-calculator.js'] + '"></script>' : '';
   const cmp = (r.cmp || r.r === '/compare/') ? '<script src="' + assets['compare.js'] + '"></script>' : '';
   /* strat-2026-12-07-935870aa: FBA page's dedicated module — owns its calculator
    * bootstrap (FBA-specific inputs units/weight/storage never pass through
@@ -426,7 +435,7 @@ function scripts(r) {
   return `
 <script>window.__SFC_PROD_HOST__=${JSON.stringify(cfg.prodHost)};window.__SFC_VERSION__=${JSON.stringify(cfg.version)};</script>
 ${feesInline}${engine}
-<script src="${assets['main.js']}"></script>${calc}${afba}${cmp}${hist}${fx}
+<script src="${assets['main.js']}"></script>${calc}${ebc}${afba}${cmp}${hist}${fx}
 <script src="${assets['waitlist.js']}"></script>
 <script src="${assets['events.js']}"></script>
 <script src="${assets['geo.js']}"></script>
@@ -712,8 +721,20 @@ function bodyLinkGate(route, body) {
    * links (no cards), /etsy-fee-calculator/ 12 body + 1 depop card,
    * /paypal-fee-calculator/ 10 body + 3 cards → budget 13 for all three. The
    * interlinks themselves stay (change acceptance: 与站内相邻计算器互链);
-   * /shopify-fee-calculator/ lands exactly at its cap of 10 and needs no raise. */
-  const LINK_LIMIT_OVERRIDES = { '/ebay-fee-calculator/': 13, '/': 18, '/compare/': 17, '/etsy-fee-calculator/': 13, '/paypal-fee-calculator/': 13 };
+   * /shopify-fee-calculator/ lands exactly at its cap of 10 and needs no raise.
+   * 2026-12-10 (每日增长): the hub matrix gains the /ebay-calculator/ card and the
+   * hub FAQ answers link it (net +1 distinct → 19); /ebay-fee-calculator/ gains the
+   * /ebay-calculator/ cross-sell link in "Related eBay fee tools" (+1 distinct → 14).
+   * Budgets raised to match: '/' 18 → 19, '/ebay-fee-calculator/' 13 → 14. The new
+   * /ebay-calculator/ page renders 9 distinct in-body links — under the default
+   * article cap, no override needed.
+   * Preview repair (build run 2): /ebay-profit-calculator/ also gains the
+   * /ebay-calculator/ cross-sell link in "Fee basics, in one table" — counted with
+   * its ebayuk/ebayau related cards the page sits at 11 distinct in-body links and
+   * tripped the default article cap of 10. The change's acceptance requires that
+   * crosslink (4 old pages must each link the new page), so its budget is raised to
+   * match (10 → 11) instead of dropping a body link. */
+  const LINK_LIMIT_OVERRIDES = { '/ebay-fee-calculator/': 14, '/': 19, '/ebay-profit-calculator/': 11, '/compare/': 17, '/etsy-fee-calculator/': 13, '/paypal-fee-calculator/': 13 };
   const limit = LINK_LIMIT_OVERRIDES[route] ?? ((route === '/' || route === '/compare/') ? 15 : 10);
   if (hrefs.length > limit) {
     console.error(`BUILD FAIL (R22b link gate): ${route} has ${hrefs.length} distinct in-body internal links (limit ${limit}): ${hrefs.join(' ')}`);
@@ -883,6 +904,7 @@ const LLMS_GROUPS = [
     ['/ebay-fee-calculator/uk/', 'eBay Fee Calculator UK'],
     ['/ebay-fee-calculator/au/', 'eBay Fee Calculator Australia'],
     ['/ebay-profit-calculator/', 'eBay Profit Calculator'],
+    ['/ebay-calculator/', 'eBay Calculator'],
     ['/ebay-store-fees/', 'eBay Store Fees'],
     ['/ebay-fee-calculator/trading-cards/', 'Trading Cards Fee Calculator'],
   ] },
