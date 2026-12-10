@@ -25,6 +25,15 @@
           <option value="heavy_equipment">Heavy equipment &amp; food trucks — 3% to $15,000, then 0.5%</option>
           <option value="nft">NFTs — 5% flat</option>
         </select></div>
+      <div class="field span2"><label for="ebc-store">eBay Store subscription <span class="hint">Basic and above switch to the Store fee table</span></label>
+        <select class="inp" id="ebc-store" data-in="store">
+          <option value="none" selected>No Store — standard rates</option>
+          <option value="starter">Starter Store — same fees, cheaper listings</option>
+          <option value="basic">Basic Store — 12.7% most categories to $2,500</option>
+          <option value="premium">Premium Store — Store fee table (same as Basic)</option>
+          <option value="anchor">Anchor Store — Store fee table (same as Basic)</option>
+          <option value="enterprise">Enterprise Store — Store fee table (same as Basic)</option>
+        </select></div>
     </div>
     <div class="calc-grid">
       <div class="field span2" style="display:flex; align-items:center; gap:10px; margin-bottom:0">
@@ -34,6 +43,10 @@
       <div class="field span2" style="display:flex; align-items:center; gap:10px; margin-bottom:0">
         <input type="checkbox" id="ebc-intl" data-surcharge="international-fee" style="width:18px;height:18px;accent-color:var(--keep)">
         <label for="ebc-intl" style="margin:0; font-size:13.5px">International buyer <span class="hint">adds the 1.65% international fee</span></label>
+      </div>
+      <div class="field span2" style="display:flex; align-items:center; gap:10px; margin-bottom:0">
+        <input type="checkbox" id="ebc-pp" data-check="paypal-compare" style="width:18px;height:18px;accent-color:var(--keep)">
+        <label for="ebc-pp" style="margin:0; font-size:13.5px">Compare off-eBay PayPal on this amount <span class="hint">informational — never added to the eBay total</span></label>
       </div>
     </div>
     <div class="result-card">
@@ -51,6 +64,7 @@
         </tbody>
       </table>
       <div class="net-row"><span class="lbl">You keep</span><span class="val">$86.00 <small>of $100.00</small></span></div>
+      <p class="note" data-paypal-note style="display:none"></p>
     </div>
     <div class="cta-compare">
       <div><div class="t">Want the deepest category detail?</div>
@@ -77,6 +91,7 @@
     <li><strong>Per-order fee</strong> — $0.30 on orders of $10.00 or less, $0.40 above, judged on the order total.</li>
     <li><strong>Insertion fee</strong> — $0.35 per listing beyond the 250 free listings each month; tick the box when a listing falls outside the allotment.</li>
     <li><strong>Optional surcharge</strong> — the 1.65% international fee (US-registered seller, buyer outside the US).</li>
+    <li><strong>Store subscription</strong> — pick a Store tier and Basic and above switch to the Store fee table (12.7% most categories, breakpoint $2,500.00); Starter keeps the standard rates. Payment processing is never a separate charge: it sits inside the final value fee (managed payments), with an optional off-eBay PayPal comparison below the result.</li>
   </ul>
 
   <h2>eBay final value fee calculator by category</h2>
