@@ -726,9 +726,15 @@ function bodyLinkGate(route, body) {
    * hub FAQ answers link it (net +1 distinct → 19); /ebay-fee-calculator/ gains the
    * /ebay-calculator/ cross-sell link in "Related eBay fee tools" (+1 distinct → 14).
    * Budgets raised to match: '/' 18 → 19, '/ebay-fee-calculator/' 13 → 14. The new
-   * /ebay-calculator/ page renders exactly 10 distinct in-body links — at the
-   * default article cap, no override needed. */
-  const LINK_LIMIT_OVERRIDES = { '/ebay-fee-calculator/': 14, '/': 19, '/compare/': 17, '/etsy-fee-calculator/': 13, '/paypal-fee-calculator/': 13 };
+   * /ebay-calculator/ page renders 9 distinct in-body links — under the default
+   * article cap, no override needed.
+   * Preview repair (build run 2): /ebay-profit-calculator/ also gains the
+   * /ebay-calculator/ cross-sell link in "Fee basics, in one table" — counted with
+   * its ebayuk/ebayau related cards the page sits at 11 distinct in-body links and
+   * tripped the default article cap of 10. The change's acceptance requires that
+   * crosslink (4 old pages must each link the new page), so its budget is raised to
+   * match (10 → 11) instead of dropping a body link. */
+  const LINK_LIMIT_OVERRIDES = { '/ebay-fee-calculator/': 14, '/': 19, '/ebay-profit-calculator/': 11, '/compare/': 17, '/etsy-fee-calculator/': 13, '/paypal-fee-calculator/': 13 };
   const limit = LINK_LIMIT_OVERRIDES[route] ?? ((route === '/' || route === '/compare/') ? 15 : 10);
   if (hrefs.length > limit) {
     console.error(`BUILD FAIL (R22b link gate): ${route} has ${hrefs.length} distinct in-body internal links (limit ${limit}): ${hrefs.join(' ')}`);
