@@ -201,6 +201,10 @@ const routes = [
    * Own bootstrap ebay-calculator.js adds the Store-subscription tier on top of the
    * standard eBay inputs; lm0 stamps the first sitemap lastmod deterministically. */
   { r: '/ebay-calculator/', body: 'ebay-calculator.html', title: 'eBay Calculator – Final Value Fees by Category & Store Tier', desc: 'The general eBay calculator: category final value fees with tier breakpoints, Store subscription discounts, and the $0.30/$0.40 per-order fee on one input — every rate linked to its official source.', nav: null, calc: true, wa: true, crumb: ['Tools', 'eBay Calculator'], lm0: '2026-12-10' },
+  /* 每日增长 2026-12-11: /final-value-fee-calculator/ — dedicated "final value fee calculator"
+   * head-term page on the standard eBay engine (data-calculator="ebay" via calculator.js —
+   * no dedicated bootstrap needed). lm0 stamps the first sitemap lastmod. */
+  { r: '/final-value-fee-calculator/', body: 'final-value-fee-calculator.html', title: 'Final Value Fee Calculator – eBay FVF by Category & Store Tier', desc: 'Final value fee calculator: category percentage with marginal tiers, the $0.30/$0.40 per-order fee, and the Store-tier 12.7% / $2,500 variation — every rate linked to its official source.', nav: 'final-value-fee-calculator', calc: true, wa: true, crumb: ['Tools', 'Final Value Fee Calculator'], lm0: '2026-12-11' },
   { r: '/etsy-fee-calculator/', body: 'etsy-fee-calculator.html', title: 'Etsy Fee Calculator – Listing, Transaction & Processing', desc: 'The full Etsy fee stack in one calculation: $0.20 listing, 6.5% transaction, 3% + $0.25 processing, and the Offsite Ads 15%/12% tiers with the $100 cap.', nav: null, calc: true, wa: true, crumb: ['Tools', 'Etsy Fee Calculator'], hreflang: 'en' },
   { r: '/etsy-fee-calculator/uk/', body: 'etsy-fee-calculator-uk.html', title: 'Etsy Fee Calculator UK – Exact Fees in £ by Category', desc: 'UK Etsy fee calculator: listing, transaction and processing fees in pounds, Offsite Ads explained, worked £ example. Free and source-linked.', nav: null, calc: true, wa: true, crumb: ['Tools', ['Etsy Fee Calculator', '/etsy-fee-calculator/'], 'UK'], hreflang: 'en-GB' },
   { r: '/poshmark-fee-calculator/', body: 'poshmark-fee-calculator.html', title: 'Poshmark Fee Calculator – $2.95 or 20%, See What You Keep', desc: 'Poshmark charges a flat $2.95 under $15 and 20% at $15 and up. One input, exact payout, sourced from Poshmark\u2019s official fee page.', nav: null, calc: true, wa: true, crumb: ['Tools', 'Poshmark Fee Calculator'] },
@@ -310,7 +314,7 @@ function header(activeNav) {
    * longest-standing guide links fold into one "Resources" dropdown so the desktop
    * nav stays a single line (单行纪律). The dropdown marks itself active for any
    * page it contains. Mobile drawer keeps every link visible as before. */
-  const RESOURCES_KEYS = ['own-site', 'ebay-spreadsheet-template', 'tiktok-shop', 'grailed', 'whatnot', 'stockx', 'depop'];
+  const RESOURCES_KEYS = ['own-site', 'ebay-spreadsheet-template', 'tiktok-shop', 'grailed', 'whatnot', 'stockx', 'depop', 'final-value-fee-calculator'];
   const resOn = RESOURCES_KEYS.includes(activeNav);
   return `
 <header class="site-head">
@@ -323,6 +327,7 @@ function header(activeNav) {
         <button class="drop-toggle" type="button" aria-haspopup="true">Resources <span class="caret" aria-hidden="true">▾</span></button>
         <div class="drop-menu">
           <div class="drop-h">Fee calculators</div>
+          <a${on('final-value-fee-calculator') ? ' class="on"' : ''} href="/final-value-fee-calculator/">Final Value Fee</a>
           <a${on('tiktok-shop') ? ' class="on"' : ''} href="/tiktok-shop-fee-calculator/">TikTok Shop</a>
           <a${on('grailed') ? ' class="on"' : ''} href="/grailed-fee-calculator/">Grailed</a>
           <a${on('whatnot') ? ' class="on"' : ''} href="/whatnot-fee-calculator/">Whatnot</a>
@@ -341,6 +346,7 @@ function header(activeNav) {
   </div>
   <nav class="mobile-nav" aria-label="Mobile">
     <a href="/">Home</a>
+    <a href="/final-value-fee-calculator/">Final Value Fee Calculator</a>
     <a href="/ebay-fee-calculator/">eBay Fee Calculator</a>
     <a href="/ebay-profit-calculator/">eBay Profit Calculator</a>
     <a href="/etsy-fee-calculator/">Etsy Fee Calculator</a>
@@ -905,6 +911,7 @@ const LLMS_GROUPS = [
     ['/ebay-fee-calculator/au/', 'eBay Fee Calculator Australia'],
     ['/ebay-profit-calculator/', 'eBay Profit Calculator'],
     ['/ebay-calculator/', 'eBay Calculator'],
+    ['/final-value-fee-calculator/', 'Final Value Fee Calculator'],
     ['/ebay-store-fees/', 'eBay Store Fees'],
     ['/ebay-fee-calculator/trading-cards/', 'Trading Cards Fee Calculator'],
   ] },

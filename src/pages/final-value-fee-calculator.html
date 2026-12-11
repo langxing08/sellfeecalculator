@@ -1,0 +1,103 @@
+<div class="crumbs"><a href="/">Home</a> › Tools › Final Value Fee Calculator</div>
+  <h1>Final Value Fee Calculator</h1>
+  <p class="lead-answer">eBay's final value fee is <strong>13.6% of the total amount of the sale in most categories</strong> — item price plus the shipping you charge the buyer plus sales tax — plus <strong>$0.40 per order</strong> on orders over $10.00 ($0.30 at $10.00 or below), so you keep $86.00 of a $100 sale — per eBay's official selling fees page, verified Oct 17, 2026.</p>
+  <p class="hero-sub">A dedicated final value fee calculator: category percentage with marginal tiers, the dual per-order fee, optional surcharges, and how a Store subscription moves the rate — every fee line linked to its official source.</p>
+  <div style="margin:10px 0 18px"><span class="page-badge">✓ Rates verified Oct 17, 2026 · v2026.11.5 — <a href="/methodology/">how we verify</a></span></div>
+
+  <section class="card calc-card" aria-label="Final value fee calculator" data-calculator="ebay">
+    <div class="calc-grid">
+      <div class="field"><label for="fv-price">Item price</label>
+        <input class="inp" id="fv-price" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="100.00" data-in="price"></div>
+      <div class="field"><label for="fv-ship">Shipping charged to the buyer <span class="hint">added to the fee base</span></label>
+        <input class="inp" id="fv-ship" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="0.00" data-in="shipping"></div>
+      <div class="field span2"><label for="fv-cat">Category — sets the final value fee rate</label>
+        <select class="inp" id="fv-cat" data-in="category">
+          <option value="most" selected>Most categories — 13.6% to $7,500, then 2.35%</option>
+          <option value="collectible_cards">Trading cards &amp; CCG (comics, sports, non-sport) — 13.25%</option>
+          <option value="coins">Coins &amp; paper money — 13.25%</option>
+          <option value="books_media">Books, movies &amp; music — 15.3%</option>
+          <option value="bullion">Bullion — 13.6% to $7,500, then 7%</option>
+          <option value="womens_bags">Women's handbags — 15% to $2,000, then 9%</option>
+          <option value="jewelry">Jewelry &amp; watches — 15% to $5,000, then 9%</option>
+          <option value="watches_pa">Watches, parts &amp; accessories — 15% / 6.5% / 3%</option>
+          <option value="guitars">Guitars &amp; basses — 6.7% (insertion-fee-free)</option>
+          <option value="athletic_shoes">Athletic shoes — 8% at $150+ (per-order fee waived)</option>
+          <option value="heavy_equipment">Heavy equipment &amp; food trucks — 3% to $15,000, then 0.5%</option>
+          <option value="nft">NFTs — 5% flat</option>
+        </select></div>
+    </div>
+    <div class="calc-grid">
+      <div class="field span2" style="display:flex; align-items:center; gap:10px; margin-bottom:0">
+        <input type="checkbox" id="fv-ins" data-check="insertion" style="width:18px;height:18px;accent-color:var(--keep)">
+        <label for="fv-ins" style="margin:0; font-size:13.5px">Listing is beyond the 250 free listings <span class="hint">adds the $0.35 insertion fee</span></label>
+      </div>
+      <div class="field span2" style="display:flex; align-items:center; gap:10px; margin-bottom:0">
+        <input type="checkbox" id="fv-intl" data-surcharge="international-fee" style="width:18px;height:18px;accent-color:var(--keep)">
+        <label for="fv-intl" style="margin:0; font-size:13.5px">International buyer <span class="hint">adds the 1.65% international fee</span></label>
+      </div>
+      <div class="field span2" style="display:flex; align-items:center; gap:10px; margin-bottom:0">
+        <input type="checkbox" id="fv-bs" data-surcharge="below-standard" style="width:18px;height:18px;accent-color:var(--keep)">
+        <label for="fv-bs" style="margin:0; font-size:13.5px">Below Standard seller <span class="hint">adds the 6% surcharge</span></label>
+      </div>
+      <div class="field span2" style="display:flex; align-items:center; gap:10px; margin-bottom:0">
+        <input type="checkbox" id="fv-inad" data-surcharge="very-high-inad" style="width:18px;height:18px;accent-color:var(--keep)">
+        <label for="fv-inad" style="margin:0; font-size:13.5px">Very High "item not as described" seller <span class="hint">adds the 5% surcharge</span></label>
+      </div>
+    </div>
+    <div class="result-card">
+      <div class="result-head">
+        <strong style="font-size:14px" data-result-head>Results</strong>
+        <span class="chip-verify">Verified 2026-10-17 ↗</span>
+      </div>
+      <table class="fee-lines">
+        <thead><tr><th>Fee line</th><th style="width:110px">Amount</th></tr></thead>
+        <tbody>
+          <tr><td class="c-name">Final value fee — most categories 13.6% (≤ $7,500.00 tier) <span class="srcline">— <a href="https://www.ebay.com/help/selling/fees-credits-invoices/selling-fees?id=4822" target="_blank" rel="noopener">eBay: selling fees (official)</a><span class="chip-verify">Verified 2026-10-17 ↗</span></span></td><td class="c-amt fee-amt">−$13.60</td></tr>
+          <tr><td class="c-name">Per-order fee (order &gt; $10.00) <span class="srcline">— <a href="https://www.ebay.com/help/selling/fees-credits-invoices/selling-fees?id=4822" target="_blank" rel="noopener">official source</a><span class="chip-verify">Verified 2026-10-17 ↗</span></span></td><td class="c-amt fee-amt">−$0.40</td></tr>
+          <tr><td class="c-name">Insertion fee <span class="srcline">— <a href="https://www.ebay.com/help/selling/fees-credits-invoices/selling-fees?id=4822" target="_blank" rel="noopener">official source</a><span class="chip-verify">Verified 2026-10-17 ↗</span> <span class="note">250 free listings/month, then $0.35</span></span></td><td class="c-amt">$0.00</td></tr>
+        <tr class="fee-total"><td class="c-name fee-total-lbl">Fees total</td><td class="c-amt fee-total-amt">−$14.00</td></tr>
+        </tbody>
+      </table>
+      <div class="net-row"><span class="lbl">You keep</span><span class="val">$86.00 <small>of $100.00</small></span></div>
+    </div>
+    <div class="cta-compare">
+      <div><div class="t">Selling volume high enough for a Store?</div>
+      <div class="d">A Store subscription drops most-category final value fees from 13.6% to 12.7% and moves the breakpoint to $2,500 — see the break-even math.</div></div>
+      <a class="btn" href="/ebay-store-fees/">eBay Store fees →</a>
+    </div>
+    <div class="cta-compare">
+      <div><div class="t">Fees answered — is the sale actually profitable?</div>
+      <div class="d">The eBay profit calculator adds your item cost to the same fee engine and shows profit, margin and break-even.</div></div>
+      <a class="btn" href="/ebay-profit-calculator/">eBay profit calculator →</a>
+    </div>
+    <p class="errline">Inputs are plain text fields (IME-safe, no reformatting while you type). <span aria-hidden="true">·</span> Found an error? <a href="mailto:contact@sellfeecalculator.com">Report it</a></p>
+  </section>
+
+  <h2>What a final value fee is — and what this calculator includes</h2>
+  <p>The final value fee (FVF) is eBay's single percentage fee, and it already includes payment processing — there is no separate card or PayPal line on an eBay order. It is charged on the <strong>total amount of the sale</strong>: item price plus the shipping you charge the buyer plus sales tax. This final value fee calculator runs the same fee engine as every calculator on this site — integer-cents math, each fee line rounded half-up on its own and then summed — and models:</p>
+  <ul>
+    <li><strong>Category percentage with marginal tiers</strong> — where a category has tiers, only the portion of the sale inside each tier takes that tier's rate (e.g. a $8,000 most-categories sale takes 13.6% on the first $7,500 and 2.35% on the rest).</li>
+    <li><strong>The per-order fee</strong> — $0.30 on orders of $10.00 or less, $0.40 above, judged on the order total. Only the athletic-shoes branch at $150+ waives it.</li>
+    <li><strong>Optional surcharges</strong> — the 1.65% international fee, the 6% Below Standard surcharge and the 5% Very High "item not as described" surcharge, each its own opt-in line.</li>
+    <li><strong>Insertion fee</strong> — $0.35 per listing beyond the 250 free monthly listings, ticked only when it applies.</li>
+  </ul>
+  <p>The full 12-category rate table with every threshold is on the main <a href="/ebay-fee-calculator/">eBay fee calculator</a>; the trading-cards preset (13.25% to $7,500) lives on the <a href="/ebay-fee-calculator/trading-cards/">trading cards fee calculator</a>.</p>
+
+  <h2>Store subscriptions change the final value fee</h2>
+  <p>Without a Store, most categories run 13.6% up to $7,500.00 per item, then 2.35%. Basic-and-above Store subscribers pay the store table instead: <strong>12.7% up to a $2,500 breakpoint, then 2.35%</strong> — a lower rate on a lower line. Whether that trade pays for itself depends on your monthly sales volume; the <a href="/ebay-store-fees/">eBay Store fees guide</a> works through the break-even, and the <a href="/ebay-calculator/">eBay calculator</a> adds the Store-tier rates on the same screen if you want them in one tool.</p>
+
+  <h2>Methodology and sources</h2>
+  <p>Every rate this calculator computes comes from the versioned, dated rate library (currently <span class="num">v2026.11.5</span>), where each rule carries its own official URL and verification date — the same source eBay's official selling fees page (help id 4822). See <a href="/methodology/">the methodology</a> and <a href="/changelog/">the rate changelog</a> for what changed and when. Known boundaries, stated plainly: the Below Standard (6%) and Very High INAD (5%) surcharges bill a later month's sales rather than the order you're pricing, so they are opt-in lines here, and the seller currency conversion charge (3.25%) applies only when your payout currency differs from the listing currency.</p>
+
+  <div class="ad-slot" data-slot="after-content"></div>
+
+  <h2>FAQ</h2>
+  <section class="faq">
+    <details open><summary>What is a final value fee?</summary><p>eBay's percentage fee on each sale, charged on the total amount of the sale (item price plus buyer-paid shipping plus sales tax) at your category's rate — 13.6% for most categories up to $7,500.00 per item, then 2.35% on the portion above.</p></details>
+    <details><summary>Does the final value fee include payment processing?</summary><p>Yes. Since eBay managed payments, the final value fee is one number that already covers payment processing — no separate card or PayPal fee is added on an eBay order.</p></details>
+    <details><summary>How does a Store subscription change the final value fee?</summary><p>Basic and higher Stores pay the store table: most categories drop from 13.6% to 12.7% and the breakpoint moves from $7,500.00 to $2,500.00. Starter Stores pay the same rates as non-Store sellers — the subscription buys listings, not a rate discount.</p></details>
+    <details><summary>How is this different from the eBay calculator?</summary><p>This page focuses on the final value fee stack: category rate, per-order fee and surcharges. The <a href="/ebay-calculator/">eBay calculator</a> adds Store subscription tiers and the international fee in a single general-purpose pass.</p></details>
+    <details><summary>Is this final value fee calculator free?</summary><p>Yes — free, no account, and the math runs entirely in your browser on the same sourced rates as every calculator on this site.</p></details>
+  </section>
+
+  <p class="errline">Found an error? <a href="mailto:contact@sellfeecalculator.com">Report it</a> — we re-check against the official page and log the fix.</p>
