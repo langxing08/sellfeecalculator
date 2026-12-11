@@ -85,7 +85,20 @@
   function num(k) { return inputs[k] ? inputs[k].get() : 0; }
   function sel(k) { return inputs[k] ? inputs[k].get() : null; }
 
-  let debounceT = null, firstRender = true;
+  // strat-2026-12-11-fbf21bec: use/result site events for the home tool —
+  // 'calculator_used' armed on the first real user input, 'calculator_result'
+  // on the first result render (both via window.sfcTrack, throttled so
+  // keystroke re-renders don't flood the event record).
+  let armed = false;
+  function armUse() {
+    if (armed) return;
+    armed = true;
+    if (window.sfcTrack) window.sfcTrack('calculator_used', { calculator: document.body.dataset.calc || platform });
+  }
+  root.addEventListener('input', armUse, { passive: true });
+  root.addEventListener('change', armUse);
+
+  let debounceT = null, firstRender = true, lastResultAt = 0;
   function recalc() {
     clearTimeout(debounceT);
     debounceT = setTimeout(function () {
@@ -119,6 +132,13 @@
       if (firstRender && result.orderTotal > 0) {
         firstRender = false;
         if (window.sfcTrack) window.sfcTrack('calc_completed', { calculator: document.body.dataset.calc || platform, category: String(currentInputs().category) });
+      }
+      if (result.orderTotal > 0 && armed) {
+        const now = Date.now();
+        if (now - lastResultAt > 10000) {
+          lastResultAt = now;
+          if (window.sfcTrack) window.sfcTrack('calculator_result', { calculator: document.body.dataset.calc || platform, category: String(currentInputs().category) });
+        }
       }
       // history save button state
       const saveBtn = root.querySelector('[data-save-history]');

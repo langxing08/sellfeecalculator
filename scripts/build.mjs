@@ -194,7 +194,7 @@ function latestVerified(f) {
 
 const routes = [
   { r: '/', body: 'home.html', title: 'eBay Fee Calculator 2026 – Category-Accurate, Source-Linked', desc: 'Calculate exact eBay seller fees by category and price tier — per-order fees, thresholds, and every rate linked to its official source. Verified Oct 2026.', nav: null, calc: true, wa: true },
-  { r: '/ebay-fee-calculator/', body: 'ebay-fee-calculator.html', title: 'eBay Seller Fee Calculator – Exact FVF by Category & Tier', desc: 'Exact final value fee for your category and price tier — including the $0.30/$0.40 per-order fee and the $2,000 / $5,000 / $1,000 thresholds others miss.', nav: 'ebay-fee-calculator', calc: true, wa: true, crumb: ['Tools', 'eBay Fee Calculator'], lm0: '2026-12-02' },
+  { r: '/ebay-fee-calculator/', body: 'ebay-fee-calculator.html', title: 'eBay Fee Calculator — 2026 Rates by Category, Source-Linked', desc: 'Calculate eBay 2026 final value fees, per-order fees and every category tier, then see your true payout — each rate linked to eBay\'s official page.', nav: 'ebay-fee-calculator', calc: true, wa: true, crumb: ['Tools', 'eBay Fee Calculator'], lm0: '2026-12-02' },
   { r: '/ebay-profit-calculator/', body: 'ebay-profit-calculator.html', title: 'eBay Profit Calculator – Net Payout After All Fees & Costs', desc: 'See true profit after eBay fees, shipping, and item cost. Same sourced rates as our fee calculator, with margin and break-even math.', nav: null, calc: true, wa: true, crumb: ['Tools', 'eBay Profit Calculator'] },
   /* 每日增长 2026-12-10: /ebay-calculator/ — general "ebay calculator" entry tool (GSC
    * query with no dedicated page; the page H2/FAQ also cover "final value fee calculator").
@@ -740,7 +740,13 @@ function bodyLinkGate(route, body) {
    * tripped the default article cap of 10. The change's acceptance requires that
    * crosslink (4 old pages must each link the new page), so its budget is raised to
    * match (10 → 11) instead of dropping a body link. */
-  const LINK_LIMIT_OVERRIDES = { '/ebay-fee-calculator/': 14, '/': 19, '/ebay-profit-calculator/': 11, '/compare/': 17, '/etsy-fee-calculator/': 13, '/paypal-fee-calculator/': 13 };
+  /* 2026-12-11 (每日增长 strat-2026-12-11-c5193178): /amazon-fee-calculator/ gains
+   * the paywall-moment cross-sell to /pricing/ ("Type your price, get your net
+   * payout" — free tier stops, Pro plan presented) plus the /amazon-fba-fee-calculator/
+   * split-out crosslink, both required by the change acceptance. The page sits at
+   * 11 distinct in-body links and tripped the default article cap of 10, so its
+   * budget is raised to match (10 → 11) instead of dropping a body link. */
+  const LINK_LIMIT_OVERRIDES = { '/ebay-fee-calculator/': 14, '/': 19, '/ebay-profit-calculator/': 11, '/compare/': 17, '/etsy-fee-calculator/': 13, '/paypal-fee-calculator/': 13, '/amazon-fee-calculator/': 11 };
   const limit = LINK_LIMIT_OVERRIDES[route] ?? ((route === '/' || route === '/compare/') ? 15 : 10);
   if (hrefs.length > limit) {
     console.error(`BUILD FAIL (R22b link gate): ${route} has ${hrefs.length} distinct in-body internal links (limit ${limit}): ${hrefs.join(' ')}`);
