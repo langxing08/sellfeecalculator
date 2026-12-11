@@ -740,7 +740,13 @@ function bodyLinkGate(route, body) {
    * tripped the default article cap of 10. The change's acceptance requires that
    * crosslink (4 old pages must each link the new page), so its budget is raised to
    * match (10 → 11) instead of dropping a body link. */
-  const LINK_LIMIT_OVERRIDES = { '/ebay-fee-calculator/': 14, '/': 19, '/ebay-profit-calculator/': 11, '/compare/': 17, '/etsy-fee-calculator/': 13, '/paypal-fee-calculator/': 13 };
+  /* 2026-12-11 (每日增长 strat-2026-12-11-c5193178): /amazon-fee-calculator/ gains
+   * the paywall-moment cross-sell to /pricing/ ("Type your price, get your net
+   * payout" — free tier stops, Pro plan presented) plus the /amazon-fba-fee-calculator/
+   * split-out crosslink, both required by the change acceptance. The page sits at
+   * 11 distinct in-body links and tripped the default article cap of 10, so its
+   * budget is raised to match (10 → 11) instead of dropping a body link. */
+  const LINK_LIMIT_OVERRIDES = { '/ebay-fee-calculator/': 14, '/': 19, '/ebay-profit-calculator/': 11, '/compare/': 17, '/etsy-fee-calculator/': 13, '/paypal-fee-calculator/': 13, '/amazon-fee-calculator/': 11 };
   const limit = LINK_LIMIT_OVERRIDES[route] ?? ((route === '/' || route === '/compare/') ? 15 : 10);
   if (hrefs.length > limit) {
     console.error(`BUILD FAIL (R22b link gate): ${route} has ${hrefs.length} distinct in-body internal links (limit ${limit}): ${hrefs.join(' ')}`);
