@@ -194,7 +194,7 @@ function latestVerified(f) {
 
 const routes = [
   { r: '/', body: 'home.html', title: 'eBay Fee Calculator 2026 – Category-Accurate, Source-Linked', desc: 'Calculate exact eBay seller fees by category and price tier — per-order fees, thresholds, and every rate linked to its official source. Verified Oct 2026.', nav: null, calc: true, wa: true },
-  { r: '/ebay-fee-calculator/', body: 'ebay-fee-calculator.html', title: 'eBay Fee Calculator — 2026 Rates by Category, Source-Linked', desc: 'Calculate eBay 2026 final value fees, per-order fees and every category tier, then see your true payout — each rate linked to eBay\'s official page.', nav: 'ebay-fee-calculator', calc: true, wa: true, crumb: ['Tools', 'eBay Fee Calculator'], lm0: '2026-12-02' },
+  { r: '/ebay-fee-calculator/', body: 'ebay-fee-calculator.html', title: 'eBay Fee Calculator – Selling Fees, Shipping & Profit (Free)', desc: 'Free eBay fee calculator: final value fee, per-order fee and shipping — see your exact profit before you list. Fees updated for 2026.', nav: 'ebay-fee-calculator', calc: true, wa: true, crumb: ['Tools', 'eBay Fee Calculator'], lm0: '2026-12-02' },
   { r: '/ebay-profit-calculator/', body: 'ebay-profit-calculator.html', title: 'eBay Profit Calculator – Net Payout After All Fees & Costs', desc: 'See true profit after eBay fees, shipping, and item cost. Same sourced rates as our fee calculator, with margin and break-even math.', nav: null, calc: true, wa: true, crumb: ['Tools', 'eBay Profit Calculator'] },
   /* 每日增长 2026-12-10: /ebay-calculator/ — general "ebay calculator" entry tool (GSC
    * query with no dedicated page; the page H2/FAQ also cover "final value fee calculator").

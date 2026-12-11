@@ -4,7 +4,7 @@
   <p class="hero-sub">Type a price and weight and the FBA fee calculator rebuilds every line instantly — referral by category, pick/pack/ship fulfillment, monthly storage, inbound placement — each rate linked to Amazon's official fee pages.</p>
   <div style="margin:10px 0 18px"><span class="page-badge">✓ Rates verified {{VERIFIED_PRETTY}} · {{VERSION}} — <a href="/methodology/">how we verify</a></span></div>
 
-  <section class="card calc-card" aria-label="Amazon FBA fee calculator" data-fba-calc>
+  <section class="card calc-card" id="fba-calc" aria-label="Amazon FBA fee calculator" data-fba-calc>
     <div class="calc-grid">
       <div class="field"><label for="fba-price">Item price</label>
         <input class="inp" id="fba-price" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="25.00" data-fba-in="price"></div>
@@ -44,11 +44,6 @@
     </div>
     <div data-calc-error hidden style="color:var(--fee); font-size:13.5px; padding:10px 2px 0"></div>
     <p class="note" style="padding-top:8px">Free to use — no account, no signup, no limits. Everything is calculated in your browser; monthly storage shows as its own line and is billed by Amazon monthly, not per order.</p>
-    <div class="cta-compare" data-paywall-moment style="background:var(--surface); border-color:var(--line-strong)">
-      <div><div class="t" style="color:var(--ink)">That's the free tier — it stops here, on purpose</div>
-      <div class="d">The calculator above stays free and unlimited. Pro adds saved scenarios, multi-unit bulk quotes and the quarterly rate-change digest — plan pricing is rendered from the current site plan at signup, never hardcoded on this page. Start with the free email alert:</div></div>
-      <a class="btn" href="mailto:contact@sellfeecalculator.com?subject=Pro%20plan%20%2B%20rate-change%20alerts" data-waitlist-open="fee-alert">Get Pro updates →</a>
-    </div>
     <div class="cta-compare">
       <div><div class="t">Same product on another marketplace?</div>
       <div class="d">One input, 8 marketplaces + your own store, ranked by true payout.</div></div>
@@ -171,6 +166,68 @@
   <p>Selling the same catalog elsewhere: the <a href="/amazon-fee-calculator/">Amazon fee calculator</a> is the sister page for seller-fulfilled (FBM) pricing — referral fee plus your own fillable fulfillment and storage costs; the <a href="/ebay-fee-calculator/">eBay fee calculator</a> and <a href="/etsy-fee-calculator/">Etsy fee calculator</a> price those marketplaces' stacks, and the <a href="/facebook-marketplace-fee-calculator/">Facebook Marketplace fees calculator</a> covers its 5% shipped vs $0 local split.</p>
 
   <div class="ad-slot" data-slot="after-content"></div>
+
+  <h2>FBA fulfillment fee basics</h2>
+  <p>The FBA fulfillment fee is the per-unit charge for what "fulfilled by Amazon" actually buys: Amazon picks the unit off the shelf, packs it, ships it to the buyer and handles the delivery-side customer service. It is charged once per unit sold — a 3-unit order pays it three times, which the calculator's units field models — and it is priced by the unit's weight band within US standard size (up to 20 lb), never by the item's price. It is also a different line from the referral fee (the commission on the sale, ~15% in most categories) and from monthly storage (the rent on inventory waiting in a fulfillment center): all three can hit the same product, but they answer different questions.</p>
+  <p>Scope, stated plainly: the bands on this page cover US standard size up to 20 lb per unit. Oversize fulfillment tiers, long-term storage surcharges, the low-inventory-level fee and returns processing sit outside the engine — the same boundaries the calculator states if a weight over 20 lb is entered.</p>
+  <p class="note"><span class="srcline">Source: <a href="https://sell.amazon.com/fulfillment-by-amazon" target="_blank" rel="noopener">Amazon: FBA features and fees (official) ↗</a> · <span class="chip-verify">Verified {{VERIFIED_PRETTY}} ↗</span></span></p>
+
+  <h2>Size tiers and weight bands</h2>
+  <p>Standard size splits into three weight bands, and the band — not the price — sets the per-unit fulfillment cost: a $10 unit and a $100 unit at the same weight ship for the same fee. Above the 2 lb line the fee scales at $0.34 per additional pound up to the 20 lb standard-size ceiling:</p>
+  <div class="tbl-wrap"><table class="data num">
+    <thead><tr><th>Weight band (per unit)</th><th>Fulfillment fee</th><th>Example at that band</th></tr></thead>
+    <tbody>
+      <tr><td>1 lb and under (small standard)</td><td>$3.06</td><td>0.8 lb paperback → $3.06</td></tr>
+      <tr><td>1–2 lb (large standard)</td><td>$3.39</td><td>1.5 lb board game → $3.39</td></tr>
+      <tr><td>Above 2 lb (large standard)</td><td>$3.67 + $0.34/lb above the first 2 lb</td><td>5 lb kettlebell → $3.67 + $1.02 = $4.69</td></tr>
+    </tbody>
+  </table></div>
+  <p>How the edges work: anything over 1 lb steps up to the next band, and above the first 2 lb every pound — fractions included — adds $0.34: a 2.5 lb unit runs $3.67 + $0.17 = $3.84 and a 3 lb unit $4.01. Multi-unit orders apply the band per unit and multiply by the units field. These are the same bands the calculator prices line by line, captured from the official rate card into rate library {{VERSION}}.</p>
+  <p class="note"><span class="srcline">Source: <a href="https://sell.amazon.com/fulfillment-by-amazon" target="_blank" rel="noopener">Amazon: FBA features and fees (official) ↗</a> · <span class="chip-verify">Verified {{VERIFIED_PRETTY}} ↗</span></span></p>
+
+  <h2>Worked examples by tier</h2>
+  <p>One worked order per band, run with the same math the calculator performs (integer cents, per-line rounding), storage not included — referral at 15% for most categories, fulfillment per the unit's band, $0.29 inbound placement per unit:</p>
+  <div class="tbl-wrap"><table class="data num">
+    <thead><tr><th>Order (1 unit, most categories)</th><th>Referral 15%</th><th>Fulfillment</th><th>Inbound placement</th><th>Fees total</th></tr></thead>
+    <tbody>
+      <tr><td>$20 item, 0.8 lb — small-standard band</td><td>$3.00</td><td>$3.06</td><td>$0.29</td><td>$6.35</td></tr>
+      <tr><td>$40 item, 1.5 lb — 1–2 lb band</td><td>$6.00</td><td>$3.39</td><td>$0.29</td><td>$9.68</td></tr>
+      <tr><td>$60 item, 5 lb — above-2-lb band</td><td>$9.00</td><td>$4.69</td><td>$0.29</td><td>$13.98</td></tr>
+    </tbody>
+  </table></div>
+  <p>Line by line: 15% × $20.00 = $3.00, + $3.06 + $0.29 = <strong>$6.35</strong> — you keep $13.65 of $20.00. 15% × $40.00 = $6.00, + $3.39 + $0.29 = <strong>$9.68</strong> — you keep $30.32. 15% × $60.00 = $9.00, + $4.69 ($3.67 base + $0.34 × 3 lb) + $0.29 = <strong>$13.98</strong> — you keep $46.02 of $60.00. Type any of the three into the calculator above and its fee lines match line for line.</p>
+
+  <h2>Storage fees by month</h2>
+  <p>Monthly storage is the only FBA line that bills by the calendar instead of by the order: each month, every cubic foot of standard-size inventory in a fulfillment center is charged that month's season rate — a January–September rate, and a materially higher October–December rate for Q4 readiness. The two rates below render from the same versioned snapshot the calculator's storage line reads, so the table and the tool cannot disagree:</p>
+  <div class="tbl-wrap"><table class="data num">
+    <thead><tr><th>Season</th><th>Standard-size rate</th></tr></thead>
+    <tbody>
+      <tr><td>January – September (non-peak)</td><td><span data-storage-rate="jan">per Amazon's official schedule</span></td></tr>
+      <tr><td>October – December (peak)</td><td><span data-storage-rate="oct">per Amazon's official schedule</span></td></tr>
+    </tbody>
+  </table></div>
+  <p>What the season split means in practice: stock held July through September bills the non-peak rate three times, while the same stock held through October, November and December bills the elevated rate each of those months — three peak-rate months are where slow-moving Q4 inventory gets expensive, which is why the storage line is worth checking before restocking deep. Enter a cubic-foot estimate in the calculator and the monthly amount appears as its own fee line at the season you pick. First and last months of an item's stay are prorated by day on Amazon's invoice; this page and the calculator both show the full-month figure.</p>
+  <p class="note"><span class="srcline">Source: <a href="https://sell.amazon.com/pricing" target="_blank" rel="noopener">Amazon: selling on Amazon fee schedule (official) ↗</a> · <span class="chip-verify">Verified {{VERIFIED_PRETTY}} ↗</span></span></p>
+
+  <h2>FBA vs self-fulfilment</h2>
+  <p>The fork every Amazon seller faces: with FBA, the fulfillment fee buys Amazon's pick, pack, ship and delivery-side service; with self-fulfilment (merchant fulfilled, FBM) you ship each order yourself and Amazon's cut is only the referral fee. The same $25 item, most categories, 1 lb, one unit, both ways:</p>
+  <div class="tbl-wrap"><table class="data num">
+    <thead><tr><th>Line</th><th>FBA (this page)</th><th>Self-fulfilment (FBM)</th></tr></thead>
+    <tbody>
+      <tr><td>Referral fee 15%</td><td>$3.75</td><td>$3.75</td></tr>
+      <tr><td>Fulfillment</td><td>$3.06 (≤ 1 lb band)</td><td>your own label + packaging</td></tr>
+      <tr><td>Inbound placement</td><td>$0.29 per unit into FBA</td><td>—</td></tr>
+      <tr><td>Storage</td><td>monthly, per cubic foot while stocked</td><td>your own shelf</td></tr>
+      <tr><td>Fees on this $25 order</td><td>$7.10</td><td>$3.75 + your label</td></tr>
+      <tr><td>Shipping to the buyer</td><td>Amazon, included in the fee</td><td>self-arranged, your cost</td></tr>
+    </tbody>
+  </table></div>
+  <p>Read the gap, not the totals: FBA's $7.10 against FBM's $3.75 is a $3.35 per-order difference at this weight. If your own label, mailer and post-office run cost more than $3.35, FBA wins on cost too — before counting what the Prime badge does for conversion; if you fulfil from a garage at a flat $3, FBM keeps more per order. Neither answer is universal — price your real label cost into the FBM side and compare. The sister page, <a href="/amazon-fee-calculator/">the Amazon fee calculator</a>, prices the seller-fulfilled stack with your own fillable fulfillment and storage costs: run both engines and compare the net.</p>
+
+  <h2>Calculate your FBA fees</h2>
+  <p>Everything on this page is exactly what the on-page FBA fee engine computes — no spreadsheet needed. Set an item price, pick a category, type a unit weight and an optional cubic-foot storage estimate, and the calculator rebuilds the full stack instantly from rate library {{VERSION}}: referral by category with the $0.30 per-item minimum, fulfillment by size tier and weight band, inbound placement per unit, and monthly storage at the season rate you pick — fees total and your net on every order, calculated entirely in your browser:</p>
+  <p style="margin:16px 0"><a class="btn" href="#fba-calc">Open the Amazon FBA fee calculator ↑</a> <span class="small" style="margin-left:10px">free, no account — price, weight and storage in; exact fees and net payout out.</span></p>
+  <p class="note">The engine is this site's own — the same versioned rate library behind every table above — and runs client-side with zero network calls; the verification badge at the top of the page shows the snapshot date the numbers come from.</p>
 
   <h2>FAQ</h2>
   <section class="faq">
