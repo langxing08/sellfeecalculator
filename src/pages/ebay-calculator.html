@@ -4,7 +4,7 @@
   <p class="hero-sub">One calculator for every eBay fee question: category final value fees, Store subscription discounts, and whether PayPal adds anything on top — every rate linked to its official source.</p>
   <div style="margin:10px 0 18px"><span class="page-badge">✓ Rates verified Oct 18, 2026 · v2026.11.5 — <a href="/methodology/">how we verify</a></span></div>
 
-  <section class="card calc-card" aria-label="Calculator" data-calculator="ebay">
+  <section class="card calc-card" id="ebay-calculator-tool" aria-label="Calculator" data-calculator="ebay">
     <div class="calc-grid">
       <div class="field"><label for="ebc-price">Item price</label>
         <input class="inp" id="ebc-price" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="100.00" data-in="price"></div>
@@ -84,7 +84,7 @@
     Most categories: 13.6% of the total amount of the sale (item price + buyer-paid shipping + sales tax) up to $7,500.00 per item, then 2.35% on the portion above, plus $0.30/$0.40 per order — $14.00 in fees on a $100 sale, $86.00 kept. Category rates run from 5% (NFTs) to 15.3% (books, movies &amp; music) — per eBay's official selling fees page, verified Oct 18, 2026. <a href="https://www.ebay.com/help/selling/fees-credits-invoices/selling-fees?id=4822" target="_blank" rel="noopener">eBay: selling fees (official) ↗</a>
   </div>
 
-  <h2>What this eBay calculator includes</h2>
+  <h2>The complete breakdown of one order: rate + per-order fee + surcharges, line by line</h2>
   <p>The calculator runs the same fee engine as every calculator on this site: integer-cents math, each fee line rounded half-up on its own and then summed. Type an item price and the shipping you charge, pick a category, tick any box that applies, and the fee table rebuilds line by line as you type — each line carrying its own source link. It models the seller-side charges on a standard eBay order:</p>
   <ul>
     <li><strong>Final value fee</strong> — a category rate on the total amount of the sale (item price plus the shipping you charge the buyer), computed marginally where tiers apply: the portion of the sale inside each tier takes that tier's rate.</li>
@@ -93,8 +93,21 @@
     <li><strong>Optional surcharge</strong> — the 1.65% international fee (US-registered seller, buyer outside the US).</li>
     <li><strong>Store subscription</strong> — pick a Store tier and Basic and above switch to the Store fee table (12.7% most categories, breakpoint $2,500.00); Starter keeps the standard rates. Payment processing is never a separate charge: it sits inside the final value fee (managed payments), with an optional off-eBay PayPal comparison below the result.</li>
   </ul>
+  <p>The same $100.00 order the calculator prices above, one fee line at a time:</p>
+  <div class="tbl-wrap"><table class="data num">
+    <thead><tr><th>Fee line</th><th>How it is computed</th><th>Amount</th></tr></thead>
+    <tbody>
+      <tr><td>Final value fee — most categories 13.6%</td><td>13.6% × $100.00 total amount of the sale (item + buyer-paid shipping)</td><td>−$13.60</td></tr>
+      <tr><td>Per-order fee</td><td>order &gt; $10.00 → flat $0.40 ($0.30 at $10.00 or less)</td><td>−$0.40</td></tr>
+      <tr><td>Insertion fee</td><td>$0.00 — inside the 250 free listings/month ($0.35 per listing beyond)</td><td>$0.00</td></tr>
+      <tr><td>International fee 1.65%</td><td>$0.00 — only when the buyer is outside the US (1.65% × $100.00 = $1.65)</td><td>$0.00</td></tr>
+      <tr><td>Fees total</td><td>$13.60 + $0.40</td><td>−$14.00</td></tr>
+      <tr><td>You keep</td><td>$100.00 − $14.00</td><td>$86.00</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note"><span class="srcline">Source (all lines): <a href="https://www.ebay.com/help/selling/fees-credits-invoices/selling-fees?id=4822" target="_blank" rel="noopener">eBay: selling fees (official) ↗</a> · <span class="chip-verify">Verified Oct 18, 2026 ↗</span> — payment processing is never an extra line: it sits inside the final value fee (eBay managed payments).</span></p>
 
-  <h2>eBay final value fee calculator by category</h2>
+  <h3>eBay final value fee calculator by category</h3>
   <p>The final value fee is the core of every eBay fee calculation — and this page works as a full <strong>final value fee calculator</strong>: pick your category and the rate, including the tier breakpoint, is applied exactly as eBay's official table defines it. Most categories share 13.6% up to $7,500.00, then 2.35% on the portion above — but several categories break that pattern:</p>
   <div class="tbl-wrap"><table class="data num">
     <thead><tr><th>Category</th><th>Final value fee</th><th>Where the tier breaks</th><th>Verified</th></tr></thead>
@@ -115,19 +128,41 @@
   </table></div>
   <p class="note"><span class="srcline">Source (all rows): <a href="https://www.ebay.com/help/selling/fees-credits-invoices/selling-fees?id=4822" target="_blank" rel="noopener">eBay: selling fees (official) ↗</a> · <span class="chip-verify">Verified Oct 18, 2026 ↗</span></span></p>
 
-  <h2>eBay Store subscription discounts</h2>
+  <h3>The per-order fee: $0.30 up to $10, $0.40 above it</h3>
+  <p>Every order also carries one flat per-order fee with a dual tier on the order total: $0.30 on orders of $10.00 or less, $0.40 above. The boundary is inclusive — a $10.00 order pays $0.30, a $10.01 order pays $0.40. It is judged once per order on the total after shipping, and the only waiver is the athletic-shoes branch at $150.00 and above.</p>
+
+  <h3>The surcharges this calculator adds when you tick them</h3>
+  <p>Two lines stay off until they apply: the <strong>$0.35 insertion fee</strong>, charged per listing beyond the 250 free listings each month, and the <strong>1.65% international fee</strong> charged to US-registered sellers when the buyer's delivery address is outside the US ($1.65 on a $100.00 order). The 6% Below Standard and 5% Very High "item not as described" surcharges are real but bill against a later month's sales, so the <a href="/ebay-fee-calculator/">ebay fee calculator</a> documents them instead of summing them by default.</p>
+
+  <h3>eBay Store subscription discounts</h3>
   <p>A Store subscription changes these rates. A <strong>Starter</strong> Store buys cheaper listings but keeps the same final value fees as everyone else. <strong>Basic and above</strong> switch to the store FVF table: most categories drop from 13.6% to <strong>12.7%</strong>, and the breakpoint falls from $7,500.00 to <strong>$2,500.00</strong> — worth it above roughly $2,500–$3,100 in monthly sales. Athletic shoes fall to 7% at $150+, and select electronics and media categories take reduced store rates. See the <a href="/ebay-store-fees/">eBay Store fees guide</a> for the full tier table and break-even math.</p>
 
-  <h2>Managed payments and PayPal: what this eBay calculator charges</h2>
+  <h3>Managed payments and PayPal: what this eBay calculator charges</h3>
   <p>Nothing extra. Since eBay managed payments, the final value fee is one number that already includes payment processing — there is no separate PayPal or card fee on an eBay order, and this calculator deliberately never stacks one. PayPal fees apply only to money you receive <em>off</em> eBay — a local sale paid directly or an off-platform deal — where US goods &amp; services payments run 2.99% with no fixed fee. Price those separately with the <a href="/ebay-paypal-fee-calculator/">eBay + PayPal fee calculator</a> or the plain <a href="/paypal-fee-calculator/">PayPal fee calculator</a>; stacking PayPal on top of an eBay order double-counts.</p>
 
-  <h2>How this page differs from our other eBay calculators</h2>
+  <h2>Three worked examples: a low-price, a mid-price and a high-price order</h2>
+  <p>Same engine as the calculator above, same category (most categories — 13.6% to $7,500.00, then 2.35%), only the order size changes. Every figure below is what the fee table renders:</p>
+  <div class="tbl-wrap"><table class="data num">
+    <thead><tr><th>The order</th><th>Final value fee</th><th>Per-order fee</th><th>Fees total</th><th>You keep</th></tr></thead>
+    <tbody>
+      <tr><td>Low — $25.00 phone case</td><td>13.6% × $25.00 = $3.40</td><td>$0.40</td><td>$3.80</td><td>$21.20</td></tr>
+      <tr><td>Mid — $150.00 coffee machine</td><td>13.6% × $150.00 = $20.40</td><td>$0.40</td><td>$20.80</td><td>$129.20</td></tr>
+      <tr><td>High — $8,000.00 camera kit</td><td>$1,020.00 (13.6% ≤ $7,500.00) + $11.75 (2.35% × the $500.00 above) = $1,031.75</td><td>$0.40</td><td>$1,032.15</td><td>$6,967.85</td></tr>
+    </tbody>
+  </table></div>
+  <p>The high order is where the tier matters: only the portion above $7,500.00 moves to the 2.35% remainder rate — the first $7,500.00 always takes 13.6%. Selling athletic shoes instead? At $150.00 or more that category takes a flat 8% and waives the per-order fee — $12.00 in fees on the mid order, $138.00 kept. Type any of these three into the <a href="#ebay-calculator-tool">calculator at the top of this page</a> and it reproduces every line.</p>
+  <p class="note"><span class="srcline">Source (all examples): <a href="https://www.ebay.com/help/selling/fees-credits-invoices/selling-fees?id=4822" target="_blank" rel="noopener">eBay: selling fees (official) ↗</a> · <span class="chip-verify">Verified Oct 18, 2026 ↗</span></span></p>
+
+  <h2>This page and the eBay Fee Calculator: how they split the work</h2>
   <p>This page is the general <strong>eBay calculator</strong> entry point: one tool, the full standard fee stack, no preset answers. Three siblings go deeper on specific questions — for the full category deep-dive, use the <a href="/ebay-fee-calculator/">ebay fee calculator</a>:</p>
   <ul>
     <li>The <a href="/ebay-fee-calculator/">eBay fee calculator</a> is the category deep-dive — every tier breakpoint, the Below Standard and INAD surcharges, worked examples per category, and the <a href="/ebay-fee-calculator/uk/">UK</a>/<a href="/ebay-fee-calculator/au/">Australia</a> country variants.</li>
     <li>The <a href="/ebay-profit-calculator/">eBay profit calculator</a> adds your item cost to the same engine and answers the profit question: net profit, margin and break-even price.</li>
   </ul>
   <p>If you searched for an &ldquo;ebay calculator&rdquo; or an &ldquo;ebay final value fee calculator&rdquo;, start here — the calculator above already computes your exact fees.</p>
+
+  <h2>UK and Australia: different rates, different calculators</h2>
+  <p>Everything above is US rates. The same engine runs the two country variants with their own official fee tables: UK business sellers pay a category final value fee (10.9% for most categories, ex-VAT) plus a £0.30/£0.40 per-order fee and a 0.35% regulatory operating fee on every sale, while UK-registered private sellers currently sell free — the full table is on the <a href="/ebay-fee-calculator/uk/">eBay fee calculator UK</a>. Australia runs a Pro-plan × category-tier matrix on GST-inclusive rates: Pro Starter pays 13.4% on every tier plus a $0.30 fixed order fee ($0.33 on paid Pro plans), and casual sellers under A$25,000 in trailing 12-month sales pay 0% — the full matrix is on the <a href="/ebay-fee-calculator/au/">Australia calculator</a>. Pick the matching country page before you trust a number; the US calculator above never mixes those tables in.</p>
 
   <h2>FAQ</h2>
   <section class="faq">
@@ -139,5 +174,9 @@
     <details><summary>Are these rates current?</summary><p>Yes — every rate is captured from eBay's official selling fees page into a versioned, dated library (currently v2026.11.5) and re-verified on a schedule. The badge above shows the verification date, and <a href="/changelog/">the changelog</a> lists every change with its version.</p></details>
     <details><summary>Is this calculator free?</summary><p>Yes — free, no account, and the math runs entirely in your browser. For every tier breakpoint and surcharge, use the <a href="/ebay-fee-calculator/">ebay fee calculator</a>.</p></details>
   </section>
+
+  <h2>Run your own order through the calculator</h2>
+  <p>The three examples above are fixed orders — yours isn't. Scroll up, type your item price and the shipping you charge, pick your category and Store tier, tick any box that applies, and the fee table prices your order line by line with its sources. Free, no account, and the math never leaves your browser.</p>
+  <p><a class="btn" href="#ebay-calculator-tool">↑ Price your own order in the eBay calculator</a></p>
 
   <p class="errline">Found an error? <a href="mailto:contact@sellfeecalculator.com">Report it</a> — we re-check against the official page and log the fix.</p>
