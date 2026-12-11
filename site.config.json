@@ -14,5 +14,23 @@
       "src": "https://plausible.shipsolo.io/js/script.js",
       "domain": "sellfeecalculator.com"
     }
-  }
+  },
+  "pages": [
+    {
+      "route": "/amazon-selling-fees-guide/",
+      "body": "amazon-selling-fees-guide.html",
+      "title": "Amazon Selling Fees Guide – Referral, Per-Item & Monthly Fees, With the Math",
+      "desc": "How much does Amazon take per sale? Category referral fees (15% most, 8% electronics, 20% jewelry), the $0.30 per-item minimum, the monthly selling-plan fee and FBA cost blocks — each explained and calculated, every rate linked to Amazon's official page.",
+      "role": "guide",
+      "keyword": "amazon selling fees calculator",
+      "nav": null,
+      "calc": false,
+      "wa": false,
+      "article": true,
+      "crumb": ["Guides", "Amazon Selling Fees Guide"],
+      "hub": "/amazon-fee-calculator/",
+      "siblings": ["/amazon-fba-fee-calculator/"],
+      "lm0": "2026-12-11"
+    }
+  ]
 }
