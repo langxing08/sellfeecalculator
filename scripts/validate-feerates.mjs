@@ -73,6 +73,23 @@ if (STRICT) {
   if (flagged.length) fail(`--strict: ${flagged.length} pending_verify:true rules`);
 }
 
+// R22b anchor-convergence gate (strat-2026-12-12-bab8aff3): each consolidation page
+// must carry >=1 link to /ebay-fee-calculator/ with the exact anchor text
+// "ebay fee calculator"; internal links to that route must use the canonical
+// trailing-slash form (the worker 301s the bare path, and a bare href counts as a
+// separate distinct link in the R22b link budget).
+const ANCHOR_PAGES = ['home.html', 'ebay-calculator.html', 'ebay-profit-calculator.html', 'final-value-fee-calculator.html'];
+for (const p of ANCHOR_PAGES) {
+  let html;
+  try { html = readFileSync(path.join(ROOT, 'src', 'pages', p), 'utf8'); }
+  catch { fail('R22b anchor gate: cannot read src/pages/' + p); continue; }
+  const links = [...html.matchAll(/<a\s[^>]*href="(\/ebay-fee-calculator)(\/?)"[^>]*>([^<]*)<\/a>/g)];
+  const converged = links.some(m => m[2] === '/' && m[3].trim().toLowerCase() === 'ebay fee calculator');
+  if (!converged) fail('R22b anchor gate: src/pages/' + p + ' needs a link to /ebay-fee-calculator/ with anchor text "ebay fee calculator"');
+  const bare = links.filter(m => m[2] === '');
+  if (bare.length) fail('R22b anchor gate: src/pages/' + p + ' has ' + bare.length + ' non-canonical internal link(s) to /ebay-fee-calculator (use /ebay-fee-calculator/)');
+}
+
 if (failures) { console.error(`validate-feerates: ${failures} failure(s)`); process.exit(1); }
 
 writeFileSync(lastPath, JSON.stringify({ version: fees.schema_version, data_hash: dataHash, file: feesFile, at: new Date().toISOString() }, null, 2));
