@@ -229,6 +229,12 @@ const routes = [
   { r: '/whatnot-fee-calculator/', body: 'whatnot-fee-calculator.html', title: 'Whatnot Fee Calculator – Commission Tiers & Payout', desc: 'Whatnot fee calculator: commission by category (8% sports, 4% coins) on item price, plus 2.9% + $0.30 processing. Exact payout, verified rates.', nav: 'whatnot', calc: true, wa: true, crumb: ['Tools', 'Whatnot Fee Calculator'] },
   { r: '/depop-fee-calculator/', body: 'depop-fee-calculator.html', title: 'Depop Fee Calculator 2026 – US Seller Fees & Payout', desc: 'Depop fee calculator for US sellers: 0% selling fee, 3.3% + $0.45 payments fee, exact net payout. See how Depop compares to eBay and Poshmark.', nav: 'depop', calc: true, wa: true, crumb: ['Tools', 'Depop Fee Calculator'] },
   { r: '/stockx-fee-calculator/', body: 'stockx-fee-calculator.html', title: 'StockX Fee Calculator – Seller Fees, Levels & Payout', desc: 'StockX fee calculator: 9% Level 1 transaction fee, 3% processing, $5 shipping, $5 minimum — your exact payout at every seller level, verified 2026.', nav: 'stockx', calc: true, wa: true, crumb: ['Tools', 'StockX Fee Calculator'] },
+  /* 每日增长 2026-12-12 (strat-2026-12-12-9ee75baa): /goat-fee-calculator/ — GOAT seller
+   * fee tool page (tool_variant, target "goat fee calculator"); shoes/apparel commission
+   * fork lives in platforms.goat (feerates v2026.11.5). Generic calculator.js bootstrap
+   * drives it via data-calculator="goat" → calculators.goat. lm0 stamps the first
+   * sitemap lastmod. */
+  { r: '/goat-fee-calculator/', body: 'goat-fee-calculator.html', title: 'GOAT Fee Calculator – Seller Fees & Net Payout (2026)', desc: 'GOAT fee calculator: 9% sneaker / 25% apparel seller commission plus 2.9% + $0.30 payment processing — exact net payout after GOAT fees, every rate source-linked and dated.', nav: null, calc: true, wa: true, crumb: ['Tools', 'GOAT Fee Calculator'], lm0: '2026-12-12' },
   /* 每日增长 2026-12-08: Amazon head-term calculator + Facebook Marketplace fees calculator
    * lm0 = content finalization date stamped on both pages (Dec 8, 2026). */
   { r: '/amazon-fee-calculator/', body: 'amazon-fee-calculator.html', title: 'Amazon Fee Calculator – Referral, FBA Fulfillment & Storage', desc: 'Amazon seller fee calculator: category referral fee (~15% most categories, 8% electronics, $0.30 minimum), fillable FBA fulfillment and storage costs, monthly and Q4 comparison.', nav: null, calc: true, wa: true, crumb: ['Tools', 'Amazon Fee Calculator'], lm0: '2026-12-08' },
@@ -931,6 +937,7 @@ const LLMS_GROUPS = [
     ['/depop-fee-calculator/', 'Depop Fee Calculator'],
     ['/grailed-fee-calculator/', 'Grailed Fee Calculator'],
     ['/stockx-fee-calculator/', 'StockX Fee Calculator'],
+    ['/goat-fee-calculator/', 'GOAT Fee Calculator'],
     ['/amazon-fee-calculator/', 'Amazon Fee Calculator'],
     ['/amazon-fba-fee-calculator/', 'Amazon FBA Fee Calculator'],
     ['/facebook-marketplace-fee-calculator/', 'Facebook Marketplace Fees Calculator'],

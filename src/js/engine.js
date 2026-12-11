@@ -636,6 +636,24 @@
     return { lines, feesTotal, orderTotal: saleBase, netProceeds: saleBase - feesTotal };
   };
 
+  /* ===================== GOAT (feerate-db v2026.11.5 · /goat-fee-calculator/) =====================
+   * Two-category seller commission (sneakers 9% / apparel & accessories 25%) on the
+   * item price, plus payment processing 2.9% + $0.30, also on the item price. Both
+   * lines integer-cents, half-up per fee line (contract §3.2口径). Authentication
+   * shipping (seller-paid label to GOAT) is a logistics cost, not a fee line — same
+   * treatment as Grailed Label. */
+  calculators.goat = function (P, inp) {
+    const price = toCents(inp.price || 0);
+    const cat = P.commission.categories[inp.category] ? inp.category : 'sneakers';
+    const C = P.commission.categories[cat];
+    const lines = [];
+    lines.push({ label: 'Seller commission ' + pct(C.rate) + ' (' + C.label + ')', amount: hu(price * C.rate), note: 'base: item price', source: src(P.commission, 'GOAT: seller fees (official)') });
+    const pp = P.payment_processing;
+    lines.push({ label: 'Payment processing ' + pct(pp.rate) + ' + ' + fmt(toCents(pp.fixed)), amount: hu(price * pp.rate) + toCents(pp.fixed), note: 'base: item price', source: src(pp) });
+    const feesTotal = lines.reduce((a, l) => a + l.amount, 0);
+    return { lines, feesTotal, orderTotal: price, netProceeds: price - feesTotal };
+  };
+
   /* ===================== public API ===================== */
   function calc(platform, FEES, inputs) {
     // hyphenated aliases (e.g. 'amazon-fba') resolve to the underscore platform key
