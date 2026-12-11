@@ -3325,6 +3325,54 @@
         "payout timing"
       ]
     },
+    "goat": {
+      "name": "GOAT",
+      "country": "US",
+      "currency": "USD",
+      "official_url": "https://support.goat.com",
+      "verified_date": "2026-12-07",
+      "note": "Seller fee schedule for /goat-fee-calculator/ (strat-2026-12-12-9ee75baa). Commission differs by category: sneakers 9% / apparel & accessories 25%, base = item price, plus payment processing 2.9% + $0.30. Anchored to GOAT's official help-center fee pages (support.goat.com) — exact article slug to be pinned at the next verification pass, do not fabricate per-article URLs (same precedent as the poshmark entry). Authentication shipping (seller-paid label to GOAT for verification) is a logistics cost, not a GOAT fee line — not modelled, same口径 as Grailed Label.",
+      "commission": {
+        "base": "item_price",
+        "categories": {
+          "sneakers": {
+            "label": "Sneakers",
+            "default": true,
+            "rate": 0.09,
+            "source": {
+              "official_url": "https://support.goat.com",
+              "verified_date": "2026-12-07"
+            }
+          },
+          "apparel": {
+            "label": "Apparel & accessories",
+            "rate": 0.25,
+            "source": {
+              "official_url": "https://support.goat.com",
+              "verified_date": "2026-12-07"
+            }
+          }
+        },
+        "source": {
+          "official_url": "https://support.goat.com",
+          "verified_date": "2026-12-07"
+        }
+      },
+      "payment_processing": {
+        "rate": 0.029,
+        "fixed": 0.3,
+        "base": "item_price",
+        "source": {
+          "official_url": "https://support.goat.com",
+          "verified_date": "2026-12-07"
+        }
+      },
+      "not_modelled": [
+        "authentication shipping label (seller logistics cost, not a GOAT fee)",
+        "payout timing",
+        "condition deductions for Clean/Used program items"
+      ]
+    },
     "amazon_fba": {
       "name": "Amazon FBA",
       "country": "US",
