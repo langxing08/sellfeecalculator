@@ -1,0 +1,129 @@
+<div class="crumbs"><a href="/">Home</a> › Tools › Amazon Seller Central Fee Calculator</div>
+  <h1>Amazon Seller Central Fee Calculator</h1>
+  <p class="lead-answer">Seller Central deducts <strong>three lines from every payout</strong> — the category referral fee (about 15% of the total sales price in most categories, $0.30 per-item minimum), the <strong>monthly selling-plan fee</strong> ($39.99 on Professional, amortized across your units) and the <strong>$0.99 per-item fee on Individual</strong> — so a $25 most-categories item on a 200-unit month nets <strong>$21.05 after $3.95 in fees</strong> — per Amazon's official fee schedule, verified 2026-12-07.</p>
+  <p class="hero-sub">Type a sale price and pick a category — the calculator prices the referral commission, the monthly plan fee spread across your volume and the per-item charge, then shows the net that reaches your bank account. No account, no signup; every number traces to its official source.</p>
+  <div style="margin:10px 0 18px"><span class="page-badge">✓ Rates verified 2026-12-07 · v2026.11.5 — <a href="/methodology/">how we verify</a></span></div>
+
+  <!-- Embedded calculator. Bootstrap: /src/js/amazon-seller-central-calculator.js
+       (added to the build's asset pipeline by scripts/build.mjs; mount contract:
+       section[data-sccalc], inputs[data-scc-in], outputs[data-scc-out]). -->
+  <section class="card calc-card" id="sc-calc" aria-label="Amazon Seller Central fee calculator" data-sccalc data-scc-src="/src/js/amazon-seller-central-calculator.js">
+    <div class="calc-grid">
+      <div class="field"><label for="sc-price">Item price</label>
+        <input class="inp" id="sc-price" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="25.00" data-scc-in="price"></div>
+      <div class="field"><label for="sc-units">Units sold per month <span class="hint">amortizes the plan fee</span></label>
+        <input class="inp" id="sc-units" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" value="200" data-scc-in="units"></div>
+      <div class="field span2"><label for="sc-cat">Category <span class="hint">sets the referral rate</span></label>
+        <select class="inp" id="sc-cat" data-scc-in="category">
+          <option value="most" selected>Most categories — 15%</option>
+          <option value="consumer_electronics">Consumer Electronics — 8%</option>
+          <option value="jewelry">Jewelry — 20%</option>
+        </select></div>
+      <div class="field span2"><label for="sc-plan">Selling plan <span class="hint">decides monthly fee vs per-item fee</span></label>
+        <select class="inp" id="sc-plan" data-scc-in="plan">
+          <option value="professional" selected>Professional — $39.99/month, no per-item fee</option>
+          <option value="individual">Individual — $0.99 per item sold, no monthly fee</option>
+        </select></div>
+    </div>
+    <div class="result-card">
+      <div class="result-head">
+        <strong style="font-size:14px" data-result-head>Results — $25.00, most categories, Professional</strong>
+        <span class="chip-verify">Verified 2026-12-07 ↗</span>
+      </div>
+      <table class="fee-lines">
+        <thead><tr><th>Fee line</th><th style="width:110px">Amount</th></tr></thead>
+        <tbody>
+          <tr><td class="c-name">Referral fee — most categories 15% <span class="srcline">— <a href="https://sell.amazon.com/pricing" target="_blank" rel="noopener">Amazon: selling on Amazon fee schedule (official)</a><span class="chip-verify">Verified 2026-12-07 ↗</span></span></td><td class="c-amt fee-amt" data-scc-out="referral">−$3.75</td></tr>
+          <tr><td class="c-name">Professional plan fee — $39.99/mo ÷ 200 units <span class="srcline">— <a href="https://sell.amazon.com/pricing" target="_blank" rel="noopener">Amazon: selling plans (official)</a><span class="chip-verify">Checked 2026-12-08 ↗</span> <span class="note">amortized per unit; Individual swaps this line for the per-item fee</span></span></td><td class="c-amt fee-amt" data-scc-out="monthly">−$0.20</td></tr>
+          <tr><td class="c-name">Per-item fee — Individual only, $0.99 per unit sold <span class="srcline">— <a href="https://sell.amazon.com/pricing" target="_blank" rel="noopener">Amazon: selling plans (official)</a><span class="chip-verify">Checked 2026-12-08 ↗</span> <span class="note">$0.00 on Professional</span></span></td><td class="c-amt fee-amt" data-scc-out="peritem">−$0.00</td></tr>
+          <tr class="fee-total"><td class="c-name fee-total-lbl">Fees total</td><td class="c-amt fee-total-amt" data-scc-out="total">−$3.95</td></tr>
+        </tbody>
+      </table>
+      <div class="net-row"><span class="lbl">You keep</span><span class="val"><span data-scc-out="net">$21.05</span> <small>of $25.00</small></span></div>
+    </div>
+    <div data-scc-error hidden style="color:var(--fee); font-size:13.5px; padding:10px 2px 0"></div>
+    <p class="note" style="padding-top:8px">Referral rates render from the site's versioned rate library (data/feerates.v2026.11.5.json, <span class="num">amazon_fba</span> namespace, verified 2026-12-07). The two selling-plan figures are page-level constants stamped with their own check date (Dec 8, 2026) until captured into the library — the same disclosure the hub page makes. Everything runs in your browser; nothing is submitted.</p>
+    <p class="errline">Found an error? <a href="mailto:contact@sellfeecalculator.com">Report it</a></p>
+  </section>
+
+  <div class="geo-answer">
+    <span class="k">Quick answer</span>
+    Inside Seller Central, one sale pays the referral fee (about 15% of the total sales price in most categories — item price plus buyer shipping — with an 8% electronics fork, a 20% jewelry fork and a $0.30 per-item minimum), the monthly selling-plan fee ($0.99 per item on Individual or $39.99 flat on Professional), and nothing else per order unless you use FBA. A $25 item at 15% on a 200-unit Professional month costs $3.95 all-in and keeps $21.05 — <a href="https://sell.amazon.com/pricing" target="_blank" rel="noopener">Amazon: selling on Amazon fee schedule (official) ↗</a>
+  </div>
+
+  <h2>The three deductions on one Seller Central payout</h2>
+  <p>Open a settlement in Seller Central and the same names repeat on every line: the <strong>referral fee</strong>, Amazon's commission on what the buyer paid; the <strong>selling-plan fee</strong>, which arrives either as a per-item charge or as one monthly subscription depending on the plan you picked at signup; and — only for sellers who fulfil through FBA — fulfillment and storage lines priced on a separate page. This calculator prices the first two blocks, the ones every Seller Central account pays regardless of who ships the box:</p>
+  <div class="tbl-wrap"><table class="data num">
+    <thead><tr><th>Deduction</th><th>Rule</th><th>Verified</th></tr></thead>
+    <tbody>
+      <tr><td>Referral fee</td><td>15% of the total sales price in most categories; 8% consumer electronics; 20% jewelry; $0.30 minimum per item</td><td><span class="chip-verify">2026-12-07 ↗</span></td></tr>
+      <tr><td>Selling-plan fee — Individual</td><td>$0.99 per item sold; no monthly charge</td><td><span class="chip-verify">2026-12-08 ↗</span></td></tr>
+      <tr><td>Selling-plan fee — Professional</td><td>$39.99 per month flat; no per-item charge</td><td><span class="chip-verify">2026-12-08 ↗</span></td></tr>
+    </tbody>
+  </table></div>
+  <p class="note"><span class="srcline">Source: <a href="https://sell.amazon.com/pricing" target="_blank" rel="noopener">Amazon: selling on Amazon fee schedule (official) ↗</a> · <span class="chip-verify">Verified 2026-12-07 ↗</span></span></p>
+  <p>Sales tax never enters the math: Amazon calculates, collects and remits it in most states, so it is a pass-through that never touches your payout. The referral base, however, does include the shipping you charge the buyer — "passing shipping through" is never free on Amazon.</p>
+
+  <h2>Which referral rate your ASIN actually gets</h2>
+  <p>The category fork is the single biggest swing in the stack — a $100 item pays three times as much referral in jewelry as in electronics. The calculator's presets carry the three representative forks encoded in the rate library; for any other category, Amazon's fee schedule page lists the exact row for your ASIN:</p>
+  <div class="tbl-wrap"><table class="data num">
+    <thead><tr><th>Category (library row)</th><th>Referral rate</th><th>Verified</th></tr></thead>
+    <tbody>
+      <tr><td>Most categories (default)</td><td>15%</td><td><span class="chip-verify">2026-12-07 ↗</span></td></tr>
+      <tr><td>Consumer Electronics</td><td>8%</td><td><span class="chip-verify">2026-12-07 ↗</span></td></tr>
+      <tr><td>Jewelry</td><td>20%</td><td><span class="chip-verify">2026-12-07 ↗</span></td></tr>
+      <tr><td>All categories</td><td>$0.30 minimum per item</td><td><span class="chip-verify">2026-12-07 ↗</span></td></tr>
+    </tbody>
+  </table></div>
+  <p>The minimum matters at the bottom of the price range: a $1.50 accessory computes 15% × $1.50 = $0.23, and Amazon bills the $0.30 floor instead. The calculator applies and labels the floor automatically.</p>
+
+  <h2>Plan fee amortized: where Individual and Professional cross</h2>
+  <p>The plan choice is pure division on your volume. At $39.99 a month against $0.99 an item, the crossover sits at roughly <strong>40 units sold per month</strong> — below it, Individual is cheaper; above it, Professional wins. Enter your monthly unit count and the calculator prices whichever line your plan carries, spread across those units, so the per-order cost of the subscription shows up honestly in the net instead of hiding as a fixed bill you never compare:</p>
+  <div class="tbl-wrap"><table class="data num">
+    <thead><tr><th>Monthly volume</th><th>Individual cost</th><th>Professional cost</th><th>Cheaper plan</th></tr></thead>
+    <tbody>
+      <tr><td>20 units</td><td>$19.80</td><td>$39.99</td><td>Individual</td></tr>
+      <tr><td>40 units</td><td>$39.60</td><td>$39.99</td><td>≈ break-even</td></tr>
+      <tr><td>100 units</td><td>$99.00</td><td>$39.99</td><td>Professional</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Reading your Fee Preview against this calculator</h2>
+  <p>Seller Central's own Fee Preview prices your exact ASIN, including the FBA fulfillment band your size tier lands in — those per-ASIN numbers are the authoritative figure for the shipping side, which is why they stay out of this page's inputs. What this calculator adds is the commission-and-plan math around them: type the price you actually list at, pick the category, set your monthly volume, and the four result lines rebuild as you type — each carrying the official source it came from. If your Fee Preview total differs from the referral line here, your ASIN sits in a category fork the presets don't cover; check the exact row on Amazon's schedule before costing the product.</p>
+
+  <h2>Worked example: a $25 order through every line</h2>
+  <ol class="step-list">
+    <li><strong>Referral fee.</strong> 15% × ($25.00 item + $0.00 buyer shipping) = <span class="num">$3.75</span> — clears the $0.30 per-item minimum, so the percentage stands.</li>
+    <li><strong>Plan fee.</strong> Professional, $39.99 ÷ 200 units = <span class="num">$0.20</span> amortized to this order. (On Individual the same order carries $0.99 instead — flip the plan select to see it.)</li>
+    <li><strong>Per-item fee.</strong> <span class="num">$0.00</span> on Professional; $0.99 per unit on Individual.</li>
+    <li><strong>Fees total.</strong> $3.75 + $0.20 + $0.00 = <span class="num">$3.95</span>.</li>
+    <li><strong>Net payout.</strong> $25.00 − $3.95 = <span class="num">$21.05</span> kept — before your own product cost, freight and any FBA lines.</li>
+  </ol>
+  <p>Change any input and every line recomputes with the site's standard rounding contract — integer cents, half-up per fee line, lines then summed.</p>
+
+  <h2>Rate sources, library version and verification dates</h2>
+  <p>Every figure this page renders resolves to a dated capture record: the referral rates and the $0.30 minimum come from the versioned rate library (data/feerates.v2026.11.5.json, <span class="num">amazon_fba</span> namespace, R26a capture verified 2026-12-07), and the selling-plan figures are page-level constants with their own check date until the library absorbs them. <a href="/changelog/">The rate changelog</a> records every move between versions:</p>
+  <div class="tbl-wrap"><table class="data num">
+    <thead><tr><th>Rate block</th><th>Capture</th><th>Official page</th><th>Verified</th></tr></thead>
+    <tbody>
+      <tr><td>Referral rates (15% / 8% / 20%) + $0.30 per-item minimum</td><td>Library v2026.11.5, <span class="num">amazon_fba</span></td><td><a href="https://sell.amazon.com/pricing" target="_blank" rel="noopener">Amazon: selling fees ↗</a></td><td><span class="chip-verify">2026-12-07 ↗</span></td></tr>
+      <tr><td>Individual $0.99 / Professional $39.99 selling-plan fees</td><td>Page-level constants (plan rows pending library capture)</td><td><a href="https://sell.amazon.com/pricing" target="_blank" rel="noopener">Amazon: selling fees &amp; plans ↗</a></td><td><span class="chip-verify">2026-12-08 ↗</span></td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Seller Central fees vs the rest of the stack</h2>
+  <p>This page answers "what does one Amazon payout keep after the commission and plan lines." The rest of the seller-side question lives on the sibling tools: the <a href="/amazon-fee-calculator/">Amazon fee calculator</a> is the hub for the full stack with fillable FBA fulfillment and storage inputs plus a Q4 storage comparison, the <a href="/amazon-fba-fee-calculator/">Amazon FBA fee calculator</a> prices Amazon's pick/pack/ship bands, inbound placement and monthly storage per unit, and the <a href="/ebay-fee-calculator/">eBay fee calculator</a> prices the marketplace where a 13.6% final value fee already includes processing. One price across every platform at once: the <a href="/">SellFee Calculator hub</a>.</p>
+
+  <h2>FAQ</h2>
+  <section class="faq">
+    <details open><summary>How much does Amazon take per sale in Seller Central?</summary><p>The referral fee — about 15% of the total sales price (item price plus the shipping you charge the buyer) in most categories, 8% on consumer electronics, 20% on jewelry, floored at $0.30 per item — plus whichever selling-plan line your account carries. A $25 most-categories item pays $3.75 referral; on a 200-unit Professional month the amortized plan fee adds $0.20, for $3.95 total and $21.05 kept.</p></details>
+    <details><summary>Does Seller Central charge the $39.99 fee on every sale?</summary><p>No — it is one flat monthly subscription on the Professional plan, not a per-order charge. Amortized across your volume it becomes a small per-unit line: $39.99 ÷ 200 units = $0.20 per order. Enter your own monthly unit count and the calculator shows your real per-order plan cost.</p></details>
+    <details><summary>When does the $0.99 per-item fee apply?</summary><p>Only on the Individual selling plan — $0.99 for each unit sold, with no monthly subscription. Past roughly 40 units a month, Professional's flat $39.99 becomes cheaper than Individual's per-item charges; the crossover table above shows the math at your volume.</p></details>
+    <details><summary>Is this calculator the same as Seller Central's Fee Preview?</summary><p>Complementary. Fee Preview prices your specific ASIN including the FBA fulfillment band for its size tier; this calculator prices the referral commission, plan fee and per-item lines for any price and category you type, with each rate linked to its official source. Use both: Fee Preview for the shipping side, this page for the commission-and-plan math around it.</p></details>
+    <details><summary>Does the referral fee include the shipping I charge the buyer?</summary><p>Yes — the referral base is the total sales price: item price plus seller-charged shipping. Sales tax Amazon collects and remits is not part of the base and never touches your payout.</p></details>
+    <details><summary>Where do the numbers come from — are they hardcoded?</summary><p>No. Referral rates and the $0.30 minimum render from the site's versioned rate library (v2026.11.5, verified 2026-12-07), so a library update re-prices every line; the two selling-plan figures are page-level constants with a stamped check date until they are captured into the library. <a href="/methodology/">The methodology page</a> explains the verification process.</p></details>
+    <details><summary>Is this Amazon Seller Central fee calculator free?</summary><p>Yes — free, no account, no signup, no limits. Every calculation runs entirely in your browser and nothing you type is submitted anywhere.</p></details>
+    <details><summary>Are these rates current for 2026?</summary><p>Yes — the referral rates were captured from Amazon's official fee schedule on 2026-12-07 and the plan figures checked 2026-12-08, and both are re-verified on a schedule. <a href="/changelog/">The changelog</a> lists every change with its version.</p></details>
+  </section>
+
+  <p class="errline">Found an error? <a href="mailto:contact@sellfeecalculator.com">Report it</a> — we re-check against the official page and log the fix.</p>
