@@ -1,89 +1,21 @@
 <div class="crumbs note">The free fee calculator hub — every rate sourced &amp; dated</div>
-  <h1>eBay Fee Calculator — Final Value Fee Calculator</h1>
-  <p class="lead-answer">For most categories eBay takes <strong>13.6% of the total amount of the sale</strong> plus a <strong>$0.40 per-order fee</strong>, so you keep <strong>$86.00 of a $100 sale</strong> — per eBay's official selling fees page, verified Oct 17, 2026. It works as a full eBay final value fee calculator for every category tier.</p>
-  <p class="hero-sub">Use this free eBay fee calculator as your final value fee calculator: see your true payout after final value fees, per-order fees and category tiers — every number links to the official source it came from.</p>
+  <h1>eBay Fee Calculator &amp; a Fee Calculator for Every Marketplace</h1>
+  <p class="lead-answer">Looking for an <strong>eBay fee calculator</strong>? This is its home — and the home of the Etsy, Poshmark, Mercari, Amazon and PayPal versions of the same question. Every calculator on this site is free, needs no account, and runs on a versioned rate library where each fee line links to the official page it came from. Pick your platform below and the calculator opens at the top of its own dedicated page.</p>
+  <p class="hero-sub">One hub for every marketplace fee calculator: eBay, Etsy, Poshmark, Mercari, Amazon and more — every rate sourced &amp; dated, every result computed entirely in your browser.</p>
   <div style="margin:10px 0 18px"><span class="page-badge">✓ Rates verified Oct 18, 2026 · v2026.10.2 — <a href="/methodology/">how we verify</a></span></div>
 
-  
-  <section class="card calc-card" aria-label="Calculator" data-calculator="ebay" data-category="most" data-history-ui>
-    <div class="calc-grid">
-      <div class="field">
-        <label for="h-sale">Sale price (item)</label>
-        <input class="inp" id="h-sale" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="100.00" data-in="price">
-      </div>
-      <div class="field">
-        <label for="h-ship">Shipping charged to buyer <span class="hint">included in fee base</span></label>
-        <input class="inp" id="h-ship" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="0.00" data-in="shipping">
-      </div>
-      <div class="field span2">
-        <label for="h-cat">Category</label>
-        <select class="inp" id="h-cat" data-in="category">
-          <option value="most" selected>Most categories — 13.6% (≤ $7,500)</option>
-          <option value="collectible_cards">Trading cards &amp; collectible cards — 13.25% (≤ $7,500)</option>
-          <option value="coins">Coins &amp; paper money (excl. bullion) — 13.25%</option>
-          <option value="bullion">Coins &amp; paper money &gt; bullion — 13.6% / 7% above</option>
-          <option value="books_media">Books, movies &amp; music — 15.3%</option>
-          <option value="womens_bags">Women's handbags — 15% ≤ $2,000 / 9% above</option>
-          <option value="jewelry">Jewelry — 15% ≤ $5,000 / 9% above</option>
-          <option value="watches_pa">Watches, parts &amp; accessories — tiered above $1,000</option>
-          <option value="nft">NFT categories — 5%</option>
-          <option value="guitars">Guitars &amp; basses — 6.7%</option>
-          <option value="athletic_shoes">Athletic shoes — special tier at $150</option>
-          <option value="heavy_equipment">Heavy equipment / commercial printers — 3% ≤ $15,000</option>
-        </select>
-        <span class="note">eBay Motors vehicle deposits and real estate follow separate fee pages — not modeled here.</span>
-      </div>
-    </div>
-    <div class="result-card">
-      <div class="result-head">
-        <strong style="font-size:14px" data-result-head>Results</strong>
-        <span class="chip-verify">Verified 2026-10-17 ↗</span>
-      </div>
-      <table class="fee-lines">
-        <thead><tr><th>Fee line</th><th style="width:110px">Amount</th></tr></thead>
-        <tbody>
-          <tr><td class="c-name">Final value fee <span class="srcline">— <a href="https://www.ebay.com/help/selling/fees/fees?id=4822" target="_blank" rel="noopener">eBay: selling fees (official)</a><span class="chip-verify">Verified 2026-10-17 ↗</span></span></td><td class="c-amt fee-amt">−$13.60</td></tr>
-          <tr><td class="c-name">Per-order fee (order &gt; $10) <span class="srcline">— <a href="https://www.ebay.com/help/selling/fees/fees?id=4822" target="_blank" rel="noopener">eBay: selling fees (official)</a><span class="chip-verify">Verified 2026-10-17 ↗</span></span></td><td class="c-amt fee-amt">−$0.40</td></tr>
-          <tr><td class="c-name">Insertion fee <span class="note">250 free listings/month, then $0.35</span></td><td class="c-amt">−$0.00</td></tr>
-        </tbody>
-      </table>
-      <div class="net-row"><span class="lbl">You keep</span><span class="val">$86.00 <small>of $100.00</small></span></div>
-    </div>
-    <div class="cta-compare">
-      <div><div class="t">Same item, 8 platforms — what would you keep elsewhere?</div>
-      <div class="d">One input, per-platform fee lines, ranked by true payout.</div></div>
-      <a class="btn" href="/compare/">Compare platforms →</a>
-    </div>
-    <div class="hist-head" style="display:none">
-      <h3 style="font-size:14px; margin:0">Saved calculations</h3>
-      <span><button class="link-btn" data-save-history disabled>Save this calculation</button> · <button class="link-btn" data-export-history>Export CSV</button> · <button class="link-btn danger" data-clear-history>Clear all history</button></span>
-    </div>
-    <p class="hist-empty" style="display:none">Nothing saved yet — results stay on this device only.</p>
-    <ul class="hist-list"></ul>
-    <p class="errline">Inputs are plain text fields (IME-safe, no reformatting while you type). <span aria-hidden="true">·</span> Fees change — <a href="mailto:contact@sellfeecalculator.com?subject=Rate%20change%20alerts" data-waitlist-open="fee-alert">get an email when they do</a> <span aria-hidden="true">·</span> Found an error? <a href="mailto:contact@sellfeecalculator.com">Report it</a></p>
-  </section>
+  <h2>One home for every marketplace fee calculator</h2>
+  <p>Every platform prices a sale differently — percentage vs flat commission, per-order fees, category tiers, processing lines — so each one gets its own dedicated calculator, and this page is the way in. The <a href="/ebay-fee-calculator/">eBay fee calculator</a> prices the 13.6% most-categories final value fee plus the $0.30/$0.40 per-order fee across every category tier. The <a href="/etsy-fee-calculator/">Etsy fee calculator</a> stacks the listing, transaction, payment-processing and Offsite Ads lines. The <a href="/poshmark-fee-calculator/">Poshmark fee calculator</a> applies the flat-under-$15 / 20%-at-$15-and-up rule. The <a href="/mercari-fee-calculator/">Mercari fee calculator</a> runs the current 10% flat structure with the buyer-side protection fee shown separately. Each calculator sits above the fold on its own page — free, no account, no signup — and the math never leaves your browser.</p>
 
-  
-  <div class="geo-answer">
-    <span class="k">Quick answer</span>
-    eBay takes a 13.6% final value fee on most categories, plus a $0.40 per-order fee on orders over $10 ($0.30 at $10 or below), per eBay's official selling fees page, verified Oct 18, 2026. <a href="https://www.ebay.com/help/selling/fees/fees?id=4822" target="_blank" rel="noopener">eBay: selling fees (official) ↗</a>
-  </div>
-
-
-
-
-
-
-
-  <h2>Pick a calculator by platform: eBay / Etsy / Poshmark / Mercari / PayPal / Amazon</h2>
-  <p>Every platform prices a sale differently — percentage vs flat commission, per-order fees, category tiers, processing lines. Start from the platform you sell on; each card opens that platform's dedicated calculator with its full category table and worked examples. Once the fee side is known, the <a href="/ebay-profit-calculator/">eBay profit calculator</a> subtracts your item cost on the same numbers to show net profit, margin and break-even:</p>
+  <h2>Pick your platform: eBay, Etsy, Poshmark, Mercari and more</h2>
+  <p>Start from the platform you sell on — each card opens that platform's dedicated calculator with its full category table and worked examples:</p>
   <div class="matrix">
     <a class="plat-card" href="/ebay-fee-calculator/"><b>eBay fee calculator</b><div class="pc-rate">13.6% final value fee + $0.40 per order</div></a>
     <a class="plat-card" href="/ebay-calculator/"><b>eBay calculator</b><div class="pc-rate">full fee stack: FVF + per-order + insertion</div></a>
     <a class="plat-card" href="/ebay-profit-calculator/"><b>eBay profit calculator</b><div class="pc-rate">profit &amp; break-even after item cost</div></a>
-    <a class="plat-card" href="/etsy-fee-calculator/"><b>Etsy</b><div class="pc-rate">$0.20 + 6.5% + 3% + $0.25</div></a>
-    <a class="plat-card" href="/poshmark-fee-calculator/"><b>Poshmark</b><div class="pc-rate">$2.95 &lt; $15 · 20% ≥ $15</div></a>
-    <a class="plat-card" href="/mercari-fee-calculator/"><b>Mercari</b><div class="pc-rate">10% flat (new structure)</div></a>
+    <a class="plat-card" href="/etsy-fee-calculator/"><b>Etsy fee calculator</b><div class="pc-rate">listing + transaction + processing + Offsite Ads</div></a>
+    <a class="plat-card" href="/poshmark-fee-calculator/"><b>Poshmark fee calculator</b><div class="pc-rate">$2.95 &lt; $15 · 20% ≥ $15</div></a>
+    <a class="plat-card" href="/mercari-fee-calculator/"><b>Mercari fee calculator</b><div class="pc-rate">10% flat (new structure)</div></a>
     <a class="plat-card" href="/ebay-paypal-fee-calculator/"><b>eBay + PayPal</b><div class="pc-rate">both fee stacks, side by side</div></a>
     <a class="plat-card" href="/paypal-fee-calculator/"><b>PayPal</b><div class="pc-rate">2.99% G&amp;S · cross-border +1.5%</div></a>
     <a class="plat-card" href="/whatnot-fee-calculator/"><b>Whatnot</b><div class="pc-rate">8% Sports/TCG + 2.9% + $0.30</div></a>
@@ -92,42 +24,23 @@
     <a class="plat-card" href="/tiktok-shop-fee-calculator/"><b>TikTok Shop</b><div class="pc-rate">6% referral · one fee, all categories</div></a>
     <a class="plat-card" href="/grailed-fee-calculator/"><b>Grailed</b><div class="pc-rate">9% ≥ $120 · 6% below · $1.99 min</div></a>
     <a class="plat-card" href="/shopify-fee-calculator/"><b>Shopify</b><div class="pc-rate">2.9% + $0.30 + plan amortized</div></a>
-    <a class="plat-card" href="/amazon-fee-calculator/"><b>Amazon</b><div class="pc-rate">~15% referral · FBA costs as inputs</div></a>
+    <a class="plat-card" href="/amazon-fee-calculator/"><b>Amazon fee calculator</b><div class="pc-rate">~15% referral · FBA costs as inputs</div></a>
+    <a class="plat-card" href="/amazon-fba-fee-calculator/"><b>Amazon FBA fee calculator</b><div class="pc-rate">fulfillment bands + storage + inbound placement</div></a>
     <a class="plat-card" href="/facebook-marketplace-fee-calculator/"><b>Facebook Marketplace</b><div class="pc-rate">5% shipped (min $0.40) · $0 local</div></a>
   </div>
+
+  <h2>eBay fee calculator: the full tool</h2>
+  <p>eBay is where most fee questions start, so two eBay pages split the work. The <a href="/ebay-fee-calculator/">eBay fee calculator</a> is the category deep-dive: the 13.6% most-categories rate, trading cards at 13.25%, handbags 15% to $2,000 then 9%, the watches three-segment tier — plus the per-order fee, the $0.35 insertion fee, the performance surcharges and worked examples for every tier, with UK and Australia country calculators alongside. If you searched for a general <a href="/ebay-calculator/">eBay calculator</a>, that page prices the full standard fee stack — final value fee, per-order fee, insertion fee, international fee and eBay Store tiers — in a single pass, with the calculator right at the top of the page. Fees are half the question: the <a href="/ebay-profit-calculator/">eBay profit calculator</a> takes the same fee lines, subtracts your item cost, and shows net profit, margin and break-even price.</p>
+
+  <h2>Amazon fee calculators: general, FBA and Seller Central</h2>
+  <p>Amazon splits by fulfilment, and so do the calculators. The <a href="/amazon-fee-calculator/">Amazon fee calculator</a> prices the ~15% category referral fee (8% electronics, 20% jewelry, $0.30 per-item minimum) with your FBA fulfillment and storage costs as fillable inputs, plus a monthly comparison that shows what an October–December storage month does to the same sales volume. The <a href="/amazon-fba-fee-calculator/">Amazon FBA fee calculator</a> goes deeper on the physical side: fulfillment fees by size and weight band, monthly storage by season, and the inbound placement fee per unit. Both pages point per-ASIN figures to Seller Central's Fee Preview — the calculators price the published official rate card, and Seller Central prices your exact listing.</p>
+
+  <h2>How the rates stay verified</h2>
+  <p>Every rate behind every calculator on this site is captured from the platform's official fee page into a versioned, dated rate library — currently <span class="num">v2026.11.5</span> — where each rule carries its own official URL and verification date. Each fee line in every result links back to its source, the badge at the top of each page shows the snapshot date the numbers come from, and <a href="/changelog/">the changelog</a> records every change between versions. We publish no rate we cannot pin to an official page — see <a href="/methodology/">the full methodology</a> for the capture process.</p>
+
+  <h2>Compare platforms side by side</h2>
+  <p>One input, every platform: the <a href="/compare/">compare tool</a> ranks eBay, Etsy, Poshmark, Mercari, PayPal, Whatnot, StockX and Depop by true payout on your real number — plus your own Shopify store with the subscription amortized. Every fee line expands per platform, each with its own source link and verification date.</p>
   <p style="margin-top:14px"><a class="btn btn-ghost" href="/compare/">Compare all 8 with one input →</a></p>
-
-  <h2>Same item, different platform: what each one takes (comparison overview)</h2>
-  <p>Same $100 item, standard tiers, no promos, US — what does each platform leave you? That is a $16.25 spread on a single hundred-dollar sale, before category tiers, store discounts and promos start moving the numbers. And the ranking is category-dependent: on trading cards Whatnot's 8% sports-card tier undercuts eBay's 13.25%, while Depop's 0% commission only helps if your item fits its fashion-focused audience — run your real number in the <a href="/compare/">compare tool</a>.</p>
-  <div class="tbl-wrap"><table class="data num">
-    <thead><tr><th>Platform</th><th>Fee structure</th><th>Fees on $100</th><th>You keep</th></tr></thead>
-    <tbody>
-      <tr><td><a href="/depop-fee-calculator/">Depop</a></td><td>0% selling fee · 3.3% + $0.45 processing</td><td>$3.75</td><td>$96.25</td></tr>
-      <tr><td><a href="/tiktok-shop-fee-calculator/">TikTok Shop</a></td><td>6% referral — one line, no processing fee</td><td>$6.00</td><td>$94.00</td></tr>
-      <tr><td><a href="/etsy-fee-calculator/">Etsy</a></td><td>$0.20 listing + 6.5% + 3% + $0.25</td><td>$9.95</td><td>$90.05</td></tr>
-      <tr><td><a href="/mercari-fee-calculator/">Mercari</a></td><td>10% flat selling fee</td><td>$10.00</td><td>$90.00</td></tr>
-      <tr><td><a href="/whatnot-fee-calculator/">Whatnot</a></td><td>8% commission + 2.9% + $0.30</td><td>$11.20</td><td>$88.80</td></tr>
-      <tr><td><a href="/ebay-fee-calculator/">eBay</a></td><td>13.6% final value fee + $0.40 per order</td><td>$14.00</td><td>$86.00</td></tr>
-      <tr><td><a href="/poshmark-fee-calculator/">Poshmark</a></td><td>20% at $15 and up ($2.95 below $15)</td><td>$20.00</td><td>$80.00</td></tr>
-    </tbody>
-  </table></div>
-
-  <h2>Every platform's fee structure in one line</h2>
-  <p>The headline rule for the six most-searched platforms — each line links to the dedicated calculator with the full table, thresholds and worked examples:</p>
-  <div class="tbl-wrap"><table class="data">
-    <thead><tr><th>Platform</th><th>Fee structure, one line</th><th>Dedicated calculator</th></tr></thead>
-    <tbody>
-      <tr><td>eBay</td><td>13.6% final value fee (most categories, on item + buyer shipping + sales tax) + $0.40 per order</td><td><a href="/ebay-fee-calculator/">ebay fee calculator</a></td></tr>
-      <tr><td>Etsy</td><td>$0.20 listing + 6.5% transaction + 3% + $0.25 processing · Offsite Ads 15%/12% capped at $100</td><td><a href="/etsy-fee-calculator/">Etsy fee calculator</a></td></tr>
-      <tr><td>Poshmark</td><td>$2.95 flat under $15 · 20% at $15 and up — the commission is the entire fee</td><td><a href="/poshmark-fee-calculator/">Poshmark fee calculator</a></td></tr>
-      <tr><td>Mercari</td><td>10% flat selling fee, no processing line — the buyer pays a 3.6% protection fee on top</td><td><a href="/mercari-fee-calculator/">Mercari fee calculator</a></td></tr>
-      <tr><td>PayPal</td><td>2.99% goods &amp; services, no fixed fee (US) · cross-border adds 1.50%</td><td><a href="/paypal-fee-calculator/">PayPal fee calculator</a></td></tr>
-      <tr><td>Amazon</td><td>~15% category referral fee on the total sales price ($0.30 minimum) · FBA costs entered as inputs</td><td><a href="/amazon-fee-calculator/">Amazon fee calculator</a></td></tr>
-    </tbody>
-  </table></div>
-
-
-
 
   
   <div class="ad-slot" data-slot="after-content"></div>
