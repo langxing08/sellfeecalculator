@@ -199,8 +199,10 @@ const routes = [
   /* 每日增长 2026-12-10: /ebay-calculator/ — general "ebay calculator" entry tool (GSC
    * query with no dedicated page; the page H2/FAQ also cover "final value fee calculator").
    * Own bootstrap ebay-calculator.js adds the Store-subscription tier on top of the
-   * standard eBay inputs; lm0 stamps the first sitemap lastmod deterministically. */
-  { r: '/ebay-calculator/', body: 'ebay-calculator.html', title: 'eBay Calculator — 订单费用与到手价一键算清', desc: '输入售价与品类，立即算出 eBay 订单的全部费用、每单固定费与你的净到手价，支持商店订阅卖家费率。', nav: null, calc: true, wa: true, crumb: ['Tools', 'eBay Calculator'], lm0: '2026-12-10' },
+   * standard eBay inputs; lm0 stamps the first sitemap lastmod deterministically.
+   * 每日增长 2026-12-14: retitled for exact-match "ebay calculator" (GSC pos 16.8,
+   * 0 clicks) — English exact-match title/desc on the English page; H1 unchanged. */
+  { r: '/ebay-calculator/', body: 'ebay-calculator.html', title: 'eBay Calculator – Free Seller Fee & Payout Tool (2026)', desc: 'Free eBay calculator for US sellers: enter a price and category to get exact seller fees in one pass — category final value fee, per-order fee, insertion fee, international fee and Store-tier rates — every rate linked to its official source.', nav: null, calc: true, wa: true, crumb: ['Tools', 'eBay Calculator'], lm0: '2026-12-10' },
   /* 每日增长 2026-12-11: /final-value-fee-calculator/ — dedicated "final value fee calculator"
    * head-term page on the standard eBay engine (data-calculator="ebay" via calculator.js —
    * no dedicated bootstrap needed). lm0 stamps the first sitemap lastmod. */
