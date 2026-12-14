@@ -79,7 +79,7 @@ function copyAsset(kind, name) {
   assets[name] = '/assets/' + out;
   return out;
 }
-['site.css', 'main.js', 'calculator.js', 'compare.js', 'history.js', 'waitlist.js', 'events.js', 'analytics.js', 'engine.js', 'geo.js', 'paypal-fx.js', 'amazon-fba.js', 'ebay-calculator.js'].forEach(f => copyAsset('js', f));
+['site.css', 'main.js', 'calculator.js', 'compare.js', 'history.js', 'waitlist.js', 'events.js', 'analytics.js', 'engine.js', 'geo.js', 'paypal-fx.js', 'amazon-fba.js', 'amazon-seller-central-calculator.js', 'ebay-calculator.js'].forEach(f => copyAsset('js', f));
 try {
   copyFileSync(path.join(ROOT, 'public', 'favicon.svg'), path.join(DIST, 'favicon.svg')); assets['favicon.svg'] = '/favicon.svg';
 } catch { }
@@ -237,6 +237,14 @@ const routes = [
    * drives it via data-calculator="goat" → calculators.goat. lm0 stamps the first
    * sitemap lastmod. */
   { r: '/goat-fee-calculator/', body: 'goat-fee-calculator.html', title: 'GOAT Fee Calculator – Seller Fees & Net Payout (2026)', desc: 'GOAT fee calculator: 9% sneaker / 25% apparel seller commission plus 2.9% + $0.30 payment processing — exact net payout after GOAT fees, every rate source-linked and dated.', nav: null, calc: true, wa: true, crumb: ['Tools', 'GOAT Fee Calculator'], lm0: '2026-12-12' },
+  /* strat-2026-12-14-e3cbad19: /amazon-seller-central-fee-calculator/ — Seller Central
+   * per-item payout tool page (target "amazon seller central fee calculator"); the
+   * referral fork rides platforms.amazon_fba.referral_fee (feerates v2026.11.5), the
+   * selling-plan rent and per-item fee are page inputs. Its dedicated bootstrap
+   * amazon-seller-central-calculator.js owns the tool wiring — the page's data-sccalc
+   * markup never passes calculator.js's data-calculator whitelist. lm0 stamps the
+   * first sitemap lastmod. */
+  { r: '/amazon-seller-central-fee-calculator/', body: 'amazon-seller-central-fee-calculator.html', title: 'Amazon Seller Central Fee Calculator – Referral, Plan & Per-Item Fees', desc: 'Amazon Seller Central fee calculator: the category referral fee (~15% most categories, $0.30 minimum), the monthly selling-plan fee amortized across your units and the per-item charge — exact take-home per item, every rate source-linked.', nav: null, calc: true, wa: true, crumb: ['Tools', 'Amazon Seller Central Fee Calculator'], lm0: '2026-12-14' },
   /* 每日增长 2026-12-08: Amazon head-term calculator + Facebook Marketplace fees calculator
    * lm0 = content finalization date stamped on both pages (Dec 8, 2026). */
   { r: '/amazon-fee-calculator/', body: 'amazon-fee-calculator.html', title: 'Amazon Fee Calculator – Referral, FBA Fulfillment & Storage', desc: 'Amazon seller fee calculator: category referral fee (~15% most categories, 8% electronics, $0.30 minimum), fillable FBA fulfillment and storage costs, monthly and Q4 comparison.', nav: null, calc: true, wa: true, crumb: ['Tools', 'Amazon Fee Calculator'], lm0: '2026-12-08' },
@@ -444,12 +452,16 @@ function scripts(r) {
    * bootstrap (FBA-specific inputs units/weight/storage never pass through
    * calculator.js's fixed whitelist) plus the live eBay/Etsy comparison table. */
   const afba = r.r === '/amazon-fba-fee-calculator/' ? '<script src="' + assets['amazon-fba.js'] + '"></script>' : '';
+  /* strat-2026-12-14-e3cbad19: Seller Central page's dedicated module — per-item payout
+   * math (referral + amortized plan rent + per-item fee) outside calculator.js's fixed
+   * whitelist; needs the calc:true engine + window.__FEES__ bootstrap emitted above it. */
+  const ascc = r.r === '/amazon-seller-central-fee-calculator/' ? '<script src="' + assets['amazon-seller-central-calculator.js'] + '"></script>' : '';
   const hist = toolish ? '<script src="' + assets['history.js'] + '"></script>' : '';
   const fx = r.fx ? '<script src="' + assets['paypal-fx.js'] + '"></script>' : '';
   return `
 <script>window.__SFC_PROD_HOST__=${JSON.stringify(cfg.prodHost)};window.__SFC_VERSION__=${JSON.stringify(cfg.version)};</script>
 ${feesInline}${engine}
-<script src="${assets['main.js']}"></script>${calc}${ebc}${afba}${cmp}${hist}${fx}
+<script src="${assets['main.js']}"></script>${calc}${ebc}${afba}${ascc}${cmp}${hist}${fx}
 <script src="${assets['waitlist.js']}"></script>
 <script src="${assets['events.js']}"></script>
 <script src="${assets['geo.js']}"></script>
@@ -949,6 +961,7 @@ const LLMS_GROUPS = [
     ['/goat-fee-calculator/', 'GOAT Fee Calculator'],
     ['/amazon-fee-calculator/', 'Amazon Fee Calculator'],
     ['/amazon-fba-fee-calculator/', 'Amazon FBA Fee Calculator'],
+    ['/amazon-seller-central-fee-calculator/', 'Amazon Seller Central Fee Calculator'],
     ['/facebook-marketplace-fee-calculator/', 'Facebook Marketplace Fees Calculator'],
   ] },
   { h: 'Payments & comparisons', pages: [
