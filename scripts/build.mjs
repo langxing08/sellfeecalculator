@@ -773,7 +773,14 @@ function bodyLinkGate(route, body) {
    * the /methodology/, /changelog/, /compare/ and /ebay-1099-k/ rails. The change
    * acceptance requires a clear entry to every platform calculator page, so the budget is
    * raised to match ('/' 19 → 21) instead of dropping a body link. */
-  const LINK_LIMIT_OVERRIDES = { '/ebay-fee-calculator/': 14, '/': 21, '/ebay-profit-calculator/': 11, '/compare/': 17, '/etsy-fee-calculator/': 13, '/paypal-fee-calculator/': 13, '/amazon-fee-calculator/': 11 };
+  /* Preview repair (strat-2026-12-15-5226eb3b): the six-source-page "amazon fee
+   * calculator" interlink patch adds one /amazon-fee-calculator/ link to the
+   * TikTok Shop page's "TikTok Shop vs selling on eBay or Etsy" section — the
+   * change acceptance requires it. Counted with its grailed/stockx related
+   * cards the page sits at 11 distinct in-body links and tripped the default
+   * article cap of 10, so its budget is raised to match (10 → 11) instead of
+   * dropping a body link. */
+  const LINK_LIMIT_OVERRIDES = { '/ebay-fee-calculator/': 14, '/': 21, '/ebay-profit-calculator/': 11, '/compare/': 17, '/etsy-fee-calculator/': 13, '/paypal-fee-calculator/': 13, '/amazon-fee-calculator/': 11, '/tiktok-shop-fee-calculator/': 11 };
   const limit = LINK_LIMIT_OVERRIDES[route] ?? ((route === '/' || route === '/compare/') ? 15 : 10);
   if (hrefs.length > limit) {
     console.error(`BUILD FAIL (R22b link gate): ${route} has ${hrefs.length} distinct in-body internal links (limit ${limit}): ${hrefs.join(' ')}`);
