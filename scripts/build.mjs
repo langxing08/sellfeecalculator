@@ -79,7 +79,7 @@ function copyAsset(kind, name) {
   assets[name] = '/assets/' + out;
   return out;
 }
-['site.css', 'main.js', 'calculator.js', 'compare.js', 'history.js', 'waitlist.js', 'events.js', 'analytics.js', 'engine.js', 'geo.js', 'paypal-fx.js', 'amazon-fba.js', 'amazon-seller-central-calculator.js', 'ebay-calculator.js'].forEach(f => copyAsset('js', f));
+['site.css', 'main.js', 'calculator.js', 'compare.js', 'history.js', 'waitlist.js', 'events.js', 'analytics.js', 'engine.js', 'geo.js', 'paypal-fx.js', 'amazon-fba.js', 'amazon-seller-central-calculator.js', 'ebay-calculator.js', 'amazon-fulfillment-calculator.js'].forEach(f => copyAsset('js', f));
 try {
   copyFileSync(path.join(ROOT, 'public', 'favicon.svg'), path.join(DIST, 'favicon.svg')); assets['favicon.svg'] = '/favicon.svg';
 } catch { }
@@ -253,6 +253,16 @@ const routes = [
    * "amazon fba fee calculator" (tool_variant); no existing page served the head
    * term. lm0 stamps the first sitemap lastmod from the content-finalization date. */
   { r: '/amazon-fba-fee-calculator/', body: 'amazon-fba-fee-calculator.html', title: 'Amazon FBA Fee Calculator – Referral, Storage & Fulfillment Fees', desc: 'Amazon FBA fee calculator: instant per-order breakdown — referral fee (~15% most categories, $0.30 minimum), FBA fulfillment by size tier, monthly storage estimate and inbound placement. Free, no signup.', nav: null, calc: true, wa: true, crumb: ['Tools', 'Amazon FBA Fee Calculator'], lm0: '2026-12-07' },
+  /* strat-2026-12-16 (task_4dd989a6): /amazon-fulfillment-fees-calculator/ — the
+   * fulfillment-only tool page (target "amazon fulfillment fees calculator"); prices
+   * the FBA pick/pack/ship line alone by size tier × weight band from
+   * platforms.amazon_fba.fulfillment_fee (feerates v2026.11.5). Its dedicated
+   * bootstrap amazon-fulfillment-calculator.js owns the tool wiring — the page's
+   * data-affcalc markup never passes calculator.js's fixed whitelist (scripts()
+   * injects the module on this route only; copyAsset already hashes the file and
+   * calculator.js bails on the missing data-calculator root, same as the FBA and
+   * Seller Central pages). lm0 stamps the first sitemap lastmod. */
+  { r: '/amazon-fulfillment-fees-calculator/', body: 'amazon-fulfillment-fees-calculator.html', title: 'Amazon Fulfillment Fees Calculator – FBA Shipping Fee by Size Tier', desc: 'Free amazon fulfillment fees calculator: enter a unit weight and quantity to get the FBA pick, pack and ship fee by size tier — $3.06 at 1 lb and under, $3.39 at 1–2 lb, $3.67 + $0.34 per lb above — per Amazon\u2019s official FBA fee schedule.', nav: null, calc: true, wa: true, crumb: ['Tools', 'Amazon Fulfillment Fees Calculator'], lm0: '2026-12-16' },
   { r: '/ebay-spreadsheet-template/', body: 'ebay-spreadsheet-template.html', title: 'Free eBay Spreadsheet Template – Fees, Profit & Inventory', desc: 'Free eBay fee and profit tracking spreadsheet — same sourced rates as our calculator, works in Excel and Google Sheets. Email for the download.', nav: 'ebay-spreadsheet-template', crumb: ['Resources', 'Spreadsheet Template'] },
   { r: '/methodology/', body: 'methodology.html', title: 'Fee Methodology – How We Calculate Every Rate', desc: 'Official sources only, category-level precision, versioned rate library with regression tests, and a clear list of what we don\u2019t model.', nav: 'methodology', crumb: ['Resources', 'Methodology'] },
   { r: '/changelog/', body: 'changelog.html', title: 'Fee Rate Changelog – Every Change, Versioned', desc: 'Every rate change is versioned, dated, and logged. Current library: v' + cfg.version.slice(1) + ', verified ' + verifiedAt + '.', nav: null, crumb: ['Resources', 'Fee Rate Changelog'] },
@@ -400,7 +410,7 @@ function footer() {
         <p class="small" style="margin-top:6px"><a href="mailto:contact@sellfeecalculator.com?subject=Rate%20change%20alerts" data-waitlist-open="fee-alert">Get rate alerts</a> <span aria-hidden="true">·</span> <a href="mailto:contact@sellfeecalculator.com">Report an error</a></p>
       </div>
       <div><h5>Tools</h5>
-        <a href="/ebay-fee-calculator/">eBay Fee Calculator</a><a href="/ebay-profit-calculator/">eBay Profit</a><a href="/etsy-fee-calculator/">Etsy</a><a href="/poshmark-fee-calculator/">Poshmark</a><a href="/mercari-fee-calculator/">Mercari</a><a href="/ebay-paypal-fee-calculator/">eBay + PayPal</a><a href="/paypal-fee-calculator/">PayPal alone</a><a href="/shopify-fee-calculator/">Shopify</a><a href="/compare/">Compare (8 marketplaces + your store)</a>
+        <a href="/ebay-fee-calculator/">eBay Fee Calculator</a><a href="/ebay-profit-calculator/">eBay Profit</a><a href="/etsy-fee-calculator/">Etsy</a><a href="/poshmark-fee-calculator/">Poshmark</a><a href="/mercari-fee-calculator/">Mercari</a><a href="/ebay-paypal-fee-calculator/">eBay + PayPal</a><a href="/paypal-fee-calculator/">PayPal alone</a><a href="/shopify-fee-calculator/">Shopify</a><a href="/amazon-fulfillment-fees-calculator/">Amazon Fulfillment</a><a href="/compare/">Compare (8 marketplaces + your store)</a>
       </div>
       <div><h5>Resources</h5>
         <a href="/ebay-fees-vs-own-website/">eBay vs your own website</a><a href="/ebay-fees-vs-shopify/">eBay vs Shopify fees</a><a href="/etsy-fees-vs-shopify/">Etsy vs Shopify fees</a><a href="/ebay-1099-k/">eBay 1099-K</a><a href="/ebay-spreadsheet-template/">Spreadsheet template</a><a href="/methodology/">Methodology</a><a href="/changelog/">Fee changes log</a>
@@ -456,12 +466,16 @@ function scripts(r) {
    * math (referral + amortized plan rent + per-item fee) outside calculator.js's fixed
    * whitelist; needs the calc:true engine + window.__FEES__ bootstrap emitted above it. */
   const ascc = r.r === '/amazon-seller-central-fee-calculator/' ? '<script src="' + assets['amazon-seller-central-calculator.js'] + '"></script>' : '';
+  /* strat-2026-12-16: fulfillment-fee page's dedicated module — size-tier × weight
+   * band math from the library's fulfillment tiers; its data-affcalc markup never
+   * passes calculator.js's fixed whitelist. */
+  const affc = r.r === '/amazon-fulfillment-fees-calculator/' ? '<script src="' + assets['amazon-fulfillment-calculator.js'] + '"></script>' : '';
   const hist = toolish ? '<script src="' + assets['history.js'] + '"></script>' : '';
   const fx = r.fx ? '<script src="' + assets['paypal-fx.js'] + '"></script>' : '';
   return `
 <script>window.__SFC_PROD_HOST__=${JSON.stringify(cfg.prodHost)};window.__SFC_VERSION__=${JSON.stringify(cfg.version)};</script>
 ${feesInline}${engine}
-<script src="${assets['main.js']}"></script>${calc}${ebc}${afba}${ascc}${cmp}${hist}${fx}
+<script src="${assets['main.js']}"></script>${calc}${ebc}${afba}${ascc}${affc}${cmp}${hist}${fx}
 <script src="${assets['waitlist.js']}"></script>
 <script src="${assets['events.js']}"></script>
 <script src="${assets['geo.js']}"></script>
@@ -780,7 +794,12 @@ function bodyLinkGate(route, body) {
    * cards the page sits at 11 distinct in-body links and tripped the default
    * article cap of 10, so its budget is raised to match (10 → 11) instead of
    * dropping a body link. */
-  const LINK_LIMIT_OVERRIDES = { '/ebay-fee-calculator/': 14, '/': 21, '/ebay-profit-calculator/': 11, '/compare/': 17, '/etsy-fee-calculator/': 13, '/paypal-fee-calculator/': 13, '/amazon-fee-calculator/': 11, '/tiktok-shop-fee-calculator/': 11 };
+  /* 2026-12-16 (strat-2026-12-16, task_efe66dc1025d4b3db966): the amazon
+   * fulfillment-fee interlink patch adds one /amazon-fulfillment-fees-calculator/
+   * link to the hub's "How the referral fee splits" section — the change
+   * acceptance requires it. The hub already sits at 11 distinct in-body links,
+   * so its budget is raised to match (11 → 12) instead of dropping a body link. */
+  const LINK_LIMIT_OVERRIDES = { '/ebay-fee-calculator/': 14, '/': 21, '/ebay-profit-calculator/': 11, '/compare/': 17, '/etsy-fee-calculator/': 13, '/paypal-fee-calculator/': 13, '/amazon-fee-calculator/': 12, '/tiktok-shop-fee-calculator/': 11 };
   const limit = LINK_LIMIT_OVERRIDES[route] ?? ((route === '/' || route === '/compare/') ? 15 : 10);
   if (hrefs.length > limit) {
     console.error(`BUILD FAIL (R22b link gate): ${route} has ${hrefs.length} distinct in-body internal links (limit ${limit}): ${hrefs.join(' ')}`);
@@ -969,6 +988,7 @@ const LLMS_GROUPS = [
     ['/amazon-fee-calculator/', 'Amazon Fee Calculator'],
     ['/amazon-fba-fee-calculator/', 'Amazon FBA Fee Calculator'],
     ['/amazon-seller-central-fee-calculator/', 'Amazon Seller Central Fee Calculator'],
+    ['/amazon-fulfillment-fees-calculator/', 'Amazon Fulfillment Fees Calculator'],
     ['/facebook-marketplace-fee-calculator/', 'Facebook Marketplace Fees Calculator'],
   ] },
   { h: 'Payments & comparisons', pages: [
