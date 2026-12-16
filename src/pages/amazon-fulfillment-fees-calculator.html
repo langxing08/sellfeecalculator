@@ -1,0 +1,122 @@
+<div class="crumbs"><a href="/">Home</a> › Tools › Amazon Fulfillment Fees Calculator</div>
+  <h1>Amazon Fulfillment Fees Calculator</h1>
+  <p class="lead-answer">Amazon's FBA fulfillment fee — the per-unit pick, pack and ship charge on every order — runs <strong>$3.06 at 1 lb and under</strong> (small standard), <strong>$3.39 at 1–2 lb</strong> and <strong>$3.67 + $0.34 per pound above the first 2 lb</strong> within standard size, up to the 20 lb ceiling — a 1 lb unit ships for $3.06 and a 5 lb unit for $4.69 — per Amazon's official FBA fee schedule, verified {{VERIFIED_PRETTY}}.</p>
+  <p class="hero-sub">This amazon fulfillment fees calculator takes a unit weight and a quantity and returns the size tier, the per-unit fee and the multi-unit total — the shipping line alone, with no referral, storage or placement rows around it. Every fee amount renders from the site's versioned rate library.</p>
+  <div style="margin:10px 0 18px"><span class="page-badge">✓ Rates verified {{VERIFIED_PRETTY}} · {{VERSION}} — <a href="/methodology/">how we verify</a></span></div>
+
+  <!-- Embedded calculator. Bootstrap: /src/js/amazon-fulfillment-calculator.js
+       (added to the build's asset pipeline by scripts/build.mjs; mount contract:
+       section[data-affcalc], inputs[data-affc-in], result head data-result-head,
+       error box data-affc-error). -->
+  <section class="card calc-card" id="aff-calc" aria-label="Amazon fulfillment fees calculator" data-affcalc data-affc-src="/src/js/amazon-fulfillment-calculator.js">
+    <div class="calc-grid">
+      <div class="field"><label for="aff-weight">Unit weight (lb) <span class="hint">sets the size tier — standard size ≤ 20 lb</span></label>
+        <input class="inp" id="aff-weight" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="1.0" data-affc-in="weight-lb"></div>
+      <div class="field"><label for="aff-units">Units <span class="hint">band applies per unit, then multiplies</span></label>
+        <input class="inp" id="aff-units" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" value="1" data-affc-in="units"></div>
+    </div>
+    <div class="result-card">
+      <div class="result-head">
+        <strong style="font-size:14px" data-result-head>Results — Small standard (≤ 1 lb), 1 lb</strong>
+        <span class="chip-verify">Verified {{VERIFIED_AT}} ↗</span>
+      </div>
+      <table class="fee-lines">
+        <thead><tr><th>Fee line</th><th style="width:110px">Amount</th></tr></thead>
+        <tbody>
+          <tr><td class="c-name">FBA fulfillment fee — small standard (≤ 1 lb) × 1 unit <span class="srcline">— <a href="https://sell.amazon.com/fulfillment-by-amazon" target="_blank" rel="noopener">Amazon: FBA features and fees (official)</a><span class="chip-verify">Verified {{VERIFIED_AT}} ↗</span></span></td><td class="c-amt fee-amt">−$3.06</td></tr>
+          <tr class="fee-total"><td class="c-name fee-total-lbl">Fulfillment total</td><td class="c-amt fee-total-amt">−$3.06</td></tr>
+        </tbody>
+      </table>
+      <div class="net-row"><span class="lbl">Total fulfillment fee</span><span class="val">$3.06 <small>for 1 unit at 1 lb</small></span></div>
+    </div>
+    <div data-affc-error hidden style="color:var(--fee); font-size:13.5px; padding:10px 2px 0"></div>
+    <p class="note" style="padding-top:8px">Free to use — no account, no signup, no limits. The band fees render from the site's versioned rate library ({{VERSION}}) and everything is calculated in your browser; nothing is submitted.</p>
+    <p class="note">Over 20 lb per unit? That is oversize: the oversize fulfillment tiers sit on Amazon's official rate card but are not yet encoded in the rate library, so this tool prices the standard-size bands only — see the <a href="https://sell.amazon.com/fulfillment-by-amazon" target="_blank" rel="noopener">official FBA fee page ↗</a> for the oversize rows.</p>
+    <p class="errline">Found an error? <a href="mailto:contact@sellfeecalculator.com">Report it</a></p>
+  </section>
+
+  <div class="geo-answer">
+    <span class="k">Quick answer</span>
+    Amazon FBA charges one fulfillment fee per unit it ships to the buyer, priced by weight band inside standard size: <strong>$3.06 at 1 lb and under</strong> (small standard), <strong>$3.39 at 1–2 lb</strong>, and <strong>$3.67 plus $0.34 per pound above the first 2 lb</strong> up to the 20 lb ceiling — $4.69 at 5 lb, $9.79 at the 20 lb top of the range. The fee prices the box, never the item's price: a $10 unit and a $100 unit in the same band pay the same. Multiply by your units for the order total — per Amazon's official fee schedule, verified {{VERIFIED_PRETTY}}. <a href="https://sell.amazon.com/fulfillment-by-amazon" target="_blank" rel="noopener">Amazon: FBA features and fees (official) ↗</a>
+  </div>
+
+  <h2>What the FBA fulfillment fee buys</h2>
+  <p>The fulfillment fee is what "fulfilled by Amazon" physically costs: Amazon picks the unit off the shelf, packs it, ships it to the buyer and handles the delivery-side customer service. It is charged once per unit sold — a 3-unit order pays it three times, which is what the units field above models — and it is priced by the unit's weight band inside the standard-size envelope (up to 20 lb per unit), never by the item's price. It is also a different line from the referral fee (the ~15% commission on the sale) and from monthly storage (the rent on inventory waiting in a fulfillment center): one product can carry all three, and this page isolates the shipping one only.</p>
+
+  <h2>FBA fulfillment fees by size tier</h2>
+  <p>The whole standard-size rate card in one table. The band comes from the unit's weight, not its price, and it applies per unit; the rows render from the site's versioned rate library — the same snapshot the calculator above reads — so the table and the tool cannot disagree:</p>
+  <div class="tbl-wrap"><table class="data num">
+    <thead><tr><th>Size tier (per unit)</th><th>Fulfillment fee</th></tr></thead>
+    <tbody data-affc-tiers>
+      <tr><td>Small standard — 1 lb or less</td><td>$3.06</td></tr>
+      <tr><td>Large standard — 1–2 lb</td><td>$3.39</td></tr>
+      <tr><td>Large standard — over 2 lb</td><td>$3.67 + $0.34/lb above the first 2 lb</td></tr>
+    </tbody>
+  </table></div>
+  <p>How the edges read: anything over 1 lb leaves the small-standard band for the flat $3.39 line; above the first 2 lb every pound — fractions included — adds $0.34, scaling to the 20 lb standard-size ceiling. Units heavier than 20 lb are oversize — priced in the section below, not here.</p>
+  <p class="note"><span class="srcline">Source: <a href="https://sell.amazon.com/fulfillment-by-amazon" target="_blank" rel="noopener">Amazon: FBA features and fees (official) ↗</a> · <span class="chip-verify">Verified {{VERIFIED_PRETTY}} ↗</span></span></p>
+
+  <h2>Reading the weight bands, example by example</h2>
+  <p>Every row below is exactly the math the calculator runs — band detected from the weight, the per-pound part added above 2 lb, integer cents half-up per line:</p>
+  <div class="tbl-wrap"><table class="data num">
+    <thead><tr><th>Unit weight</th><th>Band</th><th>Fulfillment fee per unit</th></tr></thead>
+    <tbody>
+      <tr><td>0.8 lb</td><td>Small standard</td><td>$3.06</td></tr>
+      <tr><td>1.5 lb</td><td>Large standard (flat)</td><td>$3.39</td></tr>
+      <tr><td>2.5 lb</td><td>Large standard + per-lb</td><td>$3.67 + $0.17 = $3.84</td></tr>
+      <tr><td>5 lb</td><td>Large standard + per-lb</td><td>$3.67 + $1.02 = $4.69</td></tr>
+      <tr><td>20 lb (ceiling)</td><td>Large standard + per-lb</td><td>$3.67 + $6.12 = $9.79</td></tr>
+    </tbody>
+  </table></div>
+  <p>Multi-unit orders apply the band per unit and multiply: four units at 1.5 lb pay 4 × $3.39 = <strong>$13.56</strong>, and three units at 5 lb pay 3 × $4.69 = <strong>$14.07</strong>. Type any row's weight into the calculator above and the fee lines match, cents included.</p>
+
+  <h2>Oversize units: above the 20 lb standard-size ceiling</h2>
+  <p>Anything heavier than 20 lb per unit falls into Amazon's oversize tiers — real published rates, but rows the rate library does not yet capture, so this page links them rather than quoting unverified numbers. The calculator says so plainly if a weight over 20 lb is entered. If your product is oversize, the authoritative per-ASIN figure is the one Seller Central's Fee Preview computes — budget it outside this tool, the same way the full-stack FBA page treats its boundaries.</p>
+  <p class="note"><span class="srcline">Source: <a href="https://sell.amazon.com/fulfillment-by-amazon" target="_blank" rel="noopener">Amazon: FBA features and fees (official) ↗</a> — oversize rows published there, not yet in rate library {{VERSION}}.</span></p>
+
+  <h2>FBA fulfillment vs self-fulfilment: the shipping line, both ways</h2>
+  <p>The fork every FBA decision comes down to at shipping time: FBA's fulfillment fee buys the whole delivery leg; with self-fulfilment (FBM) you buy the label and pack the box yourself, and Amazon never touches the shipping line. The same 0.8 lb unit, both ways:</p>
+  <div class="tbl-wrap"><table class="data num">
+    <thead><tr><th>Line</th><th>FBA fulfillment</th><th>Self-fulfilment (FBM)</th></tr></thead>
+    <tbody>
+      <tr><td>Shipping to the buyer</td><td>inside the fee — $3.06 at ≤ 1 lb</td><td>your own carrier label</td></tr>
+      <tr><td>Box, mailer and tape</td><td>Amazon's, inside the fee</td><td>your supplies, your cost</td></tr>
+      <tr><td>"Where is my order?" contacts</td><td>Amazon's delivery-side service</td><td>your inbox</td></tr>
+      <tr><td>Prime badge on the listing</td><td>yes</td><td>no</td></tr>
+      <tr><td>Amazon shipping line on the order</td><td>$3.06 per unit</td><td>$0 to Amazon + your label</td></tr>
+    </tbody>
+  </table></div>
+  <p>Read the gap, not the totals: the bands above are FBA's ceiling for the delivery leg at each weight. If your real label plus mailer costs more than $3.06 at that weight, the FBA line wins on cost alone — before counting what Prime does for conversion; if you fulfil from home at a label under the band, FBM keeps the difference. The referral fee is identical either way, and storage plus inbound placement exist only on the FBA side — price your own label into the FBM column and compare the complete stacks on the sister pages below, not just shipping.</p>
+
+  <div class="ad-slot" data-slot="after-content"></div>
+
+  <h2>Related fee calculators</h2>
+  <p>Where the rest of the Amazon stack lives: the <a href="/amazon-fee-calculator/">Amazon fee calculator</a> is the hub for the full seller-side stack with fillable FBA costs and the Q4 storage comparison, the <a href="/amazon-fba-fee-calculator/">Amazon FBA fee calculator</a> prices the complete per-order FBA line-up — referral, fulfillment, inbound placement and monthly storage together — and the <a href="/amazon-seller-central-fee-calculator/">Amazon Seller Central fee calculator</a> prices the referral, plan and per-item lines behind one payout. Shipping the same catalog on other marketplaces: rank them all on one input in the <a href="/compare/">platform comparison</a>.</p>
+
+  <h2>Official sources and verification</h2>
+  <p>Every fee figure on this page renders from the versioned rate library's <span class="num">amazon_fba</span> namespace ({{VERSION}}) — never estimated, never copied from third-party tables — and <a href="/changelog/">the rate changelog</a> records every move between versions:</p>
+  <div class="tbl-wrap"><table class="data num">
+    <thead><tr><th>Rate</th><th>Official source</th><th>Verified</th></tr></thead>
+    <tbody>
+      <tr><td>Fulfillment bands — small standard ≤ 1 lb, large standard 1–2 lb, $3.67 + $0.34/lb above 2 lb (standard size ≤ 20 lb)</td><td><a href="https://sell.amazon.com/fulfillment-by-amazon" target="_blank" rel="noopener">Amazon: FBA features and fees ↗</a></td><td><span class="chip-verify">Verified {{VERIFIED_AT}} ↗</span></td></tr>
+    </tbody>
+  </table></div>
+  <p>The oversize tiers, the apparel and footwear surcharges and the low-price fulfillment discount are published on the same official page but are not yet in the library — linked above rather than quoted, the same disclosure every calculator on this site makes.</p>
+
+  <h2>Calculate your FBA fulfillment fees</h2>
+  <p>Type a unit weight, set the quantity, and the calculator rebuilds the size tier, the per-unit fee and the multi-unit total instantly from rate library {{VERSION}} — the shipping line only, calculated entirely in your browser:</p>
+  <p style="margin:16px 0"><a class="btn" href="#aff-calc">Open the amazon fulfillment fees calculator ↑</a> <span class="small" style="margin-left:10px">weight and units in; size tier, per-unit fee and total out.</span></p>
+
+  <h2>FAQ</h2>
+  <section class="faq">
+    <details open><summary>What does Amazon charge for FBA fulfillment?</summary><p>$3.06 per unit at 1 lb and under, $3.39 at 1–2 lb, and $3.67 plus $0.34 per pound above the first 2 lb within standard size (up to 20 lb) — a 5 lb unit ships for $4.69. The fee is per unit shipped, so multiply by your units.</p></details>
+    <details><summary>How is the fulfillment fee computed above 2 lb?</summary><p>Linear per pound: the $3.67 base plus $0.34 × every pound above the first 2, fractions included — 2.5 lb is $3.84, 3 lb is $4.01, 20 lb is $9.79. Math runs in integer cents, half-up per line.</p></details>
+    <details><summary>Does the FBA fulfillment fee depend on the item's price?</summary><p>No — it prices the box, not the price tag: a $10 unit and a $100 unit in the same weight band pay the same fee. The price-dependent line is the referral fee, a separate commission of about 15% in most categories.</p></details>
+    <details><summary>What size tier does my product land in?</summary><p>Weight decides inside standard size: 1 lb and under is small standard, 1–2 lb is large standard flat, and above 2 lb the large-standard per-pound tail runs to the 20 lb ceiling. The calculator detects the band from the weight you type.</p></details>
+    <details><summary>What about units heavier than 20 lb?</summary><p>That is oversize. The oversize fulfillment tiers are published on Amazon's official rate card but not yet encoded in the rate library, so this calculator prices standard size only and links the official rows instead of quoting them.</p></details>
+    <details><summary>Do multi-unit orders pay the fulfillment fee once or per unit?</summary><p>Per unit. A 3-unit order pays the band three times — the calculator applies the band per unit, then multiplies by the units field.</p></details>
+    <details><summary>Is the fulfillment fee the same as the referral fee?</summary><p>No. The referral fee is the percentage commission on the sale; the fulfillment fee is the flat per-unit shipping charge. FBA orders pay both, on separate lines — the full per-order stack is priced on the <a href="/amazon-fba-fee-calculator/">Amazon FBA fee calculator</a>.</p></details>
+    <details><summary>Is this amazon fulfillment fees calculator free?</summary><p>Yes — free, no account, no signup, no limits. Every calculation runs locally in your browser, and the rates come from the same versioned, dated library behind every table on this page.</p></details>
+  </section>
+
+  <p class="errline">Found an error? <a href="mailto:contact@sellfeecalculator.com">Report it</a> — we re-check against the official page and log the fix.</p>
