@@ -253,6 +253,16 @@ const routes = [
    * "amazon fba fee calculator" (tool_variant); no existing page served the head
    * term. lm0 stamps the first sitemap lastmod from the content-finalization date. */
   { r: '/amazon-fba-fee-calculator/', body: 'amazon-fba-fee-calculator.html', title: 'Amazon FBA Fee Calculator – Referral, Storage & Fulfillment Fees', desc: 'Amazon FBA fee calculator: instant per-order breakdown — referral fee (~15% most categories, $0.30 minimum), FBA fulfillment by size tier, monthly storage estimate and inbound placement. Free, no signup.', nav: null, calc: true, wa: true, crumb: ['Tools', 'Amazon FBA Fee Calculator'], lm0: '2026-12-07' },
+  /* strat-2026-12-16 (task_4dd989a6): /amazon-fulfillment-fees-calculator/ — the
+   * fulfillment-only tool page (target "amazon fulfillment fees calculator"); prices
+   * the FBA pick/pack/ship line alone by size tier × weight band from
+   * platforms.amazon_fba.fulfillment_fee (feerates v2026.11.5). Its dedicated
+   * bootstrap amazon-fulfillment-calculator.js owns the tool wiring — the page's
+   * data-affcalc markup never passes calculator.js's fixed whitelist (scripts()
+   * injects the module on this route only; copyAsset already hashes the file and
+   * calculator.js bails on the missing data-calculator root, same as the FBA and
+   * Seller Central pages). lm0 stamps the first sitemap lastmod. */
+  { r: '/amazon-fulfillment-fees-calculator/', body: 'amazon-fulfillment-fees-calculator.html', title: 'Amazon Fulfillment Fees Calculator – FBA Shipping Fee by Size Tier', desc: 'Free amazon fulfillment fees calculator: enter a unit weight and quantity to get the FBA pick, pack and ship fee by size tier — $3.06 at 1 lb and under, $3.39 at 1–2 lb, $3.67 + $0.34 per lb above — per Amazon\u2019s official FBA fee schedule.', nav: null, calc: true, wa: true, crumb: ['Tools', 'Amazon Fulfillment Fees Calculator'], lm0: '2026-12-16' },
   { r: '/ebay-spreadsheet-template/', body: 'ebay-spreadsheet-template.html', title: 'Free eBay Spreadsheet Template – Fees, Profit & Inventory', desc: 'Free eBay fee and profit tracking spreadsheet — same sourced rates as our calculator, works in Excel and Google Sheets. Email for the download.', nav: 'ebay-spreadsheet-template', crumb: ['Resources', 'Spreadsheet Template'] },
   { r: '/methodology/', body: 'methodology.html', title: 'Fee Methodology – How We Calculate Every Rate', desc: 'Official sources only, category-level precision, versioned rate library with regression tests, and a clear list of what we don\u2019t model.', nav: 'methodology', crumb: ['Resources', 'Methodology'] },
   { r: '/changelog/', body: 'changelog.html', title: 'Fee Rate Changelog – Every Change, Versioned', desc: 'Every rate change is versioned, dated, and logged. Current library: v' + cfg.version.slice(1) + ', verified ' + verifiedAt + '.', nav: null, crumb: ['Resources', 'Fee Rate Changelog'] },
