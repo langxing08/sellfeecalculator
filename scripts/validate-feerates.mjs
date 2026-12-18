@@ -78,7 +78,10 @@ if (STRICT) {
 // "ebay fee calculator"; internal links to that route must use the canonical
 // trailing-slash form (the worker 301s the bare path, and a bare href counts as a
 // separate distinct link in the R22b link budget).
-const ANCHOR_PAGES = ['home.html', 'ebay-calculator.html', 'ebay-profit-calculator.html', 'final-value-fee-calculator.html'];
+// strat-2026-12-18-40c07c1b: /ebay-calculator.html is retired — its unique content was
+// merged into /ebay-fee-calculator.html, /ebay-calculator(/) 301s to /ebay-fee-calculator/
+// (worker/worker.js), so the gate no longer reads the removed page.
+const ANCHOR_PAGES = ['home.html', 'ebay-profit-calculator.html', 'final-value-fee-calculator.html'];
 for (const p of ANCHOR_PAGES) {
   let html;
   try { html = readFileSync(path.join(ROOT, 'src', 'pages', p), 'utf8'); }
