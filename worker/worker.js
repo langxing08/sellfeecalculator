@@ -81,6 +81,13 @@ export default {
       return j({ error: 'not_found' }, 404);
     }
 
+    // strat-2026-12-18-40c07c1b: /ebay-calculator merged into /ebay-fee-calculator —
+    // permanent 301 for both slash forms (before the trailing-slash canonicalizer, so the
+    // retired route never reaches a static-asset 404); query string preserved.
+    if (url.pathname === '/ebay-calculator' || url.pathname === '/ebay-calculator/') {
+      return Response.redirect(url.origin + '/ebay-fee-calculator/' + url.search, 301);
+    }
+
     // trailing slash 301 → canonical form carries the slash
     if (url.pathname !== '/' && !url.pathname.endsWith('/') && !url.pathname.includes('.')) {
       return Response.redirect(url.origin + url.pathname + '/' + url.search, 301);
