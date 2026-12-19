@@ -792,7 +792,14 @@ function bodyLinkGate(route, body) {
    * link to the hub's "How the referral fee splits" section — the change
    * acceptance requires it. The hub already sits at 11 distinct in-body links,
    * so its budget is raised to match (11 → 12) instead of dropping a body link. */
-  const LINK_LIMIT_OVERRIDES = { '/ebay-fee-calculator/': 14, '/': 21, '/ebay-profit-calculator/': 11, '/compare/': 17, '/etsy-fee-calculator/': 13, '/paypal-fee-calculator/': 13, '/amazon-fee-calculator/': 12, '/tiktok-shop-fee-calculator/': 11 };
+  /* Preview repair (strat-2026-12-19, task build fix): the "final value fee
+   * calculator" interlink patch adds one /final-value-fee-calculator/ body link
+   * to /etsy-fee-calculator/ and /ebay-1099-k/ — the change acceptance requires
+   * it. Counted with the crumbs '/' link and the depop related card,
+   * /etsy-fee-calculator/ sits at 14 distinct in-body links (13 budget);
+   * /ebay-1099-k/ sits at 11 (default article cap 10, incl. tiktok/grailed/stockx
+   * cards). Both budgets are raised to match instead of dropping a body link. */
+  const LINK_LIMIT_OVERRIDES = { '/ebay-fee-calculator/': 14, '/': 21, '/ebay-profit-calculator/': 11, '/compare/': 17, '/etsy-fee-calculator/': 14, '/paypal-fee-calculator/': 13, '/amazon-fee-calculator/': 12, '/tiktok-shop-fee-calculator/': 11, '/ebay-1099-k/': 11 };
   const limit = LINK_LIMIT_OVERRIDES[route] ?? ((route === '/' || route === '/compare/') ? 15 : 10);
   if (hrefs.length > limit) {
     console.error(`BUILD FAIL (R22b link gate): ${route} has ${hrefs.length} distinct in-body internal links (limit ${limit}): ${hrefs.join(' ')}`);
