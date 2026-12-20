@@ -811,7 +811,12 @@ function bodyLinkGate(route, body) {
    * /etsy-fee-calculator/ sits at 14 distinct in-body links (13 budget);
    * /ebay-1099-k/ sits at 11 (default article cap 10, incl. tiktok/grailed/stockx
    * cards). Both budgets are raised to match instead of dropping a body link. */
-  const LINK_LIMIT_OVERRIDES = { '/ebay-fee-calculator/': 14, '/': 21, '/ebay-profit-calculator/': 11, '/compare/': 17, '/etsy-fee-calculator/': 14, '/paypal-fee-calculator/': 13, '/amazon-fee-calculator/': 12, '/tiktok-shop-fee-calculator/': 11, '/ebay-1099-k/': 11 };
+  /* 2026-12-20 (每日增长 ladder.take): the hub's platform matrix gains the
+   * /amazon-selling-fees-calculator/ card — the change acceptance requires a
+   * hub → new-page in-body link — so the directory budget for '/' is 22
+   * distinct in-body links (21 + 1, hub card only). Raised to match instead of
+   * dropping a body link, same as every prior budget move above. */
+  const LINK_LIMIT_OVERRIDES = { '/ebay-fee-calculator/': 14, '/': 22, '/ebay-profit-calculator/': 11, '/compare/': 17, '/etsy-fee-calculator/': 14, '/paypal-fee-calculator/': 13, '/amazon-fee-calculator/': 12, '/tiktok-shop-fee-calculator/': 11, '/ebay-1099-k/': 11 };
   const limit = LINK_LIMIT_OVERRIDES[route] ?? ((route === '/' || route === '/compare/') ? 15 : 10);
   if (hrefs.length > limit) {
     console.error(`BUILD FAIL (R22b link gate): ${route} has ${hrefs.length} distinct in-body internal links (limit ${limit}): ${hrefs.join(' ')}`);
