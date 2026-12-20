@@ -816,7 +816,14 @@ function bodyLinkGate(route, body) {
    * hub → new-page in-body link — so the directory budget for '/' is 22
    * distinct in-body links (21 + 1, hub card only). Raised to match instead of
    * dropping a body link, same as every prior budget move above. */
-  const LINK_LIMIT_OVERRIDES = { '/ebay-fee-calculator/': 14, '/': 22, '/ebay-profit-calculator/': 11, '/compare/': 17, '/etsy-fee-calculator/': 14, '/paypal-fee-calculator/': 13, '/amazon-fee-calculator/': 12, '/tiktok-shop-fee-calculator/': 11, '/ebay-1099-k/': 11 };
+  /* 2026-12-20 (每日增长 ladder.take, build repair): the sibling-page interlink patch
+   * adds one /amazon-selling-fees-calculator/ body link to /amazon-fee-calculator/'s
+   * FAQ ("Is an amazon selling fees calculator different from an amazon seller fees
+   * calculator?") — the change acceptance requires the /amazon-fee-calculator/ →
+   * new-page in-body link. The page sits at 13 distinct in-body links and tripped
+   * its 2026-12-11 budget of 12, so the budget is raised to match (12 → 13) instead
+   * of dropping a body link, same as every prior budget move above. */
+  const LINK_LIMIT_OVERRIDES = { '/ebay-fee-calculator/': 14, '/': 22, '/ebay-profit-calculator/': 11, '/compare/': 17, '/etsy-fee-calculator/': 14, '/paypal-fee-calculator/': 13, '/amazon-fee-calculator/': 13, '/tiktok-shop-fee-calculator/': 11, '/ebay-1099-k/': 11 };
   const limit = LINK_LIMIT_OVERRIDES[route] ?? ((route === '/' || route === '/compare/') ? 15 : 10);
   if (hrefs.length > limit) {
     console.error(`BUILD FAIL (R22b link gate): ${route} has ${hrefs.length} distinct in-body internal links (limit ${limit}): ${hrefs.join(' ')}`);
