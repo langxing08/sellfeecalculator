@@ -260,6 +260,14 @@ const routes = [
    * calculator.js bails on the missing data-calculator root, same as the FBA and
    * Seller Central pages). lm0 stamps the first sitemap lastmod. */
   { r: '/amazon-fulfillment-fees-calculator/', body: 'amazon-fulfillment-fees-calculator.html', title: 'Amazon Fulfillment Fees Calculator – FBA Shipping Fee by Size Tier', desc: 'Free amazon fulfillment fees calculator: enter a unit weight and quantity to get the FBA pick, pack and ship fee by size tier — $3.06 at 1 lb and under, $3.39 at 1–2 lb, $3.67 + $0.34 per lb above — per Amazon\u2019s official FBA fee schedule.', nav: null, calc: true, wa: true, crumb: ['Tools', 'Amazon Fulfillment Fees Calculator'], lm0: '2026-12-16' },
+  /* 每日增长 2026-12-20 (ladder.take): /amazon-selling-fees-calculator/ — dedicated
+   * "amazon selling fees calculator" head-term page (SemRush 320/mo, ring1; no existing
+   * page served the term — /amazon-fee-calculator/ owns the "amazon fee calculator"
+   * family). Tool reuses the FBA engine's existing bootstrap (amazon-fba.js, same
+   * data-fba-calc markup as the FBA page — referral + fulfillment + placement + storage
+   * = the selling-fee stack), data from platforms.amazon_fba (feerates v2026.11.5).
+   * lm0 stamps the first sitemap lastmod. */
+  { r: '/amazon-selling-fees-calculator/', body: 'amazon-selling-fees-calculator.html', title: 'Amazon Selling Fees Calculator – Referral, FBA & Storage Fees', desc: 'Amazon selling fees calculator: category referral fee (~15% most categories, 8% electronics, 20% jewelry, $0.30 minimum) plus FBA fulfillment by weight band, inbound placement and monthly storage — exact fees and net payout on one input, every rate source-linked and dated.', nav: null, calc: true, wa: true, crumb: ['Tools', 'Amazon Selling Fees Calculator'], lm0: '2026-12-20' },
   { r: '/ebay-spreadsheet-template/', body: 'ebay-spreadsheet-template.html', title: 'Free eBay Spreadsheet Template – Fees, Profit & Inventory', desc: 'Free eBay fee and profit tracking spreadsheet — same sourced rates as our calculator, works in Excel and Google Sheets. Email for the download.', nav: 'ebay-spreadsheet-template', crumb: ['Resources', 'Spreadsheet Template'] },
   { r: '/methodology/', body: 'methodology.html', title: 'Fee Methodology – How We Calculate Every Rate', desc: 'Official sources only, category-level precision, versioned rate library with regression tests, and a clear list of what we don\u2019t model.', nav: 'methodology', crumb: ['Resources', 'Methodology'] },
   { r: '/changelog/', body: 'changelog.html', title: 'Fee Rate Changelog – Every Change, Versioned', desc: 'Every rate change is versioned, dated, and logged. Current library: v' + cfg.version.slice(1) + ', verified ' + verifiedAt + '.', nav: null, crumb: ['Resources', 'Fee Rate Changelog'] },
@@ -463,12 +471,16 @@ function scripts(r) {
    * band math from the library's fulfillment tiers; its data-affcalc markup never
    * passes calculator.js's fixed whitelist. */
   const affc = r.r === '/amazon-fulfillment-fees-calculator/' ? '<script src="' + assets['amazon-fulfillment-calculator.js'] + '"></script>' : '';
+  /* 每日增长 2026-12-20: the selling-fees page reuses the FBA module — its data-fba-calc
+   * markup never passes calculator.js's fixed whitelist (calculator.js bails on the
+   * missing data-calculator root, same as the FBA page). */
+  const asfc = r.r === '/amazon-selling-fees-calculator/' ? '<script src="' + assets['amazon-fba.js'] + '"></script>' : '';
   const hist = toolish ? '<script src="' + assets['history.js'] + '"></script>' : '';
   const fx = r.fx ? '<script src="' + assets['paypal-fx.js'] + '"></script>' : '';
   return `
 <script>window.__SFC_PROD_HOST__=${JSON.stringify(cfg.prodHost)};window.__SFC_VERSION__=${JSON.stringify(cfg.version)};</script>
 ${feesInline}${engine}
-<script src="${assets['main.js']}"></script>${calc}${afba}${ascc}${affc}${cmp}${hist}${fx}
+<script src="${assets['main.js']}"></script>${calc}${afba}${ascc}${affc}${asfc}${cmp}${hist}${fx}
 <script src="${assets['waitlist.js']}"></script>
 <script src="${assets['events.js']}"></script>
 <script src="${assets['geo.js']}"></script>
@@ -988,6 +1000,7 @@ const LLMS_GROUPS = [
     ['/amazon-fba-fee-calculator/', 'Amazon FBA Fee Calculator'],
     ['/amazon-seller-central-fee-calculator/', 'Amazon Seller Central Fee Calculator'],
     ['/amazon-fulfillment-fees-calculator/', 'Amazon Fulfillment Fees Calculator'],
+    ['/amazon-selling-fees-calculator/', 'Amazon Selling Fees Calculator'],
     ['/facebook-marketplace-fee-calculator/', 'Facebook Marketplace Fees Calculator'],
   ] },
   { h: 'Payments & comparisons', pages: [
