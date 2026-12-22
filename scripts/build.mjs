@@ -834,7 +834,16 @@ function bodyLinkGate(route, body) {
    * new-page in-body link. The page sits at 13 distinct in-body links and tripped
    * its 2026-12-11 budget of 12, so the budget is raised to match (12 → 13) instead
    * of dropping a body link, same as every prior budget move above. */
-  const LINK_LIMIT_OVERRIDES = { '/ebay-fee-calculator/': 14, '/': 22, '/ebay-profit-calculator/': 11, '/compare/': 17, '/etsy-fee-calculator/': 14, '/paypal-fee-calculator/': 13, '/amazon-fee-calculator/': 13, '/tiktok-shop-fee-calculator/': 11, '/ebay-1099-k/': 11 };
+  /* strat-2026-12-22: the sibling-page interlink patch adds one
+   * /amazon-seller-fees-calculator/ body link each to the hub's Amazon
+   * calculators paragraph and to /amazon-fee-calculator/'s "amazon seller
+   * fees" stack section — the change acceptance requires both. The hub sits
+   * at 23 distinct in-body links and /amazon-fee-calculator/ at 14 after the
+   * new links, so their budgets are raised to match ('/' 22 → 23,
+   * /amazon-fee-calculator/ 13 → 14) instead of dropping a body link, same
+   * as every prior budget move above. /amazon-seller-central-fee-calculator/
+   * stays at 8 distinct links, under the default article cap of 10. */
+  const LINK_LIMIT_OVERRIDES = { '/ebay-fee-calculator/': 14, '/': 23, '/ebay-profit-calculator/': 11, '/compare/': 17, '/etsy-fee-calculator/': 14, '/paypal-fee-calculator/': 13, '/amazon-fee-calculator/': 14, '/tiktok-shop-fee-calculator/': 11, '/ebay-1099-k/': 11 };
   const limit = LINK_LIMIT_OVERRIDES[route] ?? ((route === '/' || route === '/compare/') ? 15 : 10);
   if (hrefs.length > limit) {
     console.error(`BUILD FAIL (R22b link gate): ${route} has ${hrefs.length} distinct in-body internal links (limit ${limit}): ${hrefs.join(' ')}`);
