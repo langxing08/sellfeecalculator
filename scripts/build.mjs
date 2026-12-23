@@ -79,7 +79,7 @@ function copyAsset(kind, name) {
   assets[name] = '/assets/' + out;
   return out;
 }
-['site.css', 'main.js', 'calculator.js', 'compare.js', 'history.js', 'waitlist.js', 'events.js', 'analytics.js', 'engine.js', 'geo.js', 'paypal-fx.js', 'amazon-fba.js', 'amazon-seller-central-calculator.js', 'amazon-fulfillment-calculator.js'].forEach(f => copyAsset('js', f));
+['site.css', 'main.js', 'calculator.js', 'compare.js', 'history.js', 'waitlist.js', 'events.js', 'analytics.js', 'engine.js', 'geo.js', 'paypal-fx.js', 'amazon-fba.js', 'amazon-seller-central-calculator.js', 'amazon-fulfillment-calculator.js', 'vinted-calculator.js'].forEach(f => copyAsset('js', f));
 try {
   copyFileSync(path.join(ROOT, 'public', 'favicon.svg'), path.join(DIST, 'favicon.svg')); assets['favicon.svg'] = '/favicon.svg';
 } catch { }
@@ -277,6 +277,15 @@ const routes = [
    * worked example, FAQ) funnel readers into the site's calculators. lm0 stamps the
    * first sitemap lastmod. */
   { r: '/amazon-seller-fees-calculator/', body: 'amazon-seller-fees-calculator.html', title: 'Amazon Seller Fees Calculator – Every Fee on One Amazon Sale', desc: 'Amazon seller fees calculator: the full stack on one sale — category referral fee (~15% most categories, 8% electronics, 20% jewelry, $0.30 minimum), FBA fulfillment by size tier, inbound placement and monthly storage — worked example, official-source links and FAQ, exact net payout on one input.', nav: null, calc: true, wa: true, crumb: ['Tools', 'Amazon Seller Fees Calculator'], lm0: '2026-12-22' },
+  /* strat-2026-12-23 (change 3ce6efc7): /vinted-fee-calculator/ — the "vinted fee
+   * calculator" tool page. Seller net on the 0%-seller-fee marketplace (Germany 5%
+   * standing exception) with the buyer-side Buyer Protection fee shown separately;
+   * rates live in vinted-calculator.js's verified INLINE_MARKETS until a vinted
+   * namespace lands in feerates. Its data-vinted-calc markup never passes
+   * calculator.js's fixed whitelist (calculator.js bails on the missing
+   * data-calculator root, same as the FBA pages) — the dedicated module owns the
+   * wiring. lm0 stamps the first sitemap lastmod. */
+  { r: '/vinted-fee-calculator/', body: 'vinted-fee-calculator.html', title: 'Vinted Fee Calculator – 0% Selling Fee & Buyer Protection, Explained', desc: 'Vinted fee calculator: seller net on the 0% selling-fee marketplace (Germany 5% exception), the buyer-side Buyer Protection fee by market, worked examples and FAQ — exact payout on one input, every rate source-linked and dated.', nav: null, calc: true, wa: true, crumb: ['Tools', 'Vinted Fee Calculator'], lm0: '2026-12-23' },
   { r: '/ebay-spreadsheet-template/', body: 'ebay-spreadsheet-template.html', title: 'Free eBay Spreadsheet Template – Fees, Profit & Inventory', desc: 'Free eBay fee and profit tracking spreadsheet — same sourced rates as our calculator, works in Excel and Google Sheets. Email for the download.', nav: 'ebay-spreadsheet-template', crumb: ['Resources', 'Spreadsheet Template'] },
   { r: '/methodology/', body: 'methodology.html', title: 'Fee Methodology – How We Calculate Every Rate', desc: 'Official sources only, category-level precision, versioned rate library with regression tests, and a clear list of what we don\u2019t model.', nav: 'methodology', crumb: ['Resources', 'Methodology'] },
   { r: '/changelog/', body: 'changelog.html', title: 'Fee Rate Changelog – Every Change, Versioned', desc: 'Every rate change is versioned, dated, and logged. Current library: v' + cfg.version.slice(1) + ', verified ' + verifiedAt + '.', nav: null, crumb: ['Resources', 'Fee Rate Changelog'] },
@@ -488,12 +497,17 @@ function scripts(r) {
    * markup never passes calculator.js's fixed whitelist (calculator.js bails on the
    * missing data-calculator root, same as the FBA and selling-fees pages). */
   const asfec = r.r === '/amazon-seller-fees-calculator/' ? '<script src="' + assets['amazon-fba.js'] + '"></script>' : '';
+  /* strat-2026-12-23: the Vinted page's dedicated module — market-fork fee math (0%
+   * seller fee / Germany 5%, buyer-side Buyer Protection display) outside
+   * calculator.js's fixed whitelist; its data-vinted-calc markup never passes
+   * calculator.js's fixed whitelist. */
+  const vinted = r.r === '/vinted-fee-calculator/' ? '<script src="' + assets['vinted-calculator.js'] + '"></script>' : '';
   const hist = toolish ? '<script src="' + assets['history.js'] + '"></script>' : '';
   const fx = r.fx ? '<script src="' + assets['paypal-fx.js'] + '"></script>' : '';
   return `
 <script>window.__SFC_PROD_HOST__=${JSON.stringify(cfg.prodHost)};window.__SFC_VERSION__=${JSON.stringify(cfg.version)};</script>
 ${feesInline}${engine}
-<script src="${assets['main.js']}"></script>${calc}${afba}${ascc}${affc}${asfc}${asfec}${cmp}${hist}${fx}
+<script src="${assets['main.js']}"></script>${calc}${afba}${ascc}${affc}${asfc}${asfec}${vinted}${cmp}${hist}${fx}
 <script src="${assets['waitlist.js']}"></script>
 <script src="${assets['events.js']}"></script>
 <script src="${assets['geo.js']}"></script>
@@ -845,7 +859,18 @@ function bodyLinkGate(route, body) {
    * /amazon-fee-calculator/ 13 → 14) instead of dropping a body link. The new page
    * itself is expected to render inside the default article cap, and
    * /amazon-seller-central-fee-calculator/ stays at 8 of 10 with its new link. */
-  const LINK_LIMIT_OVERRIDES = { '/ebay-fee-calculator/': 14, '/': 23, '/ebay-profit-calculator/': 11, '/compare/': 17, '/etsy-fee-calculator/': 14, '/paypal-fee-calculator/': 13, '/amazon-fee-calculator/': 14, '/tiktok-shop-fee-calculator/': 11, '/ebay-1099-k/': 11 };
+  /* strat-2026-12-23 (task build repair, change 3ce6efc7): the homepage lead-answer
+   * gains the /vinted-fee-calculator/ link ("Selling on Vinted? The vinted fee
+   * calculator…", one sentence after the H1) — the change acceptance requires a hub
+   * → new-page in-body link. The hub renders 24 distinct in-body links and tripped
+   * its 2026-12-22 budget of 23, so the budget is raised to match (23 → 24) instead
+   * of dropping a body link, same as every prior budget move above. The same
+   * interlink patch pushed /poshmark-fee-calculator/, /depop-fee-calculator/ and
+   * /grailed-fee-calculator/ to 11 distinct in-body links each (body + related
+   * cards) against the default article cap of 10; their budgets are raised to 11.
+   * /mercari-fee-calculator/ sits exactly at 10 and the new vinted page at 8 — no
+   * moves needed there. */
+  const LINK_LIMIT_OVERRIDES = { '/ebay-fee-calculator/': 14, '/': 24, '/ebay-profit-calculator/': 11, '/compare/': 17, '/etsy-fee-calculator/': 14, '/paypal-fee-calculator/': 13, '/amazon-fee-calculator/': 14, '/tiktok-shop-fee-calculator/': 11, '/ebay-1099-k/': 11, '/poshmark-fee-calculator/': 11, '/depop-fee-calculator/': 11, '/grailed-fee-calculator/': 11 };
   const limit = LINK_LIMIT_OVERRIDES[route] ?? ((route === '/' || route === '/compare/') ? 15 : 10);
   if (hrefs.length > limit) {
     console.error(`BUILD FAIL (R22b link gate): ${route} has ${hrefs.length} distinct in-body internal links (limit ${limit}): ${hrefs.join(' ')}`);
@@ -1030,6 +1055,7 @@ const LLMS_GROUPS = [
     ['/grailed-fee-calculator/', 'Grailed Fee Calculator'],
     ['/stockx-fee-calculator/', 'StockX Fee Calculator'],
     ['/goat-fee-calculator/', 'GOAT Fee Calculator'],
+    ['/vinted-fee-calculator/', 'Vinted Fee Calculator'],
     ['/amazon-fee-calculator/', 'Amazon Fee Calculator'],
     ['/amazon-fba-fee-calculator/', 'Amazon FBA Fee Calculator'],
     ['/amazon-seller-central-fee-calculator/', 'Amazon Seller Central Fee Calculator'],

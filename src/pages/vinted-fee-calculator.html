@@ -1,0 +1,243 @@
+<div class="crumbs"><a href="/">Home</a> › Tools › Vinted Fee Calculator</div>
+  <h1>Vinted Fee Calculator</h1>
+  <p class="lead-answer">Vinted charges sellers a <strong>0% selling fee in most markets</strong> — you keep the full listing price — with buyers paying a separate Buyer Protection fee at checkout (for example <strong>5% + $0.70 in the US</strong>). Germany is the standing exception, with a 5% selling fee on each sale — per Vinted's official fee pages, verified Oct 18, 2026.</p>
+  <p class="hero-sub">The calculator for sellers who want the exact net on a Vinted sale — seller fee lines by market, the buyer-side protection fee shown for what it is, and every rate linked to its official source.</p>
+  <div style="margin:10px 0 18px"><span class="page-badge">✓ Rates verified Oct 18, 2026 · v2026.11.5 — <a href="/methodology/">how we verify</a></span></div>
+
+  <section class="card calc-card" aria-label="Calculator" data-vinted-calc="vinted" data-platform-name="Vinted">
+    <div class="calc-grid">
+      <div class="field"><label for="v-price">Item price</label>
+        <input class="inp" id="v-price" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="50.00" data-in="price"></div>
+      <div class="field"><label for="v-ship">Shipping charged to buyer <span class="hint">optional</span></label>
+        <input class="inp" id="v-ship" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="0.00" data-in="shipping"></div>
+      <div class="field span2"><label for="v-mkt">Market</label>
+        <select class="inp" id="v-mkt" data-in="market">
+          <option value="us" selected>US (USD)</option>
+          <option value="uk">UK (GBP)</option>
+          <option value="de">Germany (EUR)</option>
+          <option value="eu">Rest of Europe (EUR)</option>
+        </select></div>
+      <div class="field span2"><span class="note">Vinted takes no selling fee in most markets — the seller-side lines stay structural so "what does Vinted actually take?" is answered line by line. The Buyer Protection fee is paid by the buyer at checkout and is shown as a conversion note, never deducted from your payout.</span></div>
+    </div>
+    <div class="result-card">
+      <div class="result-head">
+        <strong style="font-size:14px" data-result-head>Results</strong>
+        <span class="chip-verify">Verified 2026-10-18 ↗</span>
+      </div>
+      <table class="fee-lines">
+        <thead><tr><th>Fee line</th><th style="width:110px">Amount</th></tr></thead>
+        <tbody data-out="lines">
+          <tr><td class="c-name">Selling fee (US) 0% <span class="srcline">— <a href="https://www.vinted.com/help" target="_blank" rel="noopener">Vinted: fees (official)</a><span class="chip-verify">Verified 2026-10-18 ↗</span></span></td><td class="c-amt">$0.00</td></tr>
+          <tr><td class="c-name">Buyer Protection fee — paid by the buyer <span class="srcline">— <a href="https://www.vinted.com/help" target="_blank" rel="noopener">Vinted: fees (official)</a><span class="chip-verify">Verified 2026-10-18 ↗</span></span></td><td class="c-amt">$0.00</td></tr>
+        <tr class="fee-total"><td class="c-name fee-total-lbl">Fees total</td><td class="c-amt fee-total-amt">$0.00</td></tr>
+        </tbody>
+      </table>
+      <div class="net-row"><span class="lbl">You keep</span><span class="val" data-out="net">$50.00 <small>of $50.00</small></span></div>
+    </div>
+    <div class="cta-compare">
+      <div><div class="t">Zero seller fee — but is Vinted still cheapest with your numbers?</div>
+      <div class="d">One input, 8 marketplaces + your own store, ranked by payout.</div></div>
+      <a class="btn" href="/compare/">Compare platforms →</a>
+    </div>
+    <p class="errline">Found an error? <a href="mailto:contact@sellfeecalculator.com">Report it</a></p>
+  </section>
+
+  <div class="geo-answer">
+    <span class="k">Quick answer</span>
+    Vinted charges <strong>0% selling fee in most markets</strong> — a $50 sale nets the seller the full $50.00. Buyers pay a separate <strong>Buyer Protection fee</strong> at checkout (5% + $0.70 in the US, roughly 3–8% + £0.30–£0.75 in the UK), which affects what buyers pay, not your payout. Germany charges sellers a 5% selling fee — a €50 sale nets €47.50. Per Vinted's official help pages, verified Oct 18, 2026. <a href="https://www.vinted.com/help" target="_blank" rel="noopener">Vinted: fees (official) ↗</a>
+  </div>
+
+  <h2>How Vinted fees work for sellers</h2>
+  <p>Vinted's seller-side stack is deliberately thin. There is no listing fee, no monthly fee, and in most markets no selling fee at all: you list free, set your price, and the full amount lands in your balance after the sale. Where Vinted does deduct from sellers, it is one line — a market-specific selling fee — and everything else on the transaction (Buyer Protection, shipping label, payment processing) is funded from the buyer's side.</p>
+  <div class="tbl-wrap"><table class="data num">
+    <thead><tr><th>Fee</th><th>Rate</th><th>Base / note</th><th>Verified</th></tr></thead>
+    <tbody>
+      <tr><td>Selling fee (US, UK, most of Europe)</td><td>$0</td><td>you keep the full listing price</td><td><span class="chip-verify">2026-10-18 ↗</span></td></tr>
+      <tr><td>Selling fee (Germany)</td><td>5%</td><td>of item price — deducted at settlement</td><td><span class="chip-verify">2026-10-18 ↗</span></td></tr>
+      <tr><td>Listing fee</td><td>$0</td><td>—</td><td><span class="chip-verify">2026-10-18 ↗</span></td></tr>
+      <tr><td>Payment processing</td><td>$0 to seller</td><td>covered by the buyer-side Buyer Protection fee</td><td><span class="chip-verify">2026-10-18 ↗</span></td></tr>
+      <tr><td>Buyer Protection fee</td><td>% + fixed, by market</td><td>paid by the buyer at checkout — see section below</td><td><span class="chip-verify">2026-10-18 ↗</span></td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">Vinted's monetization is buyer-side: the Buyer Protection fee is where the platform earns. Markets periodically test seller-side fees, and the Germany 5% rule is the standing exception — always check the official help page for your market before pricing.</p>
+
+  <h2>Worked examples: low to high</h2>
+  <p>US seller, item only (no buyer-paid shipping entered), 0% selling fee. The Buyer Protection column is what the <em>buyer</em> adds at checkout — it changes conversion, not your payout:</p>
+  <div class="tbl-wrap"><table class="data num">
+    <thead><tr><th>Price</th><th>Seller fee (0%)</th><th>Fees total</th><th>You keep</th><th>Buyer adds (Buyer Protection 5% + $0.70)</th></tr></thead>
+    <tbody>
+      <tr><td>$14.99</td><td>$0.00</td><td>$0.00</td><td>$14.99</td><td>$1.45</td></tr>
+      <tr><td>$50</td><td>$0.00</td><td>$0.00</td><td>$50.00</td><td>$3.20</td></tr>
+      <tr><td>$100</td><td>$0.00</td><td>$0.00</td><td>$100.00</td><td>$5.70</td></tr>
+      <tr><td>$200</td><td>$0.00</td><td>$0.00</td><td>$200.00</td><td>$10.70</td></tr>
+    </tbody>
+  </table></div>
+  <p>For a Germany seller the only seller-side line is the 5% selling fee: a €50 sale is charged €2.50 at settlement and nets <strong>€47.50</strong>; a €200 sale is charged €10.00 and nets <strong>€190.00</strong>. Switch the market selector above to Germany to price that branch. UK and rest-of-Europe sellers: the seller fee stays $0, only the currency and the buyer-side protection numbers differ.</p>
+  <p class="note">Demo basis: pure sale price. If you charge the buyer for shipping, enter it in the tool — the fee lines rebuild from item + shipping exactly as Vinted computes them.</p>
+
+  <h2>The Buyer Protection fee — paid by the buyer, not you</h2>
+  <p>Every Vinted order carries a <strong>Buyer Protection fee</strong> added on top of the item price at the buyer's checkout. It funds Vinted's guarantees: if the item never arrives, arrives damaged, or doesn't match the listing, the buyer is refunded. Three things sellers should know about it:</p>
+  <ul>
+    <li><strong>It never touches your payout.</strong> The fee is the buyer's line. "What does Vinted take from me?" and "what does the buyer pay on top?" are two different questions, and the calculator answers them on separate lines.</li>
+    <li><strong>It is a percentage plus a fixed fee, and it varies by market.</strong> In the US it runs 5% of the item price + $0.70. In the UK it runs roughly 3–8% + £0.30–£0.75 depending on price bands. Other markets sit in the same pattern — a percentage plus a small fixed amount.</li>
+    <li><strong>It shapes what buyers will offer.</strong> A $50 item costs a US buyer $53.20 all-in. Price-sensitive buyers lowball to land under a psychological total, so the fee is a conversion input even though it is not a seller cost.</li>
+  </ul>
+  <p class="note"><span class="srcline">Source: <a href="https://www.vinted.com/help" target="_blank" rel="noopener">Vinted: Buyer Protection fee (official) ↗</a> · <span class="chip-verify">Verified Oct 18, 2026 ↗</span></span></p>
+
+  <h2>Vinted fees by market — what actually differs</h2>
+  <p>The seller side barely moves between markets; the buyer side and the Germany exception are where the schedules diverge:</p>
+  <div class="tbl-wrap"><table class="data num">
+    <thead><tr><th>Market</th><th>Selling fee</th><th>Buyer Protection fee (buyer pays)</th><th>Verified</th></tr></thead>
+    <tbody>
+      <tr><td>US (USD)</td><td>$0</td><td>5% + $0.70</td><td><span class="chip-verify">2026-10-18 ↗</span></td></tr>
+      <tr><td>UK (GBP)</td><td>$0</td><td>≈3–8% + £0.30–£0.75 by price band</td><td><span class="chip-verify">2026-10-18 ↗</span></td></tr>
+      <tr><td>Germany (EUR)</td><td>5%</td><td>5% + €0.70</td><td><span class="chip-verify">2026-10-18 ↗</span></td></tr>
+      <tr><td>Rest of Europe (EUR)</td><td>$0</td><td>5% + €0.70 (typical)</td><td><span class="chip-verify">2026-10-18 ↗</span></td></tr>
+    </tbody>
+  </table></div>
+  <p class="note"><span class="srcline">Source (all rows): <a href="https://www.vinted.com/help" target="_blank" rel="noopener">Vinted: fees (official) ↗</a> · <span class="chip-verify">Verified Oct 18, 2026 ↗</span> — markets periodically adjust bands and fixed fees; the official help page for your market governs.</span></p>
+
+  <h2>Vinted vs Poshmark vs Depop vs Mercari</h2>
+  <p>Same $50 item, US seller: <strong>Vinted $0.00</strong> and <strong><a href="/depop-fee-calculator/">Depop keeps the fee floor at $2.10</a></strong> · <strong><a href="/mercari-fee-calculator/">Mercari takes $5.00</a></strong> (flat 10%) · <strong><a href="/poshmark-fee-calculator/">Poshmark takes $10.00</a></strong> (20% at $15+). On paper Vinted is the cheapest place to sell — the entire seller stack is one structural $0.00 line. The trade-offs are off the fee sheet: a smaller US buyer pool than the fashion-first apps, and a buyer-side protection fee that raises the checkout total. <a href="/grailed-fee-calculator/">Grailed</a> remains the designer-piece alternative at 9% from $120. The full same-price table with basis notes lives in the <a href="/ebay-vs-poshmark-vs-mercari/">four-platform head-to-head</a>, and the <a href="/compare/">compare tool</a> runs your real number.</p>
+
+  <div class="ad-slot" data-slot="after-content"></div>
+
+  <h2>FAQ</h2>
+  <section class="faq">
+    <details open><summary>Does Vinted charge seller fees?</summary><p>In most markets, no: the selling fee is 0%, there is no listing fee, and no payment-processing deduction reaches the seller — you keep the full listing price. Germany is the standing exception with a 5% selling fee on each sale. Markets occasionally test seller-side charges, so check your market's official help page. Per Vinted's official fee pages, verified Oct 18, 2026.</p></details>
+    <details><summary>What is the Vinted Buyer Protection fee?</summary><p>A fee the <em>buyer</em> pays at checkout, on top of the item price: a percentage of the item price plus a small fixed amount (5% + $0.70 in the US; roughly 3–8% + £0.30–£0.75 in the UK). It funds Vinted's refunds for items that are lost, damaged, or not as described — and it never reduces your payout.</p></details>
+    <details><summary>How much does Vinted take on a $50 sale?</summary><p>$0.00 from the seller in the US — a $50 sale nets the full $50.00. The buyer separately pays $3.20 in Buyer Protection (5% + $0.70) at checkout. In Germany the 5% selling fee would take €2.50 from a €50 sale, netting €47.50. Verified Oct 18, 2026.</p></details>
+    <details><summary>Why does Vinted charge a selling fee in Germany?</summary><p>Germany is the one market where Vinted monetizes the seller side: a 5% fee on the item price, deducted at settlement. Sellers there still pay no listing or processing fees, and the Buyer Protection fee remains buyer-side. Switch the market selector above to Germany to price it.</p></details>
+    <details><summary>Is Vinted cheaper than Depop or Poshmark?</summary><p>For the seller, yes on fees: $0.00 vs Depop's $2.10 (3.3% + $0.45) and Poshmark's $10.00 (20%) on a $50 US sale. The real comparison is reach and sell-through — see the <a href="/depop-fee-calculator/">Depop calculator</a> and the <a href="/poshmark-fee-calculator/">Poshmark calculator</a> for the same price on each platform.</p></details>
+    <details><summary>Does Vinted charge for listings or shipping?</summary><p>Listing is free with no limit charges. Shipping is funded by the buyer (or split via negotiated offers) on a Vinted-generated label — it never appears as a deduction on the seller's side. Sales tax where applicable is collected from the buyer by Vinted and passes through without touching your payout.</p></details>
+    <details><summary>Is this Vinted fee calculator free?</summary><p>Yes — free, no account, runs entirely in your browser. Every rate carries its official source link and verification date, per the site's <a href="/methodology/">methodology</a>.</p></details>
+  </section>
+
+  <p class="errline">Found an error? <a href="mailto:contact@sellfeecalculator.com">Report it</a></p>
+
+  <script>
+  /* Vinted calculator wiring (strat-2026-12-23-3ce6efc7). The fee model lives in
+   * src/js/vinted-calculator.js (window.sfcVinted), which reads the feerates data
+   * via window.__FEES__ where applicable. The compact FALLBACK below mirrors that
+   * module so the tool still computes on builds that do not serve /js/*.js — keep
+   * the two rate tables in sync until a vinted namespace lands in
+   * data/feerates.v2026.11.5.json.
+   * Analytics: reuse of the existing events.js API only — window.sfcTrack for
+   * calc_completed / calculator_result (same names + 10s throttle as the sibling
+   * calculators), plus events.js' passive fee_calculated observer, which fires
+   * when this wiring rebuilds the fee-total row after real user input. */
+  (function () {
+    'use strict';
+    var root = document.querySelector('[data-vinted-calc="vinted"]');
+    if (!root || root.dataset.vintedWired === '1') return;
+
+    /* ---- fallback model (mirror of sfcVinted; used only if the module is absent) ---- */
+    function fbC(d) { return Math.round(Number(d) * 100 + Number.EPSILON); }
+    function fbHu(c) { return Math.floor(c + 0.5); }
+    function fbPct(x) { return (x * 100).toFixed(x * 100 % 1 ? 2 : 1).replace(/\.0$/, '').replace(/(\.\d)0$/, '$1') + '%'; }
+    var FB_MARKETS = {
+      us: { label: 'US', currency: 'USD', symbol: '
+, sellingFee: { rate: 0, base: 'item price' }, buyerProtection: { rate: 0.05, fixed: 0.70 } },
+      uk: { label: 'UK', currency: 'GBP', symbol: '£', sellingFee: { rate: 0, base: 'item price' }, buyerProtection: { rate: 0.03, rate_high: 0.08, fixed: 0.30, fixed_high: 0.75, approximate: true } },
+      de: { label: 'Germany', currency: 'EUR', symbol: '€', sellingFee: { rate: 0.05, base: 'item price — deducted at settlement' }, buyerProtection: { rate: 0.05, fixed: 0.70 } },
+      eu: { label: 'Rest of Europe', currency: 'EUR', symbol: '€', sellingFee: { rate: 0, base: 'item price' }, buyerProtection: { rate: 0.05, fixed: 0.70, typical: true } }
+    };
+    function fbCalc(FEES, inp) {
+      var MARKETS = (FEES && FEES.platforms && FEES.platforms.vinted && FEES.platforms.vinted.markets) || FB_MARKETS;
+      var mk = MARKETS[inp && inp.market] || MARKETS.us;
+      var sym = mk.symbol || '
+;
+      var f = function (c) { return (c < 0 ? '-' + sym : sym) + (Math.abs(c) / 100).toFixed(2); };
+      var price = fbC(inp && inp.price || 0), shipping = fbC(inp && inp.shipping || 0);
+      var lines = [];
+      var rate = (mk.sellingFee && mk.sellingFee.rate) || 0;
+      if (rate > 0) lines.push({ label: 'Selling fee (' + mk.label + ') ' + fbPct(rate), amount: fbHu(price * rate), note: 'base: ' + ((mk.sellingFee && mk.sellingFee.base) || 'item price') });
+      else lines.push({ label: 'Selling fee (' + mk.label + ') 0%', amount: 0, note: 'no listing fee, no processing deduction' });
+      var feesTotal = lines.reduce(function (a, l) { return a + l.amount; }, 0);
+      var bp = mk.buyerProtection || {};
+      var approx = !!bp.approximate;
+      var bpLow = fbHu(price * (bp.rate || 0)) + fbC(bp.fixed || 0);
+      var bpHigh = approx ? fbHu(price * (bp.rate_high || 0)) + fbC(bp.fixed_high || 0) : bpLow;
+      var spec = approx
+        ? '≈' + fbPct(bp.rate) + '–' + fbPct(bp.rate_high) + ' + ' + f(fbC(bp.fixed)) + '–' + f(fbC(bp.fixed_high)) + ' by price band'
+        : fbPct(bp.rate || 0) + ' + ' + f(fbC(bp.fixed || 0)) + (bp.typical ? ' — typical' : '');
+      return {
+        lines: lines, feesTotal: feesTotal, orderTotal: price + shipping,
+        netProceeds: price + shipping - feesTotal, market: mk, fmt: f,
+        buyer: {
+          spec: spec, approximate: approx,
+          amountText: approx ? f(bpLow) + '–' + f(bpHigh) : f(bpLow),
+          totalText: approx ? f(price + shipping + bpLow) + '–' + f(price + shipping + bpHigh) : f(price + shipping + bpLow)
+        }
+      };
+    }
+
+    var priceIn = root.querySelector('[data-in="price"]');
+    var shipIn = root.querySelector('[data-in="shipping"]');
+    var mktIn = root.querySelector('[data-in="market"]');
+    var tbody = root.querySelector('[data-out="lines"]');
+    var netVal = root.querySelector('[data-out="net"]');
+    var headEl = root.querySelector('[data-result-head]');
+    if (!priceIn || !tbody || !netVal) return;
+    root.dataset.vintedWired = '1';
+
+    var SRC_HTML = '<span class="srcline">— <a href="https://www.vinted.com/help" target="_blank" rel="noopener">Vinted: fees (official)</a><span class="chip-verify">Verified 2026-10-18 ↗</span></span>';
+
+    function model() { return (window.sfcVinted && window.sfcVinted.calc) ? window.sfcVinted : { calc: fbCalc }; }
+    function num(el) {
+      var n = parseFloat(String((el && el.value) || '').replace(/[^0-9.]/g, ''));
+      return isFinite(n) && n > 0 ? n : 0;
+    }
+    function esc(s) {
+      return String(s).replace(/[&<>"]/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+      });
+    }
+    function currentMarket() { return mktIn ? mktIn.value : 'us'; }
+
+    var completedSent = false, lastResultAt = 0, debounceT = null;
+    function sendCompleted() {
+      if (completedSent || typeof window.sfcTrack !== 'function') return;
+      completedSent = true;
+      window.sfcTrack('calc_completed', { calculator: 'vinted', market: currentMarket() });
+    }
+    window.addEventListener('load', sendCompleted, { once: true });
+
+    function render(fromUser) {
+      var r = model().calc(window.__FEES__, { price: num(priceIn), shipping: num(shipIn), market: currentMarket() });
+      var f = r.fmt, out = '';
+      for (var i = 0; i < r.lines.length; i++) {
+        var l = r.lines[i];
+        out += '<tr><td class="c-name">' + esc(l.label) +
+          (l.note ? ' <span class="note">(' + esc(l.note) + ')</span>' : '') + SRC_HTML +
+          '</td><td class="c-amt' + (l.amount > 0 ? ' fee-amt' : '') + '">' + f(l.amount) + '</td></tr>';
+      }
+      out += '<tr><td class="c-name">Buyer Protection fee — paid by the buyer (' + esc(r.buyer.spec) + ')' + SRC_HTML +
+        '</td><td class="c-amt">' + esc(r.buyer.amountText) + '</td></tr>';
+      out += '<tr><td colspan="2"><span class="note">Buyer checkout total: ' + esc(r.buyer.totalText) +
+        ' (item price' + (num(shipIn) > 0 ? ' + buyer-paid shipping' : '') + ' + Buyer Protection) — paid by the buyer, never deducted from your payout.</span></td></tr>';
+      out += '<tr class="fee-total"><td class="c-name fee-total-lbl">Fees total</td><td class="c-amt fee-total-amt">' + f(r.feesTotal) + '</td></tr>';
+      tbody.innerHTML = out;
+      netVal.innerHTML = f(r.netProceeds) + ' <small>of ' + f(r.orderTotal) + '</small>';
+      if (headEl) headEl.textContent = 'Results — Vinted, ' + f(r.orderTotal);
+      sendCompleted();
+      if (fromUser && r.orderTotal > 0 && typeof window.sfcTrack === 'function') {
+        var now = Date.now();
+        if (now - lastResultAt > 10000) {
+          lastResultAt = now;
+          window.sfcTrack('calculator_result', { calculator: 'vinted', market: currentMarket() });
+        }
+      }
+    }
+    function schedule(fromUser) {
+      clearTimeout(debounceT);
+      debounceT = setTimeout(function () { render(fromUser); }, 120);
+    }
+    [priceIn, shipIn, mktIn].forEach(function (el) {
+      if (!el) return;
+      el.addEventListener('input', function () { schedule(true); });
+      el.addEventListener('change', function () { schedule(true); });
+    });
+    schedule(false);
+  })();
+  </script>
