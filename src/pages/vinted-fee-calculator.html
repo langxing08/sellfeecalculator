@@ -4,7 +4,7 @@
   <p class="hero-sub">The calculator for sellers who want the exact net on a Vinted sale — seller fee lines by market, the buyer-side protection fee shown for what it is, and every rate linked to its official source.</p>
   <div style="margin:10px 0 18px"><span class="page-badge">✓ Rates verified Oct 18, 2026 · v2026.11.5 — <a href="/methodology/">how we verify</a></span></div>
 
-  <section class="card calc-card" aria-label="Calculator" data-calculator="vinted" data-platform-name="Vinted">
+  <section class="card calc-card" aria-label="Calculator" data-vinted-calc="vinted" data-platform-name="Vinted">
     <div class="calc-grid">
       <div class="field"><label for="v-price">Item price</label>
         <input class="inp" id="v-price" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="50.00" data-in="price"></div>
@@ -115,7 +115,6 @@
 
   <p class="errline">Found an error? <a href="mailto:contact@sellfeecalculator.com">Report it</a></p>
 
-  <script src="/js/vinted-calculator.js"></script>
   <script>
   /* Vinted calculator wiring (strat-2026-12-23-3ce6efc7). The fee model lives in
    * src/js/vinted-calculator.js (window.sfcVinted), which reads the feerates data
@@ -129,7 +128,7 @@
    * when this wiring rebuilds the fee-total row after real user input. */
   (function () {
     'use strict';
-    var root = document.querySelector('[data-calculator="vinted"]');
+    var root = document.querySelector('[data-vinted-calc="vinted"]');
     if (!root || root.dataset.vintedWired === '1') return;
 
     /* ---- fallback model (mirror of sfcVinted; used only if the module is absent) ---- */
