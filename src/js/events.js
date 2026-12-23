@@ -1,9 +1,13 @@
 /* events.js — the site's event record (Change 统计装到正式站 §2, owner-accounts.md "Events")
  * One helper, window.sfcTrack(name, props), POSTs every site event to
  * POST /api/_site/events (Worker → D1 shipsite_events) at the moment the event
- * happens — never as a batch on page load:
- *   page_view         — once per actual page view (the served page being viewed IS
- *                       that moment on a static site; this is how a visit is recorded)
+ * happens — never as a batch on page load. Payload is the kit's single shape
+ * {name, path, props, sid}: sid stays '' in aggregate mode (no identifiers, no
+ * browser storage) and first-party props carry the build-injected site version
+ * as site_version_id.
+ *   page_view         — once per actual view of the document (initial load,
+ *                       reload, internal navigation) and once per back/forward
+ *                       restore from the back/forward cache (pageshow persisted)
  *   fee_calculated    — a calculator rendered a fee result after real user input
  *                       (armed only after the first input/change/click, throttled to
  *                       one row per 10s so keystroke re-renders don't flood the table)
@@ -17,17 +21,35 @@
   var PROD_HOST = typeof window.__SFC_PROD_HOST__ === 'string' ? window.__SFC_PROD_HOST__ : '';
   if (!PROD_HOST || window.location.hostname !== PROD_HOST) return;
 
+  /* Build-injected site version (scripts/build.mjs → window.__SFC_VERSION__),
+   * passed through as props.site_version_id — never invented here; dropped when
+   * absent or not a short plain token. */
+  var SITE_VERSION = typeof window.__SFC_VERSION__ === 'string' &&
+    /^[A-Za-z0-9][A-Za-z0-9._-]{0,39}$/.test(window.__SFC_VERSION__) ? window.__SFC_VERSION__ : '';
+
+  /* UTM whitelist values are kept as short plain tokens only — never a raw URL,
+   * query string or visitor identifier. */
+  function shortToken(v) {
+    v = String(v == null ? '' : v).trim();
+    return /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/.test(v) ? v : '';
+  }
+
   function track(name, props) {
     try {
-      var payload = JSON.stringify({ name: name, path: window.location.pathname, props: props || null });
-      var p = window.fetch('/api/_site/events', {
+      var p = {};
+      if (props && typeof props === 'object') {
+        for (var k in props) if (Object.prototype.hasOwnProperty.call(props, k)) p[k] = props[k];
+      }
+      if (SITE_VERSION && !p.site_version_id) p.site_version_id = SITE_VERSION;
+      var payload = JSON.stringify({ name: name, path: window.location.pathname, props: p, sid: '' });
+      var req = window.fetch('/api/_site/events', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: payload,
         keepalive: true,
         credentials: 'omit'
       });
-      if (p && p.catch) p.catch(function () {});
+      if (req && req.catch) req.catch(function () {});
       /* Mirror every recorded event to Clarity (Change 统计装到正式站 §2,
        * owner-accounts.md "Events"): the owner opens Clarity's recordings of one
        * step from Studio's data view. Calls stay literal so Shipsite finds them
@@ -40,8 +62,57 @@
   }
   window.sfcTrack = track;
 
-  /* page_view — the visit itself */
-  track('page_view');
+  /* page_view — once per actual view of the document (task_2870b0b8de254dd5a16e:
+   * repair of the demonstrated loss of entrance). {entrance: true} only when the
+   * view OPENS a visit — the referrer is empty or another host and the navigation
+   * was not a reload — and the entrance names its source: the other site's
+   * hostname (never the full address) plus short utm_source/utm_medium/
+   * utm_campaign and the placement utm_content, each only when present.
+   * Nothing about the visit is kept in the browser (aggregate mode). */
+  function navigationType() {
+    try {
+      var nav = performance.getEntriesByType ? performance.getEntriesByType('navigation')[0] : null;
+      if (nav && nav.type) return nav.type;
+      if (performance.navigation && performance.navigation.type === 1) return 'reload';
+    } catch (e) { /* fall through */ }
+    return 'navigate';
+  }
+  function referrerHost() {
+    try {
+      if (!document.referrer) return '';
+      var h = new URL(document.referrer).hostname;
+      return h === window.location.hostname ? '' : h;
+    } catch (e) { return ''; }
+  }
+  function pageView(isEntrance) {
+    var props = {};
+    if (isEntrance) {
+      props.entrance = true;
+      var rh = referrerHost();
+      if (rh) props.referrer = rh;
+      try {
+        var q = new URLSearchParams(window.location.search);
+        ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content'].forEach(function (k) {
+          var v = shortToken(q.get(k));
+          if (v) props[k] = v;
+        });
+      } catch (e) { /* utm parsing must never break the page */ }
+    }
+    track('page_view', props);
+  }
+  var entrance = navigationType() !== 'reload';
+  if (entrance && document.referrer) {
+    try { entrance = new URL(document.referrer).hostname !== window.location.hostname; }
+    catch (e) { /* unparseable referrer counts as a direct landing */ }
+  }
+  pageView(entrance);
+
+  /* Back/forward restores served from the back/forward cache do not re-run this
+   * script — exactly one page_view per restored view, and never an entrance:
+   * the visit already landed when this document first loaded. */
+  window.addEventListener('pageshow', function (e) {
+    if (e.persisted) pageView(false);
+  });
 
   /* fee_calculated — a result table received its fee rows after the user acted */
   var userActed = false;
