@@ -114,3 +114,131 @@
   </section>
 
   <p class="errline">Found an error? <a href="mailto:contact@sellfeecalculator.com">Report it</a></p>
+
+  <script src="/js/vinted-calculator.js"></script>
+  <script>
+  /* Vinted calculator wiring (strat-2026-12-23-3ce6efc7). The fee model lives in
+   * src/js/vinted-calculator.js (window.sfcVinted), which reads the feerates data
+   * via window.__FEES__ where applicable. The compact FALLBACK below mirrors that
+   * module so the tool still computes on builds that do not serve /js/*.js — keep
+   * the two rate tables in sync until a vinted namespace lands in
+   * data/feerates.v2026.11.5.json.
+   * Analytics: reuse of the existing events.js API only — window.sfcTrack for
+   * calc_completed / calculator_result (same names + 10s throttle as the sibling
+   * calculators), plus events.js' passive fee_calculated observer, which fires
+   * when this wiring rebuilds the fee-total row after real user input. */
+  (function () {
+    'use strict';
+    var root = document.querySelector('[data-calculator="vinted"]');
+    if (!root || root.dataset.vintedWired === '1') return;
+
+    /* ---- fallback model (mirror of sfcVinted; used only if the module is absent) ---- */
+    function fbC(d) { return Math.round(Number(d) * 100 + Number.EPSILON); }
+    function fbHu(c) { return Math.floor(c + 0.5); }
+    function fbPct(x) { return (x * 100).toFixed(x * 100 % 1 ? 2 : 1).replace(/\.0$/, '').replace(/(\.\d)0$/, '$1') + '%'; }
+    var FB_MARKETS = {
+      us: { label: 'US', currency: 'USD', symbol: '
+, sellingFee: { rate: 0, base: 'item price' }, buyerProtection: { rate: 0.05, fixed: 0.70 } },
+      uk: { label: 'UK', currency: 'GBP', symbol: '£', sellingFee: { rate: 0, base: 'item price' }, buyerProtection: { rate: 0.03, rate_high: 0.08, fixed: 0.30, fixed_high: 0.75, approximate: true } },
+      de: { label: 'Germany', currency: 'EUR', symbol: '€', sellingFee: { rate: 0.05, base: 'item price — deducted at settlement' }, buyerProtection: { rate: 0.05, fixed: 0.70 } },
+      eu: { label: 'Rest of Europe', currency: 'EUR', symbol: '€', sellingFee: { rate: 0, base: 'item price' }, buyerProtection: { rate: 0.05, fixed: 0.70, typical: true } }
+    };
+    function fbCalc(FEES, inp) {
+      var MARKETS = (FEES && FEES.platforms && FEES.platforms.vinted && FEES.platforms.vinted.markets) || FB_MARKETS;
+      var mk = MARKETS[inp && inp.market] || MARKETS.us;
+      var sym = mk.symbol || '
+;
+      var f = function (c) { return (c < 0 ? '-' + sym : sym) + (Math.abs(c) / 100).toFixed(2); };
+      var price = fbC(inp && inp.price || 0), shipping = fbC(inp && inp.shipping || 0);
+      var lines = [];
+      var rate = (mk.sellingFee && mk.sellingFee.rate) || 0;
+      if (rate > 0) lines.push({ label: 'Selling fee (' + mk.label + ') ' + fbPct(rate), amount: fbHu(price * rate), note: 'base: ' + ((mk.sellingFee && mk.sellingFee.base) || 'item price') });
+      else lines.push({ label: 'Selling fee (' + mk.label + ') 0%', amount: 0, note: 'no listing fee, no processing deduction' });
+      var feesTotal = lines.reduce(function (a, l) { return a + l.amount; }, 0);
+      var bp = mk.buyerProtection || {};
+      var approx = !!bp.approximate;
+      var bpLow = fbHu(price * (bp.rate || 0)) + fbC(bp.fixed || 0);
+      var bpHigh = approx ? fbHu(price * (bp.rate_high || 0)) + fbC(bp.fixed_high || 0) : bpLow;
+      var spec = approx
+        ? '≈' + fbPct(bp.rate) + '–' + fbPct(bp.rate_high) + ' + ' + f(fbC(bp.fixed)) + '–' + f(fbC(bp.fixed_high)) + ' by price band'
+        : fbPct(bp.rate || 0) + ' + ' + f(fbC(bp.fixed || 0)) + (bp.typical ? ' — typical' : '');
+      return {
+        lines: lines, feesTotal: feesTotal, orderTotal: price + shipping,
+        netProceeds: price + shipping - feesTotal, market: mk, fmt: f,
+        buyer: {
+          spec: spec, approximate: approx,
+          amountText: approx ? f(bpLow) + '–' + f(bpHigh) : f(bpLow),
+          totalText: approx ? f(price + shipping + bpLow) + '–' + f(price + shipping + bpHigh) : f(price + shipping + bpLow)
+        }
+      };
+    }
+
+    var priceIn = root.querySelector('[data-in="price"]');
+    var shipIn = root.querySelector('[data-in="shipping"]');
+    var mktIn = root.querySelector('[data-in="market"]');
+    var tbody = root.querySelector('[data-out="lines"]');
+    var netVal = root.querySelector('[data-out="net"]');
+    var headEl = root.querySelector('[data-result-head]');
+    if (!priceIn || !tbody || !netVal) return;
+    root.dataset.vintedWired = '1';
+
+    var SRC_HTML = '<span class="srcline">— <a href="https://www.vinted.com/help" target="_blank" rel="noopener">Vinted: fees (official)</a><span class="chip-verify">Verified 2026-10-18 ↗</span></span>';
+
+    function model() { return (window.sfcVinted && window.sfcVinted.calc) ? window.sfcVinted : { calc: fbCalc }; }
+    function num(el) {
+      var n = parseFloat(String((el && el.value) || '').replace(/[^0-9.]/g, ''));
+      return isFinite(n) && n > 0 ? n : 0;
+    }
+    function esc(s) {
+      return String(s).replace(/[&<>"]/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+      });
+    }
+    function currentMarket() { return mktIn ? mktIn.value : 'us'; }
+
+    var completedSent = false, lastResultAt = 0, debounceT = null;
+    function sendCompleted() {
+      if (completedSent || typeof window.sfcTrack !== 'function') return;
+      completedSent = true;
+      window.sfcTrack('calc_completed', { calculator: 'vinted', market: currentMarket() });
+    }
+    window.addEventListener('load', sendCompleted, { once: true });
+
+    function render(fromUser) {
+      var r = model().calc(window.__FEES__, { price: num(priceIn), shipping: num(shipIn), market: currentMarket() });
+      var f = r.fmt, out = '';
+      for (var i = 0; i < r.lines.length; i++) {
+        var l = r.lines[i];
+        out += '<tr><td class="c-name">' + esc(l.label) +
+          (l.note ? ' <span class="note">(' + esc(l.note) + ')</span>' : '') + SRC_HTML +
+          '</td><td class="c-amt' + (l.amount > 0 ? ' fee-amt' : '') + '">' + f(l.amount) + '</td></tr>';
+      }
+      out += '<tr><td class="c-name">Buyer Protection fee — paid by the buyer (' + esc(r.buyer.spec) + ')' + SRC_HTML +
+        '</td><td class="c-amt">' + esc(r.buyer.amountText) + '</td></tr>';
+      out += '<tr><td colspan="2"><span class="note">Buyer checkout total: ' + esc(r.buyer.totalText) +
+        ' (item price' + (num(shipIn) > 0 ? ' + buyer-paid shipping' : '') + ' + Buyer Protection) — paid by the buyer, never deducted from your payout.</span></td></tr>';
+      out += '<tr class="fee-total"><td class="c-name fee-total-lbl">Fees total</td><td class="c-amt fee-total-amt">' + f(r.feesTotal) + '</td></tr>';
+      tbody.innerHTML = out;
+      netVal.innerHTML = f(r.netProceeds) + ' <small>of ' + f(r.orderTotal) + '</small>';
+      if (headEl) headEl.textContent = 'Results — Vinted, ' + f(r.orderTotal);
+      sendCompleted();
+      if (fromUser && r.orderTotal > 0 && typeof window.sfcTrack === 'function') {
+        var now = Date.now();
+        if (now - lastResultAt > 10000) {
+          lastResultAt = now;
+          window.sfcTrack('calculator_result', { calculator: 'vinted', market: currentMarket() });
+        }
+      }
+    }
+    function schedule(fromUser) {
+      clearTimeout(debounceT);
+      debounceT = setTimeout(function () { render(fromUser); }, 120);
+    }
+    [priceIn, shipIn, mktIn].forEach(function (el) {
+      if (!el) return;
+      el.addEventListener('input', function () { schedule(true); });
+      el.addEventListener('change', function () { schedule(true); });
+    });
+    schedule(false);
+  })();
+  </script>
