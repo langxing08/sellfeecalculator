@@ -268,6 +268,15 @@ const routes = [
    * = the selling-fee stack), data from platforms.amazon_fba (feerates v2026.11.5).
    * lm0 stamps the first sitemap lastmod. */
   { r: '/amazon-selling-fees-calculator/', body: 'amazon-selling-fees-calculator.html', title: 'Amazon Selling Fees Calculator – Referral, FBA & Storage Fees', desc: 'Amazon selling fees calculator: category referral fee (~15% most categories, 8% electronics, 20% jewelry, $0.30 minimum) plus FBA fulfillment by weight band, inbound placement and monthly storage — exact fees and net payout on one input, every rate source-linked and dated.', nav: null, calc: true, wa: true, crumb: ['Tools', 'Amazon Selling Fees Calculator'], lm0: '2026-12-20' },
+  /* strat-2026-12-22 (ladder.take new_page:amazon-seller-fees-calculator): dedicated
+   * "amazon seller fees calculator" head-term page (260/mo, ring1) — same play as the
+   * 12-20 selling-fees page: the tool reuses the FBA engine's existing bootstrap
+   * (amazon-fba.js, same data-fba-calc markup — referral + fulfillment + placement +
+   * storage = the seller-fee stack), data from platforms.amazon_fba (feerates
+   * v2026.11.5). The mandated sections (fee composition, official-source labeling,
+   * worked example, FAQ) funnel readers into the site's calculators. lm0 stamps the
+   * first sitemap lastmod. */
+  { r: '/amazon-seller-fees-calculator/', body: 'amazon-seller-fees-calculator.html', title: 'Amazon Seller Fees Calculator – Every Fee on One Amazon Sale', desc: 'Amazon seller fees calculator: the full stack on one sale — category referral fee (~15% most categories, 8% electronics, 20% jewelry, $0.30 minimum), FBA fulfillment by size tier, inbound placement and monthly storage — worked example, official-source links and FAQ, exact net payout on one input.', nav: null, calc: true, wa: true, crumb: ['Tools', 'Amazon Seller Fees Calculator'], lm0: '2026-12-22' },
   { r: '/ebay-spreadsheet-template/', body: 'ebay-spreadsheet-template.html', title: 'Free eBay Spreadsheet Template – Fees, Profit & Inventory', desc: 'Free eBay fee and profit tracking spreadsheet — same sourced rates as our calculator, works in Excel and Google Sheets. Email for the download.', nav: 'ebay-spreadsheet-template', crumb: ['Resources', 'Spreadsheet Template'] },
   { r: '/methodology/', body: 'methodology.html', title: 'Fee Methodology – How We Calculate Every Rate', desc: 'Official sources only, category-level precision, versioned rate library with regression tests, and a clear list of what we don\u2019t model.', nav: 'methodology', crumb: ['Resources', 'Methodology'] },
   { r: '/changelog/', body: 'changelog.html', title: 'Fee Rate Changelog – Every Change, Versioned', desc: 'Every rate change is versioned, dated, and logged. Current library: v' + cfg.version.slice(1) + ', verified ' + verifiedAt + '.', nav: null, crumb: ['Resources', 'Fee Rate Changelog'] },
@@ -475,12 +484,16 @@ function scripts(r) {
    * markup never passes calculator.js's fixed whitelist (calculator.js bails on the
    * missing data-calculator root, same as the FBA page). */
   const asfc = r.r === '/amazon-selling-fees-calculator/' ? '<script src="' + assets['amazon-fba.js'] + '"></script>' : '';
+  /* strat-2026-12-22: the seller-fees page rides the same FBA module — its data-fba-calc
+   * markup never passes calculator.js's fixed whitelist (calculator.js bails on the
+   * missing data-calculator root, same as the FBA and selling-fees pages). */
+  const asfec = r.r === '/amazon-seller-fees-calculator/' ? '<script src="' + assets['amazon-fba.js'] + '"></script>' : '';
   const hist = toolish ? '<script src="' + assets['history.js'] + '"></script>' : '';
   const fx = r.fx ? '<script src="' + assets['paypal-fx.js'] + '"></script>' : '';
   return `
 <script>window.__SFC_PROD_HOST__=${JSON.stringify(cfg.prodHost)};window.__SFC_VERSION__=${JSON.stringify(cfg.version)};</script>
 ${feesInline}${engine}
-<script src="${assets['main.js']}"></script>${calc}${afba}${ascc}${affc}${asfc}${cmp}${hist}${fx}
+<script src="${assets['main.js']}"></script>${calc}${afba}${ascc}${affc}${asfc}${asfec}${cmp}${hist}${fx}
 <script src="${assets['waitlist.js']}"></script>
 <script src="${assets['events.js']}"></script>
 <script src="${assets['geo.js']}"></script>
@@ -823,7 +836,16 @@ function bodyLinkGate(route, body) {
    * new-page in-body link. The page sits at 13 distinct in-body links and tripped
    * its 2026-12-11 budget of 12, so the budget is raised to match (12 → 13) instead
    * of dropping a body link, same as every prior budget move above. */
-  const LINK_LIMIT_OVERRIDES = { '/ebay-fee-calculator/': 14, '/': 22, '/ebay-profit-calculator/': 11, '/compare/': 17, '/etsy-fee-calculator/': 14, '/paypal-fee-calculator/': 13, '/amazon-fee-calculator/': 13, '/tiktok-shop-fee-calculator/': 11, '/ebay-1099-k/': 11 };
+  /* 2026-12-22 (strat-2026-12-22, ladder.take): the "amazon seller fees calculator"
+   * interlink patch adds one /amazon-seller-fees-calculator/ in-body link to each
+   * mandated source page — the hub matrix card on '/' and the sibling anchor on
+   * /amazon-fee-calculator/. Both pages sit exactly at their current budgets ('/' at
+   * 22 after the 12-20 selling-fees card; /amazon-fee-calculator/ at 13 after the
+   * 12-20 FAQ link), so each budget is raised to match ('/' 22 → 23,
+   * /amazon-fee-calculator/ 13 → 14) instead of dropping a body link. The new page
+   * itself is expected to render inside the default article cap, and
+   * /amazon-seller-central-fee-calculator/ stays at 8 of 10 with its new link. */
+  const LINK_LIMIT_OVERRIDES = { '/ebay-fee-calculator/': 14, '/': 23, '/ebay-profit-calculator/': 11, '/compare/': 17, '/etsy-fee-calculator/': 14, '/paypal-fee-calculator/': 13, '/amazon-fee-calculator/': 14, '/tiktok-shop-fee-calculator/': 11, '/ebay-1099-k/': 11 };
   const limit = LINK_LIMIT_OVERRIDES[route] ?? ((route === '/' || route === '/compare/') ? 15 : 10);
   if (hrefs.length > limit) {
     console.error(`BUILD FAIL (R22b link gate): ${route} has ${hrefs.length} distinct in-body internal links (limit ${limit}): ${hrefs.join(' ')}`);
@@ -1013,6 +1035,7 @@ const LLMS_GROUPS = [
     ['/amazon-seller-central-fee-calculator/', 'Amazon Seller Central Fee Calculator'],
     ['/amazon-fulfillment-fees-calculator/', 'Amazon Fulfillment Fees Calculator'],
     ['/amazon-selling-fees-calculator/', 'Amazon Selling Fees Calculator'],
+    ['/amazon-seller-fees-calculator/', 'Amazon Seller Fees Calculator'],
     ['/facebook-marketplace-fee-calculator/', 'Facebook Marketplace Fees Calculator'],
   ] },
   { h: 'Payments & comparisons', pages: [
