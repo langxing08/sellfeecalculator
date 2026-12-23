@@ -177,27 +177,91 @@ async function handleWaitlist(request, env) {
 // POST /api/_site/events — the site's event record (Change 统计装到正式站 §2,
 // owner-accounts.md "Events"): one row per reported event in shipsite_events
 // (id 'evt_' + 16 hex, name, path, props JSON, occurred_at ISO — the moment it happened).
+// DNT / Sec-GPC / a declined consent header → 204, nothing stored. Props are reduced
+// to the whitelisted short labels below before the INSERT — never a raw URL, a query
+// string, an identifier (sid / attempt_id / checkout reference) or free text;
+// site_version_id survives so reads can still filter on it. Server-only funnel names
+// (checkout_* / purchase / refund / paid_task) are refused with 400 and store nothing:
+// only Worker code writes those rows, with 'evs_' ids.
+const EVENT_PROP_WHITELIST = new Set([
+  'entrance', 'returning',                                   // page_view visit flags
+  'referrer',                                                // referrer hostname only — never the URL
+  'utm_source', 'utm_medium', 'utm_campaign', 'utm_content', // short placement labels
+  'site_version_id',                                         // kit build version, kept for read filtering
+  'probe',                                                   // 1 — automated check events, never counted
+  'retry',                                                   // later task_start after a failure
+  'reason',                                                  // short site code (too_large, wait, …)
+  'feature',                                                 // waitlist feature tag
+  'moment', 'offer_id', 'variant',                           // selling-funnel short tags
+]);
+// A kept string must be short and plain: no scheme, '/', '?', '&' or '@', so a raw
+// URL or a query string can never be stored as a label.
+const PLAIN_LABEL_RE = /^[A-Za-z0-9][A-Za-z0-9.:_-]{0,63}$/;
+const SERVER_ONLY_EVENT_NAMES = new Set([
+  'checkout_started', 'checkout_completed', 'checkout_error', 'checkout_expired',
+  'payment_failed', 'purchase', 'refund', 'paid_task',
+]);
+
+function sanitizeEventProps(raw) {
+  const clean = {};
+  for (const key of Object.keys(raw)) {
+    if (!EVENT_PROP_WHITELIST.has(key)) continue;
+    const v = raw[key];
+    if (typeof v === 'boolean') { clean[key] = v; continue; }
+    if (typeof v === 'number' && Number.isFinite(v) && v >= 0 && v < 1e9) { clean[key] = v; continue; }
+    if (typeof v === 'string') {
+      const s = v.trim();
+      if (PLAIN_LABEL_RE.test(s)) clean[key] = s;
+    }
+  }
+  return clean;
+}
+
 async function handleSiteEvent(request, env) {
+  // DNT / GPC / declined consent: acknowledge without recording — 204, no write.
+  const dnt = (request.headers.get('DNT') || '').trim();
+  const gpc = (request.headers.get('Sec-GPC') || '').trim();
+  const consent = (request.headers.get('X-Shipsite-Consent') || '').trim().toLowerCase();
+  if (dnt === '1' || gpc === '1' ||
+      (consent && ['denied', 'false', '0', 'none', 'declined'].includes(consent))) {
+    return new Response(null, { status: 204 });
+  }
+
   const len = parseInt(request.headers.get('Content-Length') || '0', 10);
   if (len > MAX_EVENT_BODY) return j({ ok: false, error: 'invalid_payload' }, 400);
 
   let body;
   try { body = await request.json(); } catch { return j({ ok: false, error: 'invalid_payload' }, 400); }
-  if (!body || typeof body !== 'object' || JSON.stringify(body).length > MAX_EVENT_BODY) {
+  if (!body || typeof body !== 'object' || Array.isArray(body) || JSON.stringify(body).length > MAX_EVENT_BODY) {
     return j({ ok: false, error: 'invalid_payload' }, 400);
   }
 
-  const name = String(body.name || '').trim();
-  if (!/^[a-z0-9_]{1,64}$/i.test(name)) return j({ ok: false, error: 'invalid_name' }, 400);
+  // The kit sends {name, path, props, sid} (`type` accepted as the same label);
+  // sid keeps the shape compatible but is never retained — aggregate mode keeps
+  // no visit ids, attempt ids or checkout references.
+  const name = String(body.name != null ? body.name : (body.type != null ? body.type : '')).trim().toLowerCase();
+  if (!/^[a-z][a-z0-9_]{1,39}$/.test(name)) return j({ ok: false, error: 'invalid_name' }, 400);
+  if (SERVER_ONLY_EVENT_NAMES.has(name)) return j({ ok: false, error: 'event_name_forbidden' }, 400);
 
-  let path = String(body.path || '/').trim() || '/';
-  if (!path.startsWith('/')) path = '/' + path;
-  if (path.length > 512) path = path.slice(0, 512);
+  // Path only: strip any origin, query string or fragment the sender attached.
+  let p = String(body.path || '').trim() || '/';
+  const abs = p.match(/^https?:\/\/[^/]+(\/.*)$/i);
+  if (abs) p = abs[1];
+  if (!p.startsWith('/')) p = '/' + p;
+  p = p.split(/[?#]/)[0];
+  if (p.length > 512) p = p.slice(0, 512);
+  const path = p;
 
+  // Persist ONLY whitelisted short-label props; unknown keys, identifiers and
+  // free text are dropped before the row is stored.
   let props = null;
   if (body.props && typeof body.props === 'object' && !Array.isArray(body.props)) {
-    const s = JSON.stringify(body.props);
-    if (s.length <= 2048) props = s;
+    const clean = sanitizeEventProps(body.props);
+    // Automated checks are marked probe:1 even on production (never counted).
+    if (request.headers.get('x-shipsite-probe') || request.headers.get('x-shipsite-qa-visit')) {
+      clean.probe = 1;
+    }
+    if (Object.keys(clean).length > 0) props = JSON.stringify(clean);
   }
 
   const bytes = crypto.getRandomValues(new Uint8Array(8)); // 8 bytes → 16 hex chars
