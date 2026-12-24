@@ -31,6 +31,22 @@
       "hub": "/amazon-fee-calculator/",
       "siblings": ["/amazon-fba-fee-calculator/"],
       "lm0": "2026-12-11"
+    },
+    {
+      "route": "/seller-fee-calculator/",
+      "body": "seller-fee-calculator.html",
+      "title": "Seller Fee Calculator – eBay, Etsy, Poshmark & Mercari Fees on One Order",
+      "desc": "Cross-platform seller fee calculator guide: eBay, Etsy, Poshmark and Mercari rates side by side on the same $100 order — every rate linked to its official fee page with the date we verified it.",
+      "role": "guide",
+      "keyword": "seller fee calculator",
+      "nav": null,
+      "calc": false,
+      "wa": false,
+      "article": true,
+      "crumb": ["Guides", "Seller Fee Calculator"],
+      "hub": "/compare/",
+      "siblings": ["/ebay-fee-calculator/", "/etsy-fee-calculator/", "/poshmark-fee-calculator/", "/mercari-fee-calculator/"],
+      "lm0": "2026-12-24"
     }
   ]
 }
