@@ -1,0 +1,118 @@
+<div class="crumbs"><a href="/">Home</a> › Tools › Payment Processing Fee Calculator</div>
+  <h1>Payment Processing Fee Calculator</h1>
+  <p class="lead-answer">A payment processing fee is <strong>(amount × percentage rate) + fixed fee</strong> — at the common 2.9% + $0.30, a $100 payment costs $3.20 to process and you keep $96.80. Enter your processor's exact numbers below; every line is computed in integer cents.</p>
+  <p class="hero-sub">This page doesn't sell you a rate — it prices yours. Type any amount, any percentage and any fixed fee, and the cents-exact engine behind our marketplace calculators shows the fee line by line and what actually lands in your account.</p>
+  <div style="margin:10px 0 18px"><span class="page-badge">✓ Percent + fixed fee engine — the rates are your inputs · <a href="/methodology/">how we verify</a></span></div>
+
+  <!-- strat-2026-12-24-b7b69a10: generic percent + fixed fee processing calculator
+       (feature page, P33, target keyword "payment processing fee calculator").
+       Dedicated bootstrap payment-processing-calculator.js owns this wiring — the
+       data-ppcalc root never passes calculator.js's data-calculator whitelist
+       (calculator.js bails on the missing root, same pattern as the Vinted and FBA
+       pages). Inputs (amount, percentage rate, fixed fee) sit above; the answer card
+       sits below the tool; all three inputs are real, editable examples. -->
+  <section class="card calc-card" aria-label="Calculator" data-ppcalc>
+    <p class="small" style="margin:0 0 12px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:var(--ink-3)">Inputs — all three fields are editable</p>
+    <div class="calc-grid">
+      <div class="field"><label for="ppc-amt">Payment amount received</label>
+        <input class="inp" id="ppc-amt" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="100.00" data-ppc-amount></div>
+      <div class="field"><label for="ppc-rate">Percentage rate <span class="hint">% — enter 2.9 for 2.9%</span></label>
+        <input class="inp" id="ppc-rate" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="2.9" data-ppc-rate></div>
+      <div class="field"><label for="ppc-fixed">Fixed fee per transaction <span class="hint">$</span></label>
+        <input class="inp" id="ppc-fixed" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="0.30" data-ppc-fixed></div>
+    </div>
+
+    <div class="result-card">
+      <div class="result-head">
+        <strong style="font-size:14px">Results — your fee, line by line</strong>
+        <span class="chip-verify">exact cents math</span>
+      </div>
+      <table class="fee-lines">
+        <thead><tr><th>Fee line</th><th style="width:110px">Amount</th></tr></thead>
+        <tbody>
+          <tr><td class="c-name"><span data-ppc-rate-label>2.9%</span> of the payment amount <span class="hint">— your percentage input</span></td><td class="c-amt fee-amt" data-ppc-percent-out>−$2.90</td></tr>
+          <tr><td class="c-name">Fixed fee per transaction <span class="hint">— your fixed input</span></td><td class="c-amt fee-amt" data-ppc-fixed-out>−$0.30</td></tr>
+          <tr class="fee-total"><td class="c-name fee-total-lbl">Processing fee total</td><td class="c-amt fee-total-amt" data-ppc-fee-out>−$3.20</td></tr>
+        </tbody>
+      </table>
+      <p class="note" data-ppc-warn style="display:none; margin:10px 18px 0">The fee exceeds the payment amount at these rates — this transaction loses money. Check the fixed fee.</p>
+      <div class="net-row"><span class="lbl">You keep</span><span class="val"><span data-ppc-net-out>$96.80</span> <small>of <span data-ppc-amt-out>$100.00</span></small></span></div>
+    </div>
+    <p class="note" style="margin:12px 0 0">Example defaults: 2.9% + $0.30 — the percent-plus-fixed structure most US processors quote. Replace the two rate fields with your processor's published numbers; the tool asserts no rates of its own.</p>
+  </section>
+
+  <div class="geo-answer">
+    <span class="k">Quick answer</span>
+    Processing fee = (amount × percentage rate) + fixed fee. At 2.9% + $0.30 a $100 payment costs $3.20 and you keep $96.80; at PayPal commercial checkout's verified 3.49% + $0.49 it costs $3.98 and you keep $96.02 — per PayPal's official US fee page, verified Oct 18, 2026. <a href="https://www.paypal.com/us/webapps/mpp/paypal-fees" target="_blank" rel="noopener">PayPal: fees (official) ↗</a>
+  </div>
+
+  <h2>How the processing fee math works</h2>
+  <p>Two numbers price almost every card and wallet transaction: a <strong>percentage</strong> of the payment and a <strong>fixed fee</strong> per transaction. The fee is <span class="num">amount × rate + fixed</span>, and your net payout is the amount minus that fee. The tool above runs the site's standard integer-cents rule: the percentage line is rounded half-up to the cent on its own, the fixed fee is added as-is, and what remains is yours. On a $25 payment at 2.9% + $0.30 that's $0.73 (25 × 2.9% rounds up from $0.725) plus $0.30 — $1.03 in fees, $23.97 kept.</p>
+  <p>The fixed fee is a toll booth: authorization and card-network costs are roughly flat per transaction, so processors recover a slice of them no matter how small the ticket. That is why small payments hurt — on a $5 sale the $0.30 alone is 6% of the payment before the percentage even starts.</p>
+
+  <h2>The same payment at 2.9% + $0.30, sized</h2>
+  <p>The tool's defaults, computed with the same integer-cents rule at six ticket sizes:</p>
+  <div class="tbl-wrap"><table class="data num">
+    <thead><tr><th>Payment</th><th>2.9% line</th><th>Fixed fee</th><th>Fee total</th><th>You keep</th></tr></thead>
+    <tbody>
+      <tr><td>$10</td><td>$0.29</td><td>$0.30</td><td>$0.59</td><td>$9.41</td></tr>
+      <tr><td>$25</td><td>$0.73</td><td>$0.30</td><td>$1.03</td><td>$23.97</td></tr>
+      <tr><td>$50</td><td>$1.45</td><td>$0.30</td><td>$1.75</td><td>$48.25</td></tr>
+      <tr><td>$100</td><td>$2.90</td><td>$0.30</td><td>$3.20</td><td>$96.80</td></tr>
+      <tr><td>$500</td><td>$14.50</td><td>$0.30</td><td>$14.80</td><td>$485.20</td></tr>
+      <tr><td>$1,000</td><td>$29.00</td><td>$0.30</td><td>$29.30</td><td>$970.70</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note"><span class="srcline">Computed by this page's engine — the percentage and fixed fee are the editable inputs above, not published rates.</span></p>
+
+  <h2>Percent + fixed vs percent-only: where the lines cross</h2>
+  <p>Some pricing drops the fixed fee and charges a slightly higher percentage — PayPal's US goods &amp; services rate, 2.99% with no fixed fee, is exactly that shape. Against a 2.9% + $0.30 plan the two curves intersect where the $0.30 toll equals the 0.09-point rate gap: <strong>$333.33</strong>. Below that ticket size the no-fixed rate is cheaper; above it the lower percentage wins.</p>
+  <div class="tbl-wrap"><table class="data num">
+    <thead><tr><th>Payment</th><th>2.9% + $0.30</th><th>2.99% no fixed</th><th>Cheaper plan</th></tr></thead>
+    <tbody>
+      <tr><td>$100</td><td>$3.20 (keep $96.80)</td><td>$2.99 (keep $97.01)</td><td>percent-only, by $0.21</td></tr>
+      <tr><td>$333.33</td><td>$9.97 (keep $323.36)</td><td>$9.97 (keep $323.36)</td><td>dead tie</td></tr>
+      <tr><td>$500</td><td>$14.80 (keep $485.20)</td><td>$14.95 (keep $485.05)</td><td>percent + fixed, by $0.15</td></tr>
+      <tr><td>$1,000</td><td>$29.30 (keep $970.70)</td><td>$29.90 (keep $970.10)</td><td>percent + fixed, by $0.60</td></tr>
+    </tbody>
+  </table></div>
+  <p>Read it like the toll it is: noise on a $500 ticket, dominant on a $5 one. If your average ticket sits well below $333, a no-fixed structure is the cheaper shape; above it, shop the percentage instead.</p>
+
+  <h2>Percent + fixed pairs from our verified rate library</h2>
+  <p>Real processing lines our platform pages already source-check — each links to the calculator that owns the verification:</p>
+  <div class="tbl-wrap"><table class="data num">
+    <thead><tr><th>Processing line</th><th>Percent + fixed</th><th>Verified on</th></tr></thead>
+    <tbody>
+      <tr><td>Shopify Payments — Basic plan, US online card</td><td>2.9% + $0.30</td><td><a href="/shopify-fee-calculator/">Shopify fee calculator</a></td></tr>
+      <tr><td>PayPal commercial checkout</td><td>3.49% + $0.49</td><td><a href="/paypal-fee-calculator/">PayPal fee calculator</a></td></tr>
+      <tr><td>Etsy payment processing</td><td>3% + $0.25</td><td><a href="/etsy-fee-calculator/">Etsy fee calculator</a></td></tr>
+      <tr><td>Depop Payments — US</td><td>3.3% + $0.45</td><td><a href="/depop-fee-calculator/">Depop fee calculator</a></td></tr>
+      <tr><td>Whatnot payment processing</td><td>2.9% + $0.30</td><td><a href="/whatnot-fee-calculator/">Whatnot fee calculator</a></td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>How this differs from the PayPal fee calculator</h2>
+  <p>The <a href="/paypal-fee-calculator/">PayPal fee calculator</a> is a rate library: it ships PayPal's verified official schedule as presets — goods &amp; services at 2.99% with no fixed fee, commercial checkout at 3.49% + $0.49, in-store QR at 2.29% + $0.49 — plus the 1.50% cross-border surcharge and the 3–4% currency spread, every line linked to paypal.com. This page is the generic engine underneath that kind of tool: the percentage and the fixed fee are <em>your</em> inputs, so it prices any processor, plan or negotiated rate — and it deliberately asserts no rates of its own.</p>
+  <p>Where processing shows up also differs by platform: eBay, Poshmark and Mercari bundle it into one commission with no separate processing line, while Etsy, Depop and Whatnot bill it separately — exactly the percent + fixed structure this page prices. Taking PayPal payments for off-eBay sales? The <a href="/ebay-paypal-fee-calculator/">eBay + PayPal calculator</a> shows both fee stacks side by side.</p>
+
+  <div class="ad-slot" data-slot="after-content"></div>
+
+  <h2>FAQ</h2>
+  <section class="faq">
+    <details open><summary>What is a payment processing fee?</summary><p>The per-transaction charge for accepting the payment: a percentage of the amount plus a small fixed fee — 2.9% + $0.30 on a $100 payment is $3.20. It is separate from any marketplace commission, which is a different layer of the same payout.</p></details>
+    <details><summary>How do I calculate a processing fee?</summary><p>Multiply the amount by the percentage rate, then add the fixed fee: $100 × 2.9% = $2.90, plus $0.30 = $3.20 in fees, leaving $96.80. The calculator above runs the same math in integer cents for whatever numbers you enter.</p></details>
+    <details><summary>Why do processors charge a fixed fee on top of the percentage?</summary><p>Authorization and card-network costs are roughly flat per transaction, so processors recover part of them as a per-transaction toll. It matters most on small tickets: on a $5 sale the fixed fee alone is 6% of the payment.</p></details>
+    <details><summary>What percentage do payment processors charge?</summary><p>It varies by processor and plan — common US online card rates cluster near 2.9% + $0.30, PayPal commercial checkout runs 3.49% + $0.49, and micropayment plans trade a higher percentage for a lower fixed fee. This tool asserts no rates: enter your processor's published numbers and it does the exact math.</p></details>
+    <details><summary>How much do I keep on a $500 payment at 2.9% + $0.30?</summary><p>$485.20 — the fee is $14.50 (2.9%) plus $0.30 fixed, $14.80 total.</p></details>
+    <details><summary>Where does processing show up on marketplace sales?</summary><p>Marketplaces like eBay, Poshmark and Mercari bundle payment processing into one commission, so there is no separate processing line. Etsy, Depop and Whatnot bill it separately as a percentage + fixed fee — exactly the structure this calculator prices.</p></details>
+    <details><summary>Is the fixed fee refunded when a payment is refunded?</summary><p>At most processors the percentage comes back but the original fixed fee does not. Refund and chargeback handling differs by processor and plan, so check your processor's terms rather than assuming.</p></details>
+    <details><summary>Is this payment processing fee calculator free?</summary><p>Yes — free, no account, and the math runs entirely in your browser.</p></details>
+  </section>
+
+  <div class="cta-compare">
+    <div><div class="t">Processing is one layer — marketplaces add their own cut</div>
+    <div class="d">See the payout spread across eBay, Etsy, Poshmark, Mercari and more on one input.</div></div>
+    <a class="btn" href="/compare/">Compare platforms →</a>
+  </div>
+
+  <p class="errline">Found an error? <a href="mailto:contact@sellfeecalculator.com">Report it</a> — we fix the math or the example rates and log the change.</p>
