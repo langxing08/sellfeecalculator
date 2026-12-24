@@ -1,0 +1,122 @@
+<!-- growthRecord: strat-2026-12-24-cd2b2fba — guide page, target "seller fee calculator" -->
+<div class="crumbs"><a href="/">Home</a> › Guides › Seller Fee Calculator</div>
+  <h1>Seller Fee Calculator</h1>
+  <p class="lead-answer">One order, four marketplaces, four different payouts — this seller fee calculator prices the same sale on eBay, Etsy, Poshmark and Mercari line by line, every rate linked to its official source and verification date.</p>
+  <div style="margin:10px 0 18px"><span class="page-badge">✓ Rates verified Oct 18, 2026 · v2026.11.5 — <a href="/methodology/">how we verify</a></span></div>
+
+  <section class="card calc-card" aria-label="Seller fee comparison tool" data-seller-compare>
+    <div class="calc-grid">
+      <div class="field"><label for="sf-price">Item price</label>
+        <input class="inp" id="sf-price" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="80.00" data-in="price"></div>
+      <div class="field"><label for="sf-ship">Shipping charged to the buyer <span class="hint">joins the eBay, Etsy and Mercari fee bases</span></label>
+        <input class="inp" id="sf-ship" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="8.00" data-in="shipping"></div>
+      <div class="field"><label for="sf-edge1">Platform A</label>
+        <select class="inp" id="sf-edge1" data-in="edge1">
+          <option value="ebay" selected>eBay — 13.6% + $0.40 per order</option>
+          <option value="etsy">Etsy — $0.20 + 6.5% + 3% + $0.25</option>
+          <option value="poshmark">Poshmark — $2.95 under $15, then 20%</option>
+          <option value="mercari">Mercari — flat 10%</option>
+        </select></div>
+      <div class="field"><label for="sf-edge2">Platform B</label>
+        <select class="inp" id="sf-edge2" data-in="edge2">
+          <option value="ebay">eBay — 13.6% + $0.40 per order</option>
+          <option value="etsy" selected>Etsy — $0.20 + 6.5% + 3% + $0.25</option>
+          <option value="poshmark">Poshmark — $2.95 under $15, then 20%</option>
+          <option value="mercari">Mercari — flat 10%</option>
+        </select></div>
+    </div>
+    <div class="result-card">
+      <div class="result-head">
+        <strong style="font-size:14px">The same order on both platforms</strong>
+        <span class="chip-verify">Verified per fee line below ↗</span>
+      </div>
+      <div class="pad grid grid-2" style="gap:18px">
+        <div data-edge="1"></div>
+        <div data-edge="2"></div>
+      </div>
+      <div class="net-row"><span class="lbl">Verdict</span><span class="val" data-verdict style="font-size:15px;white-space:normal;text-align:right"></span></div>
+    </div>
+    <p class="errline">Found an error? <a href="mailto:contact@sellfeecalculator.com">Report it</a></p>
+  </section>
+
+  <div class="geo-answer">
+    <span class="k">Quick answer</span>
+    On an $80.00 item with $8.00 shipping charged to the buyer, the four platforms keep, from least to most: Mercari $8.80 (you keep $79.20), Etsy $8.81 (you keep $79.19), eBay $12.37 (you keep $75.63), and Poshmark $16.00 (you keep $64.00) — every figure engine-computed from the sourced rate tables below, verified Oct 18, 2026.
+  </div>
+
+  <h2>Fee by fee: each platform's seller fee structure</h2>
+  <p>Every platform prices a sale differently — percentage vs flat commission, per-order charges, processing lines — so the same order rarely costs the same everywhere. Each line below carries the official page the rate was captured from and the date it was verified; the tool above runs these exact rules.</p>
+
+  <h3>eBay seller fees</h3>
+  <div class="tbl-wrap"><table class="data num">
+    <thead><tr><th>Fee line</th><th>Rate</th><th>Official source</th><th>Verified</th></tr></thead>
+    <tbody>
+      <tr><td>Final value fee — most categories</td><td>13.6% of the total amount of the sale (item + buyer-paid shipping + sales tax) to $7,500.00, then 2.35% on the portion above</td><td><a href="https://www.ebay.com/help/selling/fees-credits-invoices/selling-fees?id=4822" target="_blank" rel="noopener">eBay: selling fees (official) ↗</a></td><td><span class="chip-verify">2026-10-17 ↗</span></td></tr>
+      <tr><td>Per-order fee</td><td>$0.40 per order ($0.30 on orders of $10.00 or less)</td><td><a href="https://www.ebay.com/help/selling/fees-credits-invoices/selling-fees?id=4822" target="_blank" rel="noopener">eBay: selling fees (official) ↗</a></td><td><span class="chip-verify">2026-10-17 ↗</span></td></tr>
+      <tr><td>Insertion fee</td><td>$0.35 per listing beyond 250 free listings/month</td><td><a href="https://www.ebay.com/help/selling/fees-credits-invoices/selling-fees?id=4822" target="_blank" rel="noopener">eBay: selling fees (official) ↗</a></td><td><span class="chip-verify">2026-10-17 ↗</span></td></tr>
+      <tr><td>Payment processing</td><td>no separate line — included in the final value fee (eBay managed payments)</td><td><a href="https://www.ebay.com/help/selling/fees-credits-invoices/selling-fees?id=4822" target="_blank" rel="noopener">eBay: selling fees (official) ↗</a></td><td><span class="chip-verify">2026-10-17 ↗</span></td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Etsy seller fees</h3>
+  <div class="tbl-wrap"><table class="data num">
+    <thead><tr><th>Fee line</th><th>Rate</th><th>Official source</th><th>Verified</th></tr></thead>
+    <tbody>
+      <tr><td>Listing fee</td><td>$0.20 per listing, 4 months</td><td><a href="https://www.etsy.com/legal/fees/" target="_blank" rel="noopener">Etsy: fees (official) ↗</a></td><td><span class="chip-verify">2026-10-17 ↗</span></td></tr>
+      <tr><td>Transaction fee</td><td>6.5% of item price + shipping</td><td><a href="https://www.etsy.com/legal/fees/" target="_blank" rel="noopener">Etsy: fees (official) ↗</a></td><td><span class="chip-verify">2026-10-17 ↗</span></td></tr>
+      <tr><td>Payment processing (US)</td><td>3% + $0.25 of the order total incl. tax (varies by country)</td><td><a href="https://www.etsy.com/legal/fees/" target="_blank" rel="noopener">Etsy: fees (official) ↗</a></td><td><span class="chip-verify">2026-10-17 ↗</span></td></tr>
+      <tr><td>Offsite Ads</td><td>15% under $10k/yr (optional) · 12% at $10k+ (mandatory) · capped at $100/sale</td><td><a href="https://www.etsy.com/legal/fees/" target="_blank" rel="noopener">Etsy: fees (official) ↗</a></td><td><span class="chip-verify">2026-10-17 ↗</span></td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Poshmark seller fees</h3>
+  <div class="tbl-wrap"><table class="data num">
+    <thead><tr><th>Fee line</th><th>Rate</th><th>Official source</th><th>Verified</th></tr></thead>
+    <tbody>
+      <tr><td>Commission (sale &lt; $15)</td><td>$2.95 flat</td><td><a href="https://poshmark.com/fees" target="_blank" rel="noopener">Poshmark: fees (official) ↗</a></td><td><span class="chip-verify">2026-10-17 ↗</span></td></tr>
+      <tr><td>Commission (sale ≥ $15)</td><td>20% of the item price</td><td><a href="https://poshmark.com/fees" target="_blank" rel="noopener">Poshmark: fees (official) ↗</a></td><td><span class="chip-verify">2026-10-17 ↗</span></td></tr>
+      <tr><td>Payment processing</td><td>none — the commission is all-in</td><td><a href="https://poshmark.com/fees" target="_blank" rel="noopener">Poshmark: fees (official) ↗</a></td><td><span class="chip-verify">2026-10-17 ↗</span></td></tr>
+      <tr><td>Buyer shipping</td><td>flat, paid by the buyer — never deducted from your payout</td><td><a href="https://poshmark.com/fees" target="_blank" rel="noopener">Poshmark: fees (official) ↗</a></td><td><span class="chip-verify">2026-10-17 ↗</span></td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Mercari seller fees</h3>
+  <div class="tbl-wrap"><table class="data num">
+    <thead><tr><th>Fee line</th><th>Rate</th><th>Official source</th><th>Verified</th></tr></thead>
+    <tbody>
+      <tr><td>Selling fee</td><td>10% of item price + buyer-paid shipping (2025 structure)</td><td><a href="https://www.mercari.com/help/" target="_blank" rel="noopener">Mercari: help center (official) ↗</a></td><td><span class="chip-verify">2026-11-19 ↗</span></td></tr>
+      <tr><td>Buyer protection fee</td><td>3.6% — buyer side, added to their checkout, not deducted from you</td><td><a href="https://www.mercari.com/help/" target="_blank" rel="noopener">Mercari: help center (official) ↗</a></td><td><span class="chip-verify">2026-11-19 ↗</span></td></tr>
+      <tr><td>Payment processing</td><td>abolished — the old 2.9% + $0.50 fee ended January 6, 2025</td><td><a href="https://www.mercari.com/help/" target="_blank" rel="noopener">Mercari: help center (official) ↗</a></td><td><span class="chip-verify">2026-11-19 ↗</span></td></tr>
+      <tr><td>Listing fee</td><td>$0</td><td><a href="https://www.mercari.com/help/" target="_blank" rel="noopener">Mercari: help center (official) ↗</a></td><td><span class="chip-verify">2026-11-19 ↗</span></td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>The same order, computed line by line</h2>
+  <p>One worked order through all four rate cards — an <strong>$80.00 item with $8.00 shipping charged to the buyer</strong>, most-category eBay, physical Etsy listing, no Offsite Ads, US:</p>
+  <div class="tbl-wrap"><table class="data num">
+    <thead><tr><th>Platform</th><th>Fee lines</th><th>Fees total</th><th>You keep</th></tr></thead>
+    <tbody>
+      <tr><td>eBay</td><td>13.6% × $88.00 = $11.97 + $0.40 per-order fee</td><td>$12.37</td><td>$75.63</td></tr>
+      <tr><td>Etsy</td><td>$0.20 listing + 6.5% × $88.00 = $5.72 + 3% + $0.25 = $2.89</td><td>$8.81</td><td>$79.19</td></tr>
+      <tr><td>Mercari</td><td>10% × $88.00 = $8.80</td><td>$8.80</td><td>$79.20</td></tr>
+      <tr><td>Poshmark</td><td>20% × $80.00 = $16.00 (commission on the item price; buyer shipping is not charged through your payout)</td><td>$16.00</td><td>$64.00</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note"><span class="srcline">Source (all rows): the per-platform official pages linked in the tables above · <span class="chip-verify">Verified Oct 18, 2026 ↗</span> — figures computed by the same integer-cents, per-line-half-up fee engine as every calculator on this site. Type the same $80.00 / $8.00 into the tool above and it reproduces every line.</span></p>
+
+  <h2>Which marketplace keeps the least?</h2>
+  <p>The headline rate is not the whole answer — the <em>fee base</em> is. Poshmark's 20% looks cheapest next to eBay's 13.6% + $0.40, but Poshmark takes its 20% from the whole item price on every sale above $15, while eBay's percentage rides a base that includes the shipping you charge. Mercari's flat 10% has no fixed component at all, which is why it edges Etsy by ten cents in the worked order above: Etsy's stack carries a $0.20 listing fee and a $0.25 processing floor that cost the same whether the item sells for $8 or $80. At a $15 sale the fixed floors hurt most; at $500 they vanish into rounding and the ranking tightens. Run your own price through the tool at the top of this page rather than trusting any single-platform rule of thumb.</p>
+  <p>For the fee-by-fee deep dive on each marketplace, the dedicated calculators are the next stop: the <a href="/ebay-fee-calculator/">eBay fee calculator</a> (full category tier table and surcharges), the <a href="/etsy-fee-calculator/">Etsy fee calculator</a> (Offsite Ads tiers and the digital-product mode), the <a href="/poshmark-fee-calculator/">Poshmark fee calculator</a> (the $15 cliff), and the <a href="/mercari-fee-calculator/">Mercari fee calculator</a> (buyer-side 3.6% view). Want more than two platforms at once? The <a href="/compare/">compare tool</a> ranks eight marketplaces plus your own store on one input.</p>
+
+  <div class="ad-slot" data-slot="after-content"></div>
+
+  <h2>FAQ</h2>
+  <section class="faq">
+    <details open><summary>What is a seller fee calculator?</summary><p>A tool that prices the fees a marketplace deducts from one sale — percentage commissions, per-order charges, processing lines — and shows what you keep. This page runs one order through eBay, Etsy, Poshmark and Mercari side by side, on the same sourced rate library as every calculator on this site.</p></details>
+    <details><summary>How much does each platform take on a $100 sale?</summary><p>Most-category eBay: $14.00 (13.6% + $0.40 per order), you keep $86.00. Etsy: $9.95 ($0.20 listing + 6.5% + 3% + $0.25), you keep $90.05. Mercari: $10.00 flat, you keep $90.00. Poshmark: $20.00 (20%), you keep $80.00 — free shipping, no Offsite Ads, standard tiers.</p></details>
+    <details><summary>Which platform has the lowest seller fees?</summary><p>It depends on the price and the fee base, not just the headline rate. Low-ticket items favor the platforms with no fixed floor (Mercari, and Poshmark's flat $2.95 under $15); mid and high prices usually favor eBay or Mercari. The comparison tool above ranks any two of the four on your exact number.</p></details>
+    <details><summary>Are these rates official?</summary><p>Yes — every rate is captured from the platform's own fee page (linked next to each line above) into a versioned rate library with a verification date, and each fee line in the tool links back to its source. See <a href="/methodology/">the methodology</a> for the capture process.</p></details>
+    <details><summary>Is this seller fee calculator free?</summary><p>Yes — free, no account, no signup, and the math runs entirely in your browser.</p></details>
+  </section>
+
+  <p class="errline">Found an error? <a href="mailto:contact@sellfeecalculator.com">Report it</a> — we re-check against the official page and log the fix.</p>
