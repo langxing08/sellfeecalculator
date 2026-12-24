@@ -79,7 +79,7 @@ function copyAsset(kind, name) {
   assets[name] = '/assets/' + out;
   return out;
 }
-['site.css', 'main.js', 'calculator.js', 'compare.js', 'history.js', 'waitlist.js', 'events.js', 'analytics.js', 'engine.js', 'geo.js', 'paypal-fx.js', 'amazon-fba.js', 'amazon-seller-central-calculator.js', 'amazon-fulfillment-calculator.js', 'vinted-calculator.js'].forEach(f => copyAsset('js', f));
+['site.css', 'main.js', 'calculator.js', 'compare.js', 'history.js', 'waitlist.js', 'events.js', 'analytics.js', 'engine.js', 'geo.js', 'paypal-fx.js', 'amazon-fba.js', 'amazon-seller-central-calculator.js', 'amazon-fulfillment-calculator.js', 'vinted-calculator.js', 'payment-processing-calculator.js'].forEach(f => copyAsset('js', f));
 try {
   copyFileSync(path.join(ROOT, 'public', 'favicon.svg'), path.join(DIST, 'favicon.svg')); assets['favicon.svg'] = '/favicon.svg';
 } catch { }
@@ -210,6 +210,17 @@ const routes = [
   { r: '/mercari-fee-calculator/', body: 'mercari-fee-calculator.html', title: 'Mercari Fee Calculator – Flat 10% Under New Fee Structure', desc: 'Mercari\u2019s 2025 fee structure is a flat 10% selling fee — no payment processing fee. See old vs new and the buyer-side 3.6% protection fee.', nav: null, calc: true, wa: true, crumb: ['Tools', 'Mercari Fee Calculator'] },
   { r: '/ebay-paypal-fee-calculator/', body: 'ebay-paypal-fee-calculator.html', title: 'eBay + PayPal Fee Calculator – Both Fee Stacks, Side by Side', desc: 'eBay orders pay one final value fee — but off-eBay PayPal Goods & Services charges 2.99% with no fixed fee. Calculate both stacks correctly.', nav: null, calc: true, wa: true, crumb: ['Tools', 'eBay + PayPal Fee Calculator'] },
   { r: '/paypal-fee-calculator/', body: 'paypal-fee-calculator.html', title: 'PayPal Fee Calculator – Goods & Services, International', desc: `US PayPal goods & services is 2.99% with no fixed fee; cross-border adds 1.50% plus a 3–4% currency spread. Official sources, verified ${DATE}.`, nav: null, calc: true, wa: true, fx: true, crumb: ['Tools', 'PayPal Fee Calculator'] },
+  /* strat-2026-12-24-b7b69a10: /payment-processing-fee-calculator/ — the "payment
+   * processing fee calculator" tool page (tool_variant, P33). Percentage + fixed fee
+   * engine where the RATES ARE THE INPUTS (any processor, any negotiated rate — the
+   * inverse of the PayPal page's published-table dropdowns), with an explicit
+   * difference section and mutual links to /paypal-fee-calculator/. Its dedicated
+   * bootstrap payment-processing-calculator.js owns the wiring — the page's
+   * data-ppcalc markup never passes calculator.js's fixed whitelist, so the route
+   * ships calc:false (no engine/__FEES__ needed; the module carries its own
+   * integer-cents math), same pattern as the dedicated-module pages. lm0 stamps the
+   * first sitemap lastmod. */
+  { r: '/payment-processing-fee-calculator/', body: 'payment-processing-fee-calculator.html', title: 'Payment Processing Fee Calculator – Percent + Fixed Fee, Any Processor', desc: `Enter any percentage + fixed fee rate and get the exact processing fee and net payout per payment — PayPal and Shopify published rates worked through the same $100 order, official sources verified ${DATE}.`, nav: null, wa: true, crumb: ['Tools', 'Payment Processing Fee Calculator'], lm0: '2026-12-24' },
   { r: '/ebay-1099-k/', body: 'ebay-1099-k.html', title: 'eBay 1099-K Thresholds 2026 – $600 Rumor vs Real Rules', desc: 'For 2025 and 2026 the federal 1099-K threshold is over $20,000 AND 200 transactions. The $600 rule was repealed — you still report income without a 1099-K.', nav: 'ebay-1099-k', crumb: ['Taxes', 'eBay 1099-K'] },
   { r: '/etsy-1099-k/', body: 'etsy-1099-k.html', title: 'Etsy 1099-K Thresholds 2026 – $600 Rumor vs Real Rules', desc: 'Does Etsy send a 1099-K? The real 2026 federal threshold is $20,000 AND 200 transactions, not $600. What counts, where to find it, what you owe either way.', nav: null, crumb: ['Taxes', 'Etsy 1099-K'] },
   { r: '/poshmark-1099/', body: 'poshmark-1099.html', title: 'Poshmark 1099 Thresholds 2026 – Forms, Limits, Real Rules', desc: 'When does Poshmark send a 1099-K? The 2026 federal threshold is $20,000 and 200 transactions, not $600. Limits, forms, state rules, what you report anyway.', nav: null, crumb: ['Taxes', 'Poshmark 1099-K'] },
@@ -511,12 +522,17 @@ function scripts(r) {
    * calculator.js's fixed whitelist; its data-vinted-calc markup never passes
    * calculator.js's fixed whitelist. */
   const vinted = r.r === '/vinted-fee-calculator/' ? '<script src="' + assets['vinted-calculator.js'] + '"></script>' : '';
+  /* strat-2026-12-24-b7b69a10: the payment-processing page's dedicated module —
+   * percentage + fixed fee math with user-entered rates (no feerates lookup); its
+   * data-ppcalc markup never passes calculator.js's fixed whitelist, so the route
+   * ships calc:false and this module owns the wiring (same pattern as the FBA pages). */
+  const ppc = r.r === '/payment-processing-fee-calculator/' ? '<script src="' + assets['payment-processing-calculator.js'] + '"></script>' : '';
   const hist = toolish ? '<script src="' + assets['history.js'] + '"></script>' : '';
   const fx = r.fx ? '<script src="' + assets['paypal-fx.js'] + '"></script>' : '';
   return `
 <script>window.__SFC_PROD_HOST__=${JSON.stringify(cfg.prodHost)};window.__SFC_VERSION__=${JSON.stringify(cfg.version)};</script>
 ${feesInline}${engine}
-<script src="${assets['main.js']}"></script>${calc}${afba}${ascc}${affc}${asfc}${asfec}${vinted}${cmp}${hist}${fx}
+<script src="${assets['main.js']}"></script>${calc}${afba}${ascc}${affc}${asfc}${asfec}${vinted}${ppc}${cmp}${hist}${fx}
 <script src="${assets['waitlist.js']}"></script>
 <script src="${assets['events.js']}"></script>
 <script src="${assets['geo.js']}"></script>
@@ -892,7 +908,16 @@ function bodyLinkGate(route, body) {
    * exactly at 10 after the 12-23 vinted links); /ebay-fee-calculator/ lands exactly
    * at its budget of 14, no move. The new guide itself renders 12 distinct in-body
    * links against the default article cap of 10. */
-  const LINK_LIMIT_OVERRIDES = { '/ebay-fee-calculator/': 14, '/': 25, '/ebay-profit-calculator/': 11, '/compare/': 17, '/etsy-fee-calculator/': 15, '/paypal-fee-calculator/': 13, '/amazon-fee-calculator/': 14, '/tiktok-shop-fee-calculator/': 11, '/ebay-1099-k/': 11, '/poshmark-fee-calculator/': 12, '/mercari-fee-calculator/': 11, '/depop-fee-calculator/': 11, '/grailed-fee-calculator/': 11, '/seller-fee-calculator/': 12 };
+  /* 2026-12-24 (strat-2026-12-24-b7b69a10): the "payment processing fee calculator"
+   * interlink patch adds one /payment-processing-fee-calculator/ in-body link to
+   * /paypal-fee-calculator/ — the change acceptance requires the PayPal → new-page
+   * mutual link with an explicit difference note. /paypal-fee-calculator/ sits at
+   * 14 distinct in-body links (10 body incl. the new link + grailed/stockx/whatnot
+   * related cards) against its 2026-12-07 budget of 13, so the budget is raised to
+   * match (13 → 14) instead of dropping a body link, same as every prior move above.
+   * The new page itself renders 7 distinct in-body links — under the default cap,
+   * no override needed. */
+  const LINK_LIMIT_OVERRIDES = { '/ebay-fee-calculator/': 14, '/': 25, '/ebay-profit-calculator/': 11, '/compare/': 17, '/etsy-fee-calculator/': 15, '/paypal-fee-calculator/': 14, '/amazon-fee-calculator/': 14, '/tiktok-shop-fee-calculator/': 11, '/ebay-1099-k/': 11, '/poshmark-fee-calculator/': 12, '/mercari-fee-calculator/': 11, '/depop-fee-calculator/': 11, '/grailed-fee-calculator/': 11, '/seller-fee-calculator/': 12 };
   const limit = LINK_LIMIT_OVERRIDES[route] ?? ((route === '/' || route === '/compare/') ? 15 : 10);
   if (hrefs.length > limit) {
     console.error(`BUILD FAIL (R22b link gate): ${route} has ${hrefs.length} distinct in-body internal links (limit ${limit}): ${hrefs.join(' ')}`);
@@ -1091,6 +1116,7 @@ const LLMS_GROUPS = [
     ['/ebay-paypal-fee-calculator/', 'eBay + PayPal Calculator'],
     ['/shopify-fee-calculator/', 'Shopify Fee Calculator'],
     ['/seller-fee-calculator/', 'Seller Fee Calculator (eBay, Etsy, Poshmark & Mercari)'],
+    ['/payment-processing-fee-calculator/', 'Payment Processing Fee Calculator'],
     ['/compare/', 'All Platform Comparison'],
   ] },
   { h: 'Tax & tools', pages: [
