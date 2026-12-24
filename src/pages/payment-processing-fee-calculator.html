@@ -1,0 +1,106 @@
+<div class="crumbs"><a href="/">Home</a> › Tools › Payment Processing Fee Calculator</div>
+  <h1>Payment Processing Fee Calculator</h1>
+  <p class="lead-answer">A payment processing fee is charged as <strong>percentage + fixed fee</strong>: the standard published US online card rate is <strong>2.90% + $0.30</strong> (Shopify Payments) and PayPal Goods &amp; Services is <strong>2.99% with no fixed fee</strong> — on a $100 payment at 2.90% + $0.30 you keep <strong>$96.80</strong> after $3.20 in fees. Type your own processor's rate into the tool below; per each processor's official pricing page, verified {{VERIFIED_PRETTY}}.</p>
+  <p class="hero-sub">Most fee calculators hard-code one processor's published table. This one inverts it: the rates are the inputs — any processor, any negotiated percentage, any fixed fee — and the fee lines and net payout recompute as you type, on the same integer-cents engine contract as every calculator on this site.</p>
+  <div style="margin:10px 0 18px"><span class="page-badge">✓ Everything is computed in your browser, nothing is submitted — <a href="/methodology/">how we verify published rates</a></span></div>
+
+  <!-- growthRecord: strat-2026-12-24-b7b69a10 — percentage + fixed fee engine; the
+       inputs (amount / rate / fixed fee) and outputs (fee lines / total / net) live
+       in separate regions; the worked answer block sits below the tool -->
+  <section class="card calc-card" aria-label="Payment processing fee calculator" data-ppcalc>
+    <div style="font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:var(--ink-3); margin-bottom:10px">Inputs — your amount and your processor's rate</div>
+    <div class="calc-grid">
+      <div class="field"><label for="pf-amt">Payment amount received</label>
+        <input class="inp" id="pf-amt" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="100.00" data-ppin="amount"></div>
+      <div class="field"><label for="pf-rate">Percentage rate <span class="hint">% — e.g. 2.9</span></label>
+        <input class="inp" id="pf-rate" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="2.90" data-ppin="rate"></div>
+      <div class="field"><label for="pf-fixed">Fixed fee per transaction <span class="hint">$ — 0.30, or 0 for none</span></label>
+        <input class="inp" id="pf-fixed" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="0.30" data-ppin="fixed"></div>
+    </div>
+    <div class="result-card">
+      <div class="result-head">
+        <strong style="font-size:14px" data-ppout="head">Results — $100.00 at 2.90% + $0.30</strong>
+        <span class="chip-verify">Your inputs · computed in-browser</span>
+      </div>
+      <table class="fee-lines">
+        <thead><tr><th>Fee line</th><th style="width:110px">Amount</th></tr></thead>
+        <tbody>
+          <tr><td class="c-name">Percentage fee <span data-ppout="rate">2.90%</span> <span class="srcline">— base: the payment amount</span></td><td class="c-amt fee-amt" data-ppout="pct">−$2.90</td></tr>
+          <tr><td class="c-name">Fixed fee <span data-ppout="fixed-label">$0.30</span> per transaction <span class="srcline">— flat, whatever the amount</span></td><td class="c-amt fee-amt" data-ppout="fixed">−$0.30</td></tr>
+          <tr class="fee-total"><td class="c-name fee-total-lbl">Processing fees total</td><td class="c-amt fee-total-amt" data-ppout="total">−$3.20</td></tr>
+        </tbody>
+      </table>
+      <div class="net-row"><span class="lbl">You keep</span><span class="val"><span data-ppout="net">$96.80</span> <small>of <span data-ppout="net-base">$100.00</span></small></span></div>
+    </div>
+    <p class="errline">Found an error? <a href="mailto:contact@sellfeecalculator.com">Report it</a> — we re-check against the official page and log the fix.</p>
+  </section>
+
+  <div class="geo-answer">
+    <span class="k">Quick answer</span>
+    On a $100 payment at the standard US online card rate of 2.90% + $0.30, processing costs <strong>$3.20</strong> and you keep <strong>$96.80</strong>; the same payment through PayPal Goods &amp; Services (2.99%, no fixed fee) costs $2.99 and keeps $97.01 — per Shopify's published pricing and PayPal's official fees page, verified {{VERIFIED_PRETTY}}. <a href="https://www.shopify.com/pricing" target="_blank" rel="noopener">Shopify: pricing (official) ↗</a> · <a href="https://www.paypal.com/us/webapps/mpp/paypal-fees" target="_blank" rel="noopener">PayPal: fees (official) ↗</a>
+  </div>
+
+  <h2>How a percentage + fixed fee is calculated</h2>
+  <p>Every blended processing rate works the same way: <span class="num">fee = amount × rate + fixed fee</span>, and <span class="num">net = amount − fee</span>. The percentage scales with the payment; the fixed fee does not — which is why the same published rate costs a different share of a $10 payment than of a $1,000 one. This page computes in integer cents with half-up rounding per fee line, the same engine contract the platform calculators use, so its numbers reconcile exactly with them.</p>
+  <div class="tbl-wrap"><table class="data num">
+    <thead><tr><th>Payment</th><th>Percentage fee at 2.90%</th><th>Fixed fee</th><th>Total fee</th><th>You keep</th><th>Effective rate</th></tr></thead>
+    <tbody>
+      <tr><td>$10.00</td><td>$0.29</td><td>$0.30</td><td>$0.59</td><td>$9.41</td><td>5.90%</td></tr>
+      <tr><td>$50.00</td><td>$1.45</td><td>$0.30</td><td>$1.75</td><td>$48.25</td><td>3.50%</td></tr>
+      <tr><td>$100.00</td><td>$2.90</td><td>$0.30</td><td>$3.20</td><td>$96.80</td><td>3.20%</td></tr>
+      <tr><td>$1,000.00</td><td>$29.00</td><td>$0.30</td><td>$29.30</td><td>$970.70</td><td>2.93%</td></tr>
+    </tbody>
+  </table></div>
+  <p>Read the last column like a toll booth: the $0.30 fixed fee is 3% of a $10 payment before the percentage even starts, and under three hundredths of a percent of a $1,000 one. Same rate, wildly different share — that gap is the entire content of the fixed-fee line.</p>
+
+  <h2>Published rates you can paste in</h2>
+  <p>The tool prices any stack, but most people start from a published rate. These are US rates this site already verifies and links to their official pages — open a source, or key the percentage and fixed fee into the tool above and watch the fee lines follow.</p>
+  <div class="tbl-wrap"><table class="data num">
+    <thead><tr><th>Processor / channel</th><th>Published rate</th><th>Official source</th><th>Verified</th></tr></thead>
+    <tbody>
+      <tr><td>Shopify Payments — US online (Basic plan)</td><td>2.90% + $0.30</td><td><a href="https://www.shopify.com/pricing" target="_blank" rel="noopener">Shopify: pricing (official) ↗</a></td><td><span class="chip-verify">{{VERIFIED_AT}} ↗</span></td></tr>
+      <tr><td>PayPal — Goods &amp; Services</td><td>2.99%, no fixed fee</td><td><a href="https://www.paypal.com/us/webapps/mpp/paypal-fees" target="_blank" rel="noopener">PayPal: fees (official) ↗</a></td><td><span class="chip-verify">{{VERIFIED_AT}} ↗</span></td></tr>
+      <tr><td>PayPal — commercial checkout</td><td>3.49% + $0.49</td><td><a href="https://www.paypal.com/us/webapps/mpp/paypal-fees" target="_blank" rel="noopener">PayPal: fees (official) ↗</a></td><td><span class="chip-verify">{{VERIFIED_AT}} ↗</span></td></tr>
+      <tr><td>PayPal — micropayments (application required)</td><td>4.99% + $0.09</td><td><a href="https://www.paypal.com/us/webapps/mpp/paypal-fees" target="_blank" rel="noopener">PayPal: fees (official) ↗</a></td><td><span class="chip-verify">{{VERIFIED_AT}} ↗</span></td></tr>
+    </tbody>
+  </table></div>
+  <p>Two related rates sit inside marketplace and store stacks rather than on a processor's price list: Etsy's payment processing component is 3% + $0.25 — the <a href="/etsy-fee-calculator/">Etsy fee calculator</a> shows it beside the 6.5% transaction and $0.20 listing fees — and Shopify's card rate rides on top of a monthly plan, which the <a href="/shopify-fee-calculator/">Shopify fee calculator</a> amortizes into a per-sale cost. This page deliberately prices the payment line alone.</p>
+  <p class="note"><span class="srcline">Sources: <a href="https://www.paypal.com/us/webapps/mpp/paypal-fees" target="_blank" rel="noopener">PayPal: fees (official) ↗</a> · <a href="https://www.shopify.com/pricing" target="_blank" rel="noopener">Shopify: pricing (official) ↗</a> · <span class="chip-verify">Verified {{VERIFIED_PRETTY}} ↗</span></span></p>
+
+  <h2>Same $100 payment through each published rate</h2>
+  <p>One order, every published rate above, computed line-for-line:</p>
+  <div class="tbl-wrap"><table class="data num">
+    <thead><tr><th>Rate</th><th>Percentage fee</th><th>Fixed fee</th><th>Total fee</th><th>You keep</th></tr></thead>
+    <tbody>
+      <tr><td>Shopify online — 2.90% + $0.30</td><td>$2.90</td><td>$0.30</td><td>$3.20</td><td>$96.80</td></tr>
+      <tr><td>PayPal Goods &amp; Services — 2.99%, no fixed fee</td><td>$2.99</td><td>$0.00</td><td>$2.99</td><td>$97.01</td></tr>
+      <tr><td>PayPal commercial checkout — 3.49% + $0.49</td><td>$3.49</td><td>$0.49</td><td>$3.98</td><td>$96.02</td></tr>
+      <tr><td>PayPal micropayments — 4.99% + $0.09</td><td>$4.99</td><td>$0.09</td><td>$5.08</td><td>$94.92</td></tr>
+    </tbody>
+  </table></div>
+  <p>The spread between the best and worst channel on the same $100 is $2.09 — and the ordering is not the one the percentage alone suggests: checkout's 3.49% beats micropayments' 4.99% at every ticket above $20 because of the smaller toll, which is the fixed-fee arithmetic the next section makes exact.</p>
+
+  <h2>How this differs from the PayPal fee calculator</h2>
+  <p>The <a href="/paypal-fee-calculator/">PayPal fee calculator</a> is rate-table driven: PayPal's official published channels — Goods &amp; Services, commercial checkout, QR code — come out of a dropdown, with the cross-border surcharge and currency-conversion spread as toggles. You cannot type a rate into it, because its job is to be exactly right about PayPal's published numbers.</p>
+  <p>This page is the opposite trade: the rates are the <strong>inputs</strong>, so it prices any percentage-plus-fixed-fee stack — a negotiated merchant rate, a processor your platform hands you, an invoice surcharge, or the card fee your own store pays. What it deliberately does not do is look anything up: there is no rate table behind it, so nothing here can go stale the way a published table can. Underneath, the math is the same integer-cents, half-up-per-line engine contract, and the results reconcile with the platform calculators to the cent.</p>
+  <p>If the payment you are pricing is an eBay sale paid through PayPal, use the <a href="/ebay-paypal-fee-calculator/">eBay + PayPal calculator</a> instead — an eBay order already includes payment processing in its final value fee, and stacking both on the same sale double-counts.</p>
+
+  <h2>Why small payments cost so much more</h2>
+  <p>The fixed fee is a toll booth: it costs the same whether the payment is $5 or $5,000, so its share of the bill explodes as tickets shrink. At $10, the $0.30 toll is half the total cost of 2.90% + $0.30 (5.90% effective); at $1,000 it is about 1% of the fee (2.93% effective). That is the whole reason micropayments plans exist: PayPal's micropayments plan trades a higher percentage (4.99%) for a smaller toll ($0.09), and the two PayPal plans cross at exactly $20.00 — below it the small toll wins, above it the low percentage wins. Compute your own crossover between any two processors: <span class="num">(fixed A − fixed B) ÷ (rate B − rate A)</span> is the ticket size where they cost the same.</p>
+
+  <div class="cta-compare">
+    <div><div class="t">Processing is one line — marketplace fees are the stack</div>
+    <div class="d">See the whole payout picture across eBay, Etsy, Poshmark, Mercari and your own store on one input.</div></div>
+    <a class="btn" href="/compare/">Compare platforms →</a>
+  </div>
+
+  <h2>FAQ</h2>
+  <section class="faq">
+    <details open><summary>How do I calculate a payment processing fee?</summary><p>Multiply the payment by the percentage rate and add the fixed fee: $100 × 2.90% + $0.30 = $3.20 in fees, leaving $96.80. The tool above does exactly that, line by line, as you type.</p></details>
+    <details><summary>What is the standard payment processing fee in the US?</summary><p>The common published blended rate for online card payments is 2.90% + $0.30 (Shopify Payments' US online rate); PayPal Goods &amp; Services publishes 2.99% with no fixed fee. In-person card-present rates usually run a lower percentage with their own per-transaction toll.</p></details>
+    <details><summary>Why is a $10 payment charged so much more in percentage terms?</summary><p>The fixed fee. $0.30 is 3% of a $10 payment before the percentage even starts — at 2.90% + $0.30 the effective rate on $10 is 5.90%, versus 2.93% on $1,000.</p></details>
+    <details><summary>Is this the same as the PayPal fee calculator?</summary><p>No — the PayPal calculator hard-codes PayPal's published rate table so you cannot enter a wrong number; this page takes any rate you type, so it prices negotiated and unpublished processor rates. Use whichever matches the rate you actually pay.</p></details>
+    <details><summary>Can I use it for currencies other than dollars?</summary><p>Yes — the math is unit-agnostic. Enter amount, percentage and fixed fee in your own currency and read fee and net back in the same currency; the $ signs only dress the US example.</p></details>
+    <details><summary>How do I compare two processors on my average ticket?</summary><p>Run both rates through the tool, or solve the crossover directly: (fixed A − fixed B) ÷ (rate B − rate A) is the ticket size where the two cost the same — PayPal's standard and micropayments plans cross at exactly $20.00.</p></details>
+    <details><summary>Is this payment processing fee calculator free?</summary><p>Yes — free, no account, and every keystroke is computed in your browser; nothing you type leaves the page.</p></details>
+  </section>
