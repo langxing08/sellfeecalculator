@@ -880,7 +880,19 @@ function bodyLinkGate(route, body) {
    * cards) against the default article cap of 10; their budgets are raised to 11.
    * /mercari-fee-calculator/ sits exactly at 10 and the new vinted page at 8 — no
    * moves needed there. */
-  const LINK_LIMIT_OVERRIDES = { '/ebay-fee-calculator/': 14, '/': 24, '/ebay-profit-calculator/': 11, '/compare/': 17, '/etsy-fee-calculator/': 14, '/paypal-fee-calculator/': 13, '/amazon-fee-calculator/': 14, '/tiktok-shop-fee-calculator/': 11, '/ebay-1099-k/': 11, '/poshmark-fee-calculator/': 11, '/depop-fee-calculator/': 11, '/grailed-fee-calculator/': 11 };
+  /* 2026-12-24 (每日增长 补页, change 47176d4478cc): /seller-fee-calculator/ registers —
+   * the guide page gets its route + sitemap + llms.txt entry, the hub's platform matrix
+   * gains the /seller-fee-calculator/ card, and the four sibling pages (ebay / etsy /
+   * poshmark / mercari calculators) each gain one "seller fee calculator" anchor — all
+   * required by the change acceptance, so budgets are raised to match instead of
+   * dropping a body link, same as every prior budget move above: '/' renders 25
+   * distinct in-body links and tripped its 2026-12-23 budget of 24;
+   * /etsy-fee-calculator/ 15 of 14, /poshmark-fee-calculator/ 12 of 11,
+   * /mercari-fee-calculator/ 11 of the default 10 (first override needed — it sat
+   * exactly at 10 after the 12-23 vinted links); /ebay-fee-calculator/ lands exactly
+   * at its budget of 14, no move. The new guide itself renders 12 distinct in-body
+   * links against the default article cap of 10. */
+  const LINK_LIMIT_OVERRIDES = { '/ebay-fee-calculator/': 14, '/': 25, '/ebay-profit-calculator/': 11, '/compare/': 17, '/etsy-fee-calculator/': 15, '/paypal-fee-calculator/': 13, '/amazon-fee-calculator/': 14, '/tiktok-shop-fee-calculator/': 11, '/ebay-1099-k/': 11, '/poshmark-fee-calculator/': 12, '/mercari-fee-calculator/': 11, '/depop-fee-calculator/': 11, '/grailed-fee-calculator/': 11, '/seller-fee-calculator/': 12 };
   const limit = LINK_LIMIT_OVERRIDES[route] ?? ((route === '/' || route === '/compare/') ? 15 : 10);
   if (hrefs.length > limit) {
     console.error(`BUILD FAIL (R22b link gate): ${route} has ${hrefs.length} distinct in-body internal links (limit ${limit}): ${hrefs.join(' ')}`);
