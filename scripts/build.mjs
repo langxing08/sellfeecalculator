@@ -286,6 +286,15 @@ const routes = [
    * data-calculator root, same as the FBA pages) — the dedicated module owns the
    * wiring. lm0 stamps the first sitemap lastmod. */
   { r: '/vinted-fee-calculator/', body: 'vinted-fee-calculator.html', title: 'Vinted Fee Calculator – 0% Selling Fee & Buyer Protection, Explained', desc: 'Vinted fee calculator: seller net on the 0% selling-fee marketplace (Germany 5% exception), the buyer-side Buyer Protection fee by market, worked examples and FAQ — exact payout on one input, every rate source-linked and dated.', nav: null, calc: true, wa: true, crumb: ['Tools', 'Vinted Fee Calculator'], lm0: '2026-12-23' },
+  /* 每日增长 2026-12-24 (补页): /seller-fee-calculator/ — the "seller fee calculator"
+   * cross-platform guide page (planned 2026-12-24 alongside
+   * /payment-processing-fee-calculator/, which shipped in the same batch). English
+   * guide only: per-platform rate table (eBay / Etsy / Poshmark / Mercari …), each
+   * row carrying its official source link and verification date, plus the same-order
+   * net payout example — no interactive tool of its own (no calc/wa bootstrap). This
+   * route entry is what emits the page into dist/, sitemap.xml and llms.txt. lm0
+   * stamps the first sitemap lastmod. */
+  { r: '/seller-fee-calculator/', body: 'seller-fee-calculator.html', title: 'Seller Fee Calculator – eBay, Etsy, Poshmark & Mercari Fees on One Order', desc: 'Cross-platform seller fee calculator guide: eBay, Etsy, Poshmark and Mercari rates side by side on the same $100 order — every rate linked to its official fee page with the date we verified it.', nav: null, crumb: ['Guides', 'Seller Fee Calculator'], article: true, lm0: '2026-12-24' },
   { r: '/ebay-spreadsheet-template/', body: 'ebay-spreadsheet-template.html', title: 'Free eBay Spreadsheet Template – Fees, Profit & Inventory', desc: 'Free eBay fee and profit tracking spreadsheet — same sourced rates as our calculator, works in Excel and Google Sheets. Email for the download.', nav: 'ebay-spreadsheet-template', crumb: ['Resources', 'Spreadsheet Template'] },
   { r: '/methodology/', body: 'methodology.html', title: 'Fee Methodology – How We Calculate Every Rate', desc: 'Official sources only, category-level precision, versioned rate library with regression tests, and a clear list of what we don\u2019t model.', nav: 'methodology', crumb: ['Resources', 'Methodology'] },
   { r: '/changelog/', body: 'changelog.html', title: 'Fee Rate Changelog – Every Change, Versioned', desc: 'Every rate change is versioned, dated, and logged. Current library: v' + cfg.version.slice(1) + ', verified ' + verifiedAt + '.', nav: null, crumb: ['Resources', 'Fee Rate Changelog'] },
@@ -697,6 +706,7 @@ const DIRECT = {
   '/depop-fee-calculator/': `<p class="lead-answer">US Depop sellers pay <strong>no selling fee</strong> — only <strong>${pc(DP.payment_processing.rate)} + ${usd(DP.payment_processing.fixed)} Depop Payments processing</strong> on item plus shipping plus tax; a $50 item nets ${usd(dp50keep)} — per Depop's official seller fees page, verified ${DATE}.</p>`,
   '/stockx-fee-calculator/': `<p class="lead-answer">StockX takes a <strong>${pc(SX.transaction_fee.levels[0].rate)} transaction fee at Level 1</strong> (down to ${pc(SX.transaction_fee.levels[4].rate)} at Level 5) plus <strong>${pc(SX.payment_processing.rate)} payment processing</strong>, with $5 minimums and $5 US shipping — per StockX's official seller fees page, verified ${DATE}.</p>`,
   '/ebay-spreadsheet-template/': `<p class="lead-answer">The spreadsheet computes the same stack as our calculators: <strong>${pc(ebMost)} final value fee plus ${usd(poHi)} per order</strong> on most categories, every rate linked to its official source and version-stamped — per eBay's official selling fees page, verified ${DATE}.</p>`,
+  '/seller-fee-calculator/': `<p class="lead-answer">On the same $100 order you keep <strong>${usd(100 - EB100)} on eBay</strong> (${pc(ebMost)} + ${usd(poHi)} per order), <strong>${usd(100 - mc100)} on Mercari</strong> (flat ${pc(MC.rate)}), <strong>${usd(100 - pm100)} on Poshmark</strong> (${pc(PM.at_or_above.rate)} at ${PM.threshold}+) and <strong>${usd(100 - etsy100)} on Etsy</strong> (${usd(ET.listing_fee.fee)} listing + ${pc(ET.transaction_fee.rate)} + ${pc(ET.payment_processing.rate)} + ${usd(ET.payment_processing.fixed)} processing) — per each platform's official fee page, verified ${DATE}.</p>`,
 };
 /* '/' and '/ebay-fee-calculator/': lead-answer lands with the R24c copy — see header note. */
 
@@ -870,7 +880,19 @@ function bodyLinkGate(route, body) {
    * cards) against the default article cap of 10; their budgets are raised to 11.
    * /mercari-fee-calculator/ sits exactly at 10 and the new vinted page at 8 — no
    * moves needed there. */
-  const LINK_LIMIT_OVERRIDES = { '/ebay-fee-calculator/': 14, '/': 24, '/ebay-profit-calculator/': 11, '/compare/': 17, '/etsy-fee-calculator/': 14, '/paypal-fee-calculator/': 13, '/amazon-fee-calculator/': 14, '/tiktok-shop-fee-calculator/': 11, '/ebay-1099-k/': 11, '/poshmark-fee-calculator/': 11, '/depop-fee-calculator/': 11, '/grailed-fee-calculator/': 11 };
+  /* 2026-12-24 (每日增长 补页, change 47176d4478cc): /seller-fee-calculator/ registers —
+   * the guide page gets its route + sitemap + llms.txt entry, the hub's platform matrix
+   * gains the /seller-fee-calculator/ card, and the four sibling pages (ebay / etsy /
+   * poshmark / mercari calculators) each gain one "seller fee calculator" anchor — all
+   * required by the change acceptance, so budgets are raised to match instead of
+   * dropping a body link, same as every prior budget move above: '/' renders 25
+   * distinct in-body links and tripped its 2026-12-23 budget of 24;
+   * /etsy-fee-calculator/ 15 of 14, /poshmark-fee-calculator/ 12 of 11,
+   * /mercari-fee-calculator/ 11 of the default 10 (first override needed — it sat
+   * exactly at 10 after the 12-23 vinted links); /ebay-fee-calculator/ lands exactly
+   * at its budget of 14, no move. The new guide itself renders 12 distinct in-body
+   * links against the default article cap of 10. */
+  const LINK_LIMIT_OVERRIDES = { '/ebay-fee-calculator/': 14, '/': 25, '/ebay-profit-calculator/': 11, '/compare/': 17, '/etsy-fee-calculator/': 15, '/paypal-fee-calculator/': 13, '/amazon-fee-calculator/': 14, '/tiktok-shop-fee-calculator/': 11, '/ebay-1099-k/': 11, '/poshmark-fee-calculator/': 12, '/mercari-fee-calculator/': 11, '/depop-fee-calculator/': 11, '/grailed-fee-calculator/': 11, '/seller-fee-calculator/': 12 };
   const limit = LINK_LIMIT_OVERRIDES[route] ?? ((route === '/' || route === '/compare/') ? 15 : 10);
   if (hrefs.length > limit) {
     console.error(`BUILD FAIL (R22b link gate): ${route} has ${hrefs.length} distinct in-body internal links (limit ${limit}): ${hrefs.join(' ')}`);
@@ -1068,6 +1090,7 @@ const LLMS_GROUPS = [
     ['/paypal-fee-calculator/', 'PayPal Fee Calculator'],
     ['/ebay-paypal-fee-calculator/', 'eBay + PayPal Calculator'],
     ['/shopify-fee-calculator/', 'Shopify Fee Calculator'],
+    ['/seller-fee-calculator/', 'Seller Fee Calculator (eBay, Etsy, Poshmark & Mercari)'],
     ['/compare/', 'All Platform Comparison'],
   ] },
   { h: 'Tax & tools', pages: [
