@@ -221,6 +221,13 @@ const routes = [
    * integer-cents math), same pattern as the dedicated-module pages. lm0 stamps the
    * first sitemap lastmod. */
   { r: '/payment-processing-fee-calculator/', body: 'payment-processing-fee-calculator.html', title: 'Payment Processing Fee Calculator – Percent + Fixed Fee, Any Processor', desc: `Enter any percentage + fixed fee rate and get the exact processing fee and net payout per payment — PayPal and Shopify published rates worked through the same $100 order, official sources verified ${DATE}.`, nav: null, wa: true, crumb: ['Tools', 'Payment Processing Fee Calculator'], lm0: '2026-12-24' },
+  /* 增长 12-30 (task_c884455b02fa48029bac): /square-fee-calculator/ — the "square fee
+   * calculator" tool page. Rates are page literals (Square has no feerates namespace;
+   * verified 2026-12-30 against squareup.com/us/en/pricing): Free in-person 2.6% + 15¢ /
+   * online 3.3% + 30¢, Plus 2.5% + 15¢ / 2.9% + 30¢, Premium 2.4% + 15¢ / 2.9% + 30¢.
+   * calc:false — same shape as /payment-processing-fee-calculator/ (its dedicated module
+   * wiring lands with the calculator-logic task). lm0 stamps the first sitemap lastmod. */
+  { r: '/square-fee-calculator/', body: 'square-fee-calculator.html', title: 'Square Fee Calculator – 2.6% + 15¢ In-Person, 3.3% + 30¢ Online', desc: 'Square fee calculator: Free plan 2.6% + 15¢ in-person and 3.3% + 30¢ online, Plus 2.5% + 15¢ / 2.9% + 30¢, Premium 2.4% + 15¢ / 2.9% + 30¢ — fee and seller net payout on one input, rates from squareup.com/us/en/pricing.', nav: null, wa: true, crumb: ['Tools', 'Square Fee Calculator'], lm0: '2026-12-30' },
   { r: '/ebay-1099-k/', body: 'ebay-1099-k.html', title: 'eBay 1099-K Thresholds 2026 – $600 Rumor vs Real Rules', desc: 'For 2025 and 2026 the federal 1099-K threshold is over $20,000 AND 200 transactions. The $600 rule was repealed — you still report income without a 1099-K.', nav: 'ebay-1099-k', crumb: ['Taxes', 'eBay 1099-K'] },
   { r: '/etsy-1099-k/', body: 'etsy-1099-k.html', title: 'Etsy 1099-K Thresholds 2026 – $600 Rumor vs Real Rules', desc: 'Does Etsy send a 1099-K? The real 2026 federal threshold is $20,000 AND 200 transactions, not $600. What counts, where to find it, what you owe either way.', nav: null, crumb: ['Taxes', 'Etsy 1099-K'] },
   { r: '/poshmark-1099/', body: 'poshmark-1099.html', title: 'Poshmark 1099 Thresholds 2026 – Forms, Limits, Real Rules', desc: 'When does Poshmark send a 1099-K? The 2026 federal threshold is $20,000 and 200 transactions, not $600. Limits, forms, state rules, what you report anyway.', nav: null, crumb: ['Taxes', 'Poshmark 1099-K'] },
@@ -723,6 +730,10 @@ const DIRECT = {
   '/stockx-fee-calculator/': `<p class="lead-answer">StockX takes a <strong>${pc(SX.transaction_fee.levels[0].rate)} transaction fee at Level 1</strong> (down to ${pc(SX.transaction_fee.levels[4].rate)} at Level 5) plus <strong>${pc(SX.payment_processing.rate)} payment processing</strong>, with $5 minimums and $5 US shipping — per StockX's official seller fees page, verified ${DATE}.</p>`,
   '/ebay-spreadsheet-template/': `<p class="lead-answer">The spreadsheet computes the same stack as our calculators: <strong>${pc(ebMost)} final value fee plus ${usd(poHi)} per order</strong> on most categories, every rate linked to its official source and version-stamped — per eBay's official selling fees page, verified ${DATE}.</p>`,
   '/seller-fee-calculator/': `<p class="lead-answer">On the same $100 order you keep <strong>${usd(100 - EB100)} on eBay</strong> (${pc(ebMost)} + ${usd(poHi)} per order), <strong>${usd(100 - mc100)} on Mercari</strong> (flat ${pc(MC.rate)}), <strong>${usd(100 - pm100)} on Poshmark</strong> (${pc(PM.at_or_above.rate)} at ${PM.threshold}+) and <strong>${usd(100 - etsy100)} on Etsy</strong> (${usd(ET.listing_fee.fee)} listing + ${pc(ET.transaction_fee.rate)} + ${pc(ET.payment_processing.rate)} + ${usd(ET.payment_processing.fixed)} processing) — per each platform's official fee page, verified ${DATE}.</p>`,
+  /* 增长 12-30: /square-fee-calculator/ lead-answer — page literals like TAX_RULE (no
+   * feerates namespace for Square), so a feerates bump never rewrites it. Injected only
+   * if the page body ships without its own .lead-answer (G-1 gate below). */
+  '/square-fee-calculator/': `<p class="lead-answer">Square's Free plan charges <strong>2.6% + 15¢ for in-person card payments</strong> and <strong>3.3% + 30¢ for online payments</strong> (Plus 2.5% + 15¢ / 2.9% + 30¢, Premium 2.4% + 15¢ / 2.9% + 30¢) — a $100 in-person sale costs $2.75 in fees and nets $97.25 — per Square's official pricing page (squareup.com/us/en/pricing), verified 2026-12-30.</p>`,
 };
 /* '/' and '/ebay-fee-calculator/': lead-answer lands with the R24c copy — see header note. */
 
@@ -1117,6 +1128,7 @@ const LLMS_GROUPS = [
     ['/shopify-fee-calculator/', 'Shopify Fee Calculator'],
     ['/seller-fee-calculator/', 'Seller Fee Calculator (eBay, Etsy, Poshmark & Mercari)'],
     ['/payment-processing-fee-calculator/', 'Payment Processing Fee Calculator'],
+    ['/square-fee-calculator/', 'Square Fee Calculator'],
     ['/compare/', 'All Platform Comparison'],
   ] },
   { h: 'Tax & tools', pages: [
