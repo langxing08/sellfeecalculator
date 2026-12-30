@@ -1,0 +1,96 @@
+<div class="crumbs"><a href="/">Home</a> › Tools › Square Fee Calculator</div>
+  <h1>Square Fee Calculator</h1>
+  <p class="lead-answer">Square charges US sellers a <strong>percentage + fixed fee</strong> on every transaction, set by plan and channel: on the free plan an in-person card payment costs <strong>2.6% + 15¢</strong> and an online payment costs <strong>3.3% + 30¢</strong> — a $100 in-person sale leaves <strong>$97.25</strong> after $2.75 in fees. Pick a channel in the tool below and the fee lines and net payout recompute as you type, per Square's official pricing page, verified 2026-12-26.</p>
+  <p class="hero-sub">Most Square calculators quote one blended number. This one splits the two lines Square actually charges — the percentage that scales with the payment and the fixed fee that does not — so a $10 tap and a $1,000 invoice show their real, different cost shares.</p>
+  <div style="margin:10px 0 18px"><span class="page-badge">✓ Rates verified 2026-12-26 — <a href="/methodology/">how we verify</a></span></div>
+
+  <section class="card calc-card" aria-label="Square fee calculator" data-calculator="square" data-method="in_person">
+    <div style="font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:var(--ink-3); margin-bottom:10px">Inputs — your amount and Square channel</div>
+    <div class="calc-grid">
+      <div class="field"><label for="sq-amt">Payment amount received</label>
+        <input class="inp" id="sq-amt" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="100.00" data-in="amount"></div>
+      <div class="field"><label for="sq-method">Channel</label>
+        <select class="inp" id="sq-method" data-in="method">
+          <option value="in_person" selected>In-person (card present) — 2.6% + 15¢</option>
+          <option value="online">Online (eCommerce) — 3.3% + 30¢</option>
+        </select></div>
+    </div>
+    <div class="result-card">
+      <div class="result-head">
+        <strong style="font-size:14px" id="sq-head" data-out="head">Results — $100.00 in-person</strong>
+        <span class="chip-verify">Verified 2026-12-26 ↗</span>
+      </div>
+      <table class="fee-lines">
+        <thead><tr><th>Fee line</th><th style="width:110px">Amount</th></tr></thead>
+        <tbody>
+          <tr><td class="c-name">Percentage fee <span id="sq-rate" data-out="rate">2.60%</span> <span class="srcline">— <a href="https://squareup.com/us/en/pricing" target="_blank" rel="noopener">Square: pricing (official)</a><span class="chip-verify">Verified 2026-12-26 ↗</span></span></td><td class="c-amt fee-amt" id="sq-fee-pct" data-out="fee-pct">−$2.60</td></tr>
+          <tr><td class="c-name">Fixed fee <span id="sq-fixed" data-out="fixed">$0.15</span> per transaction <span class="srcline">— flat, whatever the amount</span></td><td class="c-amt fee-amt" id="sq-fee-fixed" data-out="fee-fixed">−$0.15</td></tr>
+          <tr class="fee-total"><td class="c-name fee-total-lbl">Square fees total</td><td class="c-amt fee-total-amt" id="sq-fee" data-out="fee">−$2.75</td></tr>
+        </tbody>
+      </table>
+      <div class="net-row"><span class="lbl">You keep</span><span class="val"><span id="sq-net" data-out="net">$97.25</span> <small>of <span id="sq-net-base" data-out="net-base">$100.00</span></small></span></div>
+    </div>
+    <p class="errline">Found an error? <a href="mailto:contact@sellfeecalculator.com">Report it</a> — we re-check against the official page and log the fix.</p>
+  </section>
+
+  <div class="geo-answer">
+    <span class="k">Quick answer</span>
+    On the free Square plan, a $100 in-person card payment costs <strong>$2.75</strong> (2.6% + 15¢) and leaves <strong>$97.25</strong>; the same $100 paid online costs $3.60 (3.3% + 30¢) and leaves $96.40 — per Square's official pricing page, verified 2026-12-26. <a href="https://squareup.com/us/en/pricing" target="_blank" rel="noopener">Square: pricing (official) ↗</a>
+  </div>
+
+  <h2>Square rates by plan and channel</h2>
+  <p>Square prices every transaction as <span class="num">fee = amount × rate + fixed fee</span>. Both numbers depend on your plan and on how the payment was taken: in-person card-present rates run below online rates on every plan. These are the published US transaction rates, each anchored to Square's own pricing page:</p>
+  <div class="tbl-wrap"><table class="data num">
+    <thead><tr><th>Plan</th><th>Channel</th><th>Published rate</th><th>Fee on $100</th><th>You keep</th><th>Official source</th><th>Verified</th></tr></thead>
+    <tbody>
+      <tr><td>Free</td><td>In-person (card present)</td><td>2.6% + 15¢</td><td>$2.75</td><td>$97.25</td><td><a href="https://squareup.com/us/en/pricing" target="_blank" rel="noopener">Square: pricing (official) ↗</a></td><td><span class="chip-verify">2026-12-26 ↗</span></td></tr>
+      <tr><td>Free</td><td>Online (eCommerce)</td><td>3.3% + 30¢</td><td>$3.60</td><td>$96.40</td><td><a href="https://squareup.com/us/en/pricing" target="_blank" rel="noopener">Square: pricing (official) ↗</a></td><td><span class="chip-verify">2026-12-26 ↗</span></td></tr>
+      <tr><td>Plus</td><td>In-person (card present)</td><td>2.5% + 15¢</td><td>$2.65</td><td>$97.35</td><td><a href="https://squareup.com/us/en/pricing" target="_blank" rel="noopener">Square: pricing (official) ↗</a></td><td><span class="chip-verify">2026-12-26 ↗</span></td></tr>
+      <tr><td>Plus</td><td>Online (eCommerce)</td><td>2.9% + 30¢</td><td>$3.20</td><td>$96.80</td><td><a href="https://squareup.com/us/en/pricing" target="_blank" rel="noopener">Square: pricing (official) ↗</a></td><td><span class="chip-verify">2026-12-26 ↗</span></td></tr>
+      <tr><td>Premium</td><td>In-person (card present)</td><td>2.4% + 15¢</td><td>$2.55</td><td>$97.45</td><td><a href="https://squareup.com/us/en/pricing" target="_blank" rel="noopener">Square: pricing (official) ↗</a></td><td><span class="chip-verify">2026-12-26 ↗</span></td></tr>
+      <tr><td>Premium</td><td>Online (eCommerce)</td><td>2.9% + 30¢</td><td>$3.20</td><td>$96.80</td><td><a href="https://squareup.com/us/en/pricing" target="_blank" rel="noopener">Square: pricing (official) ↗</a></td><td><span class="chip-verify">2026-12-26 ↗</span></td></tr>
+    </tbody>
+  </table></div>
+  <p class="note"><span class="srcline">Source (all rows): <a href="https://squareup.com/us/en/pricing" target="_blank" rel="noopener">Square: pricing (official) ↗</a> · <span class="chip-verify">Verified 2026-12-26 ↗</span></span></p>
+  <p>Read the plan column with its trade in mind: Plus and Premium trade a monthly subscription for a few tenths of a point off the rate — the in-person rate steps 2.6% → 2.5% → 2.4%, and the online rate drops from 3.3% + 30¢ on the free plan to 2.9% + 30¢ on both paid plans. Whether the subscription pays for itself is pure ticket-volume arithmetic; this page prices the transaction lines only and does not model the monthly plan cost.</p>
+
+  <h2>Worked examples, line by line</h2>
+  <p>The examples run the exact math the calculator performs (integer cents, per-line rounding), free-plan rates:</p>
+  <p><strong>Worked example 1 — $100 in-person (card present), Free plan.</strong> Percentage fee: 2.6% × $100.00 = $2.60. Fixed fee: $0.15. Fees total <strong>$2.75</strong> — you keep <strong>$97.25</strong> of $100.00.</p>
+  <p><strong>Worked example 2 — $100 online (eCommerce), Free plan.</strong> Percentage fee: 3.3% × $100.00 = $3.30. Fixed fee: $0.30. Fees total <strong>$3.60</strong> — you keep <strong>$96.40</strong> of $100.00.</p>
+  <div class="tbl-wrap"><table class="data num">
+    <thead><tr><th>Payment</th><th>In-person fee (2.6% + 15¢)</th><th>You keep</th><th>Online fee (3.3% + 30¢)</th><th>You keep</th></tr></thead>
+    <tbody>
+      <tr><td>$10.00</td><td>$0.41</td><td>$9.59</td><td>$0.63</td><td>$9.37</td></tr>
+      <tr><td>$50.00</td><td>$1.45</td><td>$48.55</td><td>$1.95</td><td>$48.05</td></tr>
+      <tr><td>$100.00</td><td>$2.75</td><td>$97.25</td><td>$3.60</td><td>$96.40</td></tr>
+      <tr><td>$500.00</td><td>$13.15</td><td>$486.85</td><td>$16.80</td><td>$483.20</td></tr>
+    </tbody>
+  </table></div>
+  <p>Notice how the 15¢ and 30¢ tolls shrink in share as tickets grow — on a $10 payment the fixed fee alone is 1.5–3% of the sale before the percentage starts, while on $500 it is a rounding error. That is why the in-person vs online gap widens with ticket size: at $100 online costs $0.85 more, at $500 it costs $3.65 more.</p>
+
+  <h2>Square vs PayPal and other processors</h2>
+  <p>Square is one processor among several a seller can route a card through. If the same $100 payment arrives as a PayPal goods &amp; services transfer instead, it costs $2.99 under PayPal's current 2.99% rate with no fixed fee — the <a href="/paypal-fee-calculator/">PayPal fee calculator</a> prices every published PayPal channel, including checkout and cross-border surcharges. And if your rate is a negotiated merchant contract that appears on no price list, the <a href="/payment-processing-fee-calculator/">payment processing fee calculator</a> takes any percentage-plus-fixed-fee stack as input, so you can price your actual contract next to Square's published table.</p>
+
+  <div class="cta-compare">
+    <div><div class="t">Getting paid through PayPal too?</div>
+    <div class="d">Every published PayPal channel priced from the official fee table — G&amp;S, checkout, QR, cross-border.</div></div>
+    <a class="btn" href="/paypal-fee-calculator/">PayPal fee calculator →</a>
+  </div>
+  <div class="cta-compare" style="background:var(--surface); border-color:var(--line-strong)">
+    <div><div class="t" style="color:var(--ink)">Have a negotiated processor rate?</div>
+    <div class="d">Type any percentage + fixed fee in and see the fee lines and net payout recompute live.</div></div>
+    <a class="btn btn-ghost" href="/payment-processing-fee-calculator/">Payment processing fee calculator →</a>
+  </div>
+
+  <h2>FAQ</h2>
+  <section class="faq">
+    <details open><summary>What is Square's fee?</summary><p>On the free plan, 2.6% + 15¢ per in-person (card-present) transaction and 3.3% + 30¢ per online transaction. Paid plans lower the rate: Plus is 2.5% + 15¢ in-person / 2.9% + 30¢ online, and Premium is 2.4% + 15¢ in-person / 2.9% + 30¢ online — per Square's official US pricing page, verified 2026-12-26.</p></details>
+    <details><summary>How do I calculate Square fees?</summary><p>Multiply the payment by the channel's percentage rate and add the fixed fee: $100 in-person is $100 × 2.6% + $0.15 = $2.75, leaving $97.25. Online the same payment is $100 × 3.3% + $0.30 = $3.60, leaving $96.40. The calculator above runs this as you type.</p></details>
+    <details><summary>Does Square charge more for online payments?</summary><p>Yes — on every plan the online rate is higher than the in-person one: 3.3% + 30¢ vs 2.6% + 15¢ on the free plan, and 2.9% + 30¢ vs 2.4–2.5% + 15¢ on Plus and Premium. Card-present payments carry less risk, and the published rates reflect that.</p></details>
+    <details><summary>Is a paid Square plan worth it?</summary><p>It depends on ticket size and volume. On a $100 in-person sale, Premium saves $0.20 over the free plan (2.4% vs 2.6%); you would need roughly $7,500 in monthly in-person volume for that saving to cover a subscription before Premium's monthly cost even enters. Run your average ticket through both rates above and compare.</p></details>
+    <details><summary>Are these rates current?</summary><p>Yes — every rate on this page is captured from Square's official US pricing page (squareup.com/us/en/pricing) and dated with its verification stamp, 2026-12-26. We re-check against the official page and log fixes rather than estimating.</p></details>
+    <details><summary>Is this Square fee calculator free?</summary><p>Yes — free, no account, and every keystroke is computed in your browser; nothing you type leaves the page.</p></details>
+  </section>
+
+  <p class="errline">Found an error? <a href="mailto:contact@sellfeecalculator.com">Report it</a> — we re-check against the official page and log the fix.</p>
