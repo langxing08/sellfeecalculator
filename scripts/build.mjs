@@ -938,7 +938,18 @@ function bodyLinkGate(route, body) {
    * match (13 → 14) instead of dropping a body link, same as every prior move above.
    * The new page itself renders 7 distinct in-body links — under the default cap,
    * no override needed. */
-  const LINK_LIMIT_OVERRIDES = { '/ebay-fee-calculator/': 14, '/': 25, '/ebay-profit-calculator/': 11, '/compare/': 17, '/etsy-fee-calculator/': 15, '/paypal-fee-calculator/': 14, '/amazon-fee-calculator/': 14, '/tiktok-shop-fee-calculator/': 11, '/ebay-1099-k/': 11, '/poshmark-fee-calculator/': 12, '/mercari-fee-calculator/': 11, '/depop-fee-calculator/': 11, '/grailed-fee-calculator/': 11, '/seller-fee-calculator/': 12 };
+  /* 增长 12-31 (preview repair, build fix): /ebay-calculator/ is a real page again
+   * and the change acceptance requires its anchors on the hub and the eBay pages —
+   * the hub's "Just want a quick price-in, fees-out answer?" dedicated-calculator
+   * sentence and /ebay-fee-calculator/'s "Want the short version?" standalone link.
+   * The hub renders 26 distinct in-body links and tripped its 2026-12-24 budget of
+   * 25; /ebay-fee-calculator/ renders 15 and tripped its budget of 14. Both budgets
+   * are raised to match ('/' 25 → 26, '/ebay-fee-calculator/' 14 → 15) instead of
+   * dropping a body link, same as every prior budget move above. The rebuilt
+   * /ebay-calculator/ page renders 5 distinct in-body links and
+   * /ebay-paypal-fee-calculator/ renders 8 (5 body + grailed/ebayuk/cards related
+   * cards) — both under the default article cap of 10, no overrides needed there. */
+  const LINK_LIMIT_OVERRIDES = { '/ebay-fee-calculator/': 15, '/': 26, '/ebay-profit-calculator/': 11, '/compare/': 17, '/etsy-fee-calculator/': 15, '/paypal-fee-calculator/': 14, '/amazon-fee-calculator/': 14, '/tiktok-shop-fee-calculator/': 11, '/ebay-1099-k/': 11, '/poshmark-fee-calculator/': 12, '/mercari-fee-calculator/': 11, '/depop-fee-calculator/': 11, '/grailed-fee-calculator/': 11, '/seller-fee-calculator/': 12 };
   const limit = LINK_LIMIT_OVERRIDES[route] ?? ((route === '/' || route === '/compare/') ? 15 : 10);
   if (hrefs.length > limit) {
     console.error(`BUILD FAIL (R22b link gate): ${route} has ${hrefs.length} distinct in-body internal links (limit ${limit}): ${hrefs.join(' ')}`);
