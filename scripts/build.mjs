@@ -959,7 +959,16 @@ function bodyLinkGate(route, body) {
    * instead of dropping a body link, same as every prior budget move above.
    * /payment-processing-fee-calculator/ renders 8 distinct in-body links after the
    * new anchor — under the default article cap of 10, no override needed. */
-  const LINK_LIMIT_OVERRIDES = { '/ebay-fee-calculator/': 15, '/': 27, '/ebay-profit-calculator/': 11, '/compare/': 17, '/etsy-fee-calculator/': 15, '/paypal-fee-calculator/': 15, '/amazon-fee-calculator/': 14, '/tiktok-shop-fee-calculator/': 11, '/ebay-1099-k/': 11, '/poshmark-fee-calculator/': 12, '/mercari-fee-calculator/': 11, '/depop-fee-calculator/': 11, '/grailed-fee-calculator/': 11, '/seller-fee-calculator/': 13 };
+  /* 增长 (ebay-vs-poshmark-vs-mercari 对比页强化): the hub's "Compare platforms side
+   * by side" section gains one /ebay-vs-poshmark-vs-mercari/ in-body link — the
+   * change acceptance requires a home → comparison-page in-body link. The hub now
+   * renders 28 distinct in-body links and tripped its previous budget of 27, so
+   * the budget is raised to match (27 → 28) instead of dropping a body link, same
+   * as every prior budget move above. The change's other source pages stay inside
+   * their budgets: /poshmark-fee-calculator/ 12 of 12, /mercari-fee-calculator/
+   * 11 of 11, /depop-fee-calculator/ 11 of 11, /ebay-vs-poshmark-vs-mercari/ 10
+   * of the default article cap — no overrides needed there. */
+  const LINK_LIMIT_OVERRIDES = { '/ebay-fee-calculator/': 15, '/': 28, '/ebay-profit-calculator/': 11, '/compare/': 17, '/etsy-fee-calculator/': 15, '/paypal-fee-calculator/': 15, '/amazon-fee-calculator/': 14, '/tiktok-shop-fee-calculator/': 11, '/ebay-1099-k/': 11, '/poshmark-fee-calculator/': 12, '/mercari-fee-calculator/': 11, '/depop-fee-calculator/': 11, '/grailed-fee-calculator/': 11, '/seller-fee-calculator/': 13 };
   const limit = LINK_LIMIT_OVERRIDES[route] ?? ((route === '/' || route === '/compare/') ? 15 : 10);
   if (hrefs.length > limit) {
     console.error(`BUILD FAIL (R22b link gate): ${route} has ${hrefs.length} distinct in-body internal links (limit ${limit}): ${hrefs.join(' ')}`);
