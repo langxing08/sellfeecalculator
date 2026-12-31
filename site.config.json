@@ -47,6 +47,22 @@
       "hub": "/compare/",
       "siblings": ["/ebay-fee-calculator/", "/etsy-fee-calculator/", "/poshmark-fee-calculator/", "/mercari-fee-calculator/"],
       "lm0": "2026-12-24"
+    },
+    {
+      "route": "/ebay-calculator/",
+      "body": "ebay-calculator.html",
+      "title": "eBay Calculator – Fees & Net Payout on Any Sale Price",
+      "desc": "Free eBay calculator: enter your sale price and get the final value fee (13.6% in most categories + $0.40 per order), total eBay fees and your net profit — every rate linked to eBay's official fee page with the date we verified it.",
+      "role": "tool",
+      "keyword": "ebay calculator",
+      "nav": null,
+      "calc": true,
+      "wa": true,
+      "article": false,
+      "crumb": ["Tools", "eBay Calculator"],
+      "hub": null,
+      "siblings": ["/ebay-fee-calculator/", "/ebay-paypal-fee-calculator/"],
+      "lm0": "2026-12-31"
     }
   ]
 }
