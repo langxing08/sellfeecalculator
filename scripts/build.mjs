@@ -949,7 +949,17 @@ function bodyLinkGate(route, body) {
    * /ebay-calculator/ page renders 5 distinct in-body links and
    * /ebay-paypal-fee-calculator/ renders 8 (5 body + grailed/ebayuk/cards related
    * cards) — both under the default article cap of 10, no overrides needed there. */
-  const LINK_LIMIT_OVERRIDES = { '/ebay-fee-calculator/': 15, '/': 26, '/ebay-profit-calculator/': 11, '/compare/': 17, '/etsy-fee-calculator/': 15, '/paypal-fee-calculator/': 14, '/amazon-fee-calculator/': 14, '/tiktok-shop-fee-calculator/': 11, '/ebay-1099-k/': 11, '/poshmark-fee-calculator/': 12, '/mercari-fee-calculator/': 11, '/depop-fee-calculator/': 11, '/grailed-fee-calculator/': 11, '/seller-fee-calculator/': 12 };
+  /* 增长 12-31 (apple-pay instant transfer interlink): the four source pages each gain
+   * one /apple-pay-instant-transfer-fee-calculator/ in-body link — the change acceptance
+   * requires it. The hub matrix card, a cash-out paragraph on /paypal-fee-calculator/,
+   * a percentage-with-minimum note on /payment-processing-fee-calculator/ and a tool
+   * pointer on /seller-fee-calculator/. Three of them sat exactly at their budgets:
+   * '/' at 26 and /paypal-fee-calculator/ at 14 (raised to 27 / 15),
+   * /seller-fee-calculator/ at its 12 override (raised to 13) — raised to match
+   * instead of dropping a body link, same as every prior budget move above.
+   * /payment-processing-fee-calculator/ renders 8 distinct in-body links after the
+   * new anchor — under the default article cap of 10, no override needed. */
+  const LINK_LIMIT_OVERRIDES = { '/ebay-fee-calculator/': 15, '/': 27, '/ebay-profit-calculator/': 11, '/compare/': 17, '/etsy-fee-calculator/': 15, '/paypal-fee-calculator/': 15, '/amazon-fee-calculator/': 14, '/tiktok-shop-fee-calculator/': 11, '/ebay-1099-k/': 11, '/poshmark-fee-calculator/': 12, '/mercari-fee-calculator/': 11, '/depop-fee-calculator/': 11, '/grailed-fee-calculator/': 11, '/seller-fee-calculator/': 13 };
   const limit = LINK_LIMIT_OVERRIDES[route] ?? ((route === '/' || route === '/compare/') ? 15 : 10);
   if (hrefs.length > limit) {
     console.error(`BUILD FAIL (R22b link gate): ${route} has ${hrefs.length} distinct in-body internal links (limit ${limit}): ${hrefs.join(' ')}`);
