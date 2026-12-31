@@ -79,7 +79,7 @@ function copyAsset(kind, name) {
   assets[name] = '/assets/' + out;
   return out;
 }
-['site.css', 'main.js', 'calculator.js', 'compare.js', 'history.js', 'waitlist.js', 'events.js', 'analytics.js', 'engine.js', 'geo.js', 'paypal-fx.js', 'amazon-fba.js', 'amazon-seller-central-calculator.js', 'amazon-fulfillment-calculator.js', 'vinted-calculator.js', 'payment-processing-calculator.js'].forEach(f => copyAsset('js', f));
+['site.css', 'main.js', 'calculator.js', 'compare.js', 'history.js', 'waitlist.js', 'events.js', 'analytics.js', 'engine.js', 'geo.js', 'paypal-fx.js', 'amazon-fba.js', 'amazon-seller-central-calculator.js', 'amazon-fulfillment-calculator.js', 'vinted-calculator.js', 'payment-processing-calculator.js', 'ebay-calculator.js'].forEach(f => copyAsset('js', f));
 try {
   copyFileSync(path.join(ROOT, 'public', 'favicon.svg'), path.join(DIST, 'favicon.svg')); assets['favicon.svg'] = '/favicon.svg';
 } catch { }
@@ -196,10 +196,13 @@ const routes = [
   { r: '/', body: 'home.html', title: 'eBay Fee Calculator 2026 — 13.6% Final Value Fee + $0.40 Per Order | SellFee Calculator', desc: 'Free eBay fee calculator with instant results: the current rate is 13.6% final value fee in most categories plus $0.40 per order — type your price and get the exact net payout immediately. Every rate linked to its official source. Verified 2026-10-17.', nav: null, calc: true, wa: true },
   { r: '/ebay-fee-calculator/', body: 'ebay-fee-calculator.html', title: 'eBay Fee Calculator – Selling Fees, Shipping & Profit (Free)', desc: 'Free eBay fee calculator: final value fee, per-order fee and shipping — see your exact profit before you list. Fees updated for 2026.', nav: 'ebay-fee-calculator', calc: true, wa: true, crumb: ['Tools', 'eBay Fee Calculator'], lm0: '2026-12-02' },
   { r: '/ebay-profit-calculator/', body: 'ebay-profit-calculator.html', title: 'eBay Profit Calculator – Net Payout After All Fees & Costs', desc: 'See true profit after eBay fees, shipping, and item cost. Same sourced rates as our fee calculator, with margin and break-even math.', nav: null, calc: true, wa: true, crumb: ['Tools', 'eBay Profit Calculator'] },
-  /* strat-2026-12-18-40c07c1b: /ebay-calculator/ retired — its unique content was merged
-   * into /ebay-fee-calculator/ (eBay keyword-family consolidation for "ebay calculator").
-   * The route is removed from the build; worker/worker.js 301s /ebay-calculator and
-   * /ebay-calculator/ to /ebay-fee-calculator/. */
+  /* 增长 12-31 (task_ec7e02a5fc0a4beeab66): /ebay-calculator/ is back as a real page — the
+   * standalone "ebay calculator" head-term tool (rank 18.8, ~19 impressions/mo, 0 clicks
+   * while it 301'd here). The dedicated module ebay-calculator.js owns the tool bootstrap
+   * (explicit $0 managed-payments line + off-eBay PayPal compare); calculator.js is skipped
+   * on this route in scripts() below so the two never double-drive the same
+   * data-calculator="ebay" root. lm0 stamps the first sitemap lastmod. */
+  { r: '/ebay-calculator/', body: 'ebay-calculator.html', title: 'eBay Calculator – Fees & Net Payout on One Input (Free)', desc: 'Free eBay calculator: type a sale price and get the exact eBay fees — the 13.6% final value fee in most categories plus $0.40 per order — fees total and net payout. Worked example, FAQ, every rate from the official fee page.', nav: null, calc: true, wa: true, crumb: ['Tools', 'eBay Calculator'], lm0: '2026-12-31' },
   /* 每日增长 2026-12-11: /final-value-fee-calculator/ — dedicated "final value fee calculator"
    * head-term page on the standard eBay engine (data-calculator="ebay" via calculator.js —
    * no dedicated bootstrap needed). lm0 stamps the first sitemap lastmod. */
@@ -502,7 +505,10 @@ function scripts(r) {
   const toolish = r.calc || r.cmp; // any page with an interactive fee tool needs the dataset + engine
   const feesInline = toolish ? '<script>window.__FEES__=' + feesStr + ';</script>' : '';
   const engine = toolish ? '<script src="' + assets['engine.js'] + '"></script>' : '';
-  const calc = r.calc && r.r !== '/compare/' ? '<script src="' + assets['calculator.js'] + '"></script>' : '';
+  /* 增长 12-31: /ebay-calculator/ ships calc:true (engine + __FEES__ injected) but skips the
+   * generic calculator.js bootstrap — its data-calculator="ebay" root is driven by the
+   * dedicated ebay-calculator.js module below, and the two must never double-drive it. */
+  const calc = r.calc && r.r !== '/compare/' && r.r !== '/ebay-calculator/' ? '<script src="' + assets['calculator.js'] + '"></script>' : '';
   const cmp = (r.cmp || r.r === '/compare/') ? '<script src="' + assets['compare.js'] + '"></script>' : '';
   /* strat-2026-12-07-935870aa: FBA page's dedicated module — owns its calculator
    * bootstrap (FBA-specific inputs units/weight/storage never pass through
@@ -534,12 +540,16 @@ function scripts(r) {
    * data-ppcalc markup never passes calculator.js's fixed whitelist, so the route
    * ships calc:false and this module owns the wiring (same pattern as the FBA pages). */
   const ppc = r.r === '/payment-processing-fee-calculator/' ? '<script src="' + assets['payment-processing-calculator.js'] + '"></script>' : '';
+  /* 增长 12-31: the /ebay-calculator/ page's dedicated module — owns the whole tool
+   * bootstrap (explicit $0 managed-payments line, off-eBay PayPal comparison) on the
+   * shared engine; calculator.js is skipped on this route (see above). */
+  const ebc = r.r === '/ebay-calculator/' ? '<script src="' + assets['ebay-calculator.js'] + '"></script>' : '';
   const hist = toolish ? '<script src="' + assets['history.js'] + '"></script>' : '';
   const fx = r.fx ? '<script src="' + assets['paypal-fx.js'] + '"></script>' : '';
   return `
 <script>window.__SFC_PROD_HOST__=${JSON.stringify(cfg.prodHost)};window.__SFC_VERSION__=${JSON.stringify(cfg.version)};</script>
 ${feesInline}${engine}
-<script src="${assets['main.js']}"></script>${calc}${afba}${ascc}${affc}${asfc}${asfec}${vinted}${ppc}${cmp}${hist}${fx}
+<script src="${assets['main.js']}"></script>${calc}${ebc}${afba}${ascc}${affc}${asfc}${asfec}${vinted}${ppc}${cmp}${hist}${fx}
 <script src="${assets['waitlist.js']}"></script>
 <script src="${assets['events.js']}"></script>
 <script src="${assets['geo.js']}"></script>
@@ -1098,6 +1108,7 @@ const LLMS_GROUPS = [
     ['/ebay-fee-calculator/uk/', 'eBay Fee Calculator UK'],
     ['/ebay-fee-calculator/au/', 'eBay Fee Calculator Australia'],
     ['/ebay-profit-calculator/', 'eBay Profit Calculator'],
+    ['/ebay-calculator/', 'eBay Calculator'],
     ['/final-value-fee-calculator/', 'Final Value Fee Calculator'],
     ['/ebay-store-fees/', 'eBay Store Fees'],
     ['/ebay-fee-calculator/trading-cards/', 'Trading Cards Fee Calculator'],
