@@ -1,0 +1,252 @@
+<!-- 增长 12-31 (task_dfdc6bbeedcc49ff8ff3): dedicated "apple pay instant transfer fee calculator"
+     page for /apple-pay-instant-transfer-fee-calculator/. Apple Cash is not a feerates platform,
+     so the rates are page literals verified 2026-12-31 against https://support.apple.com/en-us/HT207881
+     (official): instant transfer to an eligible debit card 1.5% (minimum $0.25, maximum $15);
+     standard transfer to a bank account free, 1–3 business days.
+     ROUTE REGISTRATION NEEDED IN scripts/build.mjs (outside this task's writable claims; two scope
+     requests for it were rejected — agent_scope_request_conflict — so paste this with the build-side
+     edit that owns build.mjs, into `routes`):
+       { r: '/apple-pay-instant-transfer-fee-calculator/', body: 'apple-pay-instant-transfer-fee-calculator.html', title: 'Apple Pay Instant Transfer Fee Calculator – 1.5% (Min $0.25), Bank Transfer Free', desc: 'Free Apple Pay instant transfer fee calculator: type an Apple Cash amount and get the 1.5% instant transfer fee (minimum $0.25, maximum $15) and what arrives on your debit card — standard bank transfers are free in 1–3 business days. Official sources, verified 2026-12-31.', nav: null, wa: true, crumb: ['Tools', 'Apple Pay Instant Transfer Fee Calculator'], lm0: '2026-12-31' },
+     In the SAME edit, add to LLMS_GROUPS ("Payments & comparisons"):
+       ['/apple-pay-instant-transfer-fee-calculator/', 'Apple Pay Instant Transfer Fee Calculator'],
+     (the R25b gate hard-fails a registered route with no llms.txt coverage, so both land together).
+     No DIRECT[] entry (this body ships its own .lead-answer) and no LINK_LIMIT_OVERRIDES move
+     (the page renders 4 distinct in-body internal links, inside the default article cap of 10).
+     calc:false — the page carries an inline copy of src/js/apple-pay-instant-transfer-fee-calculator.js
+     so the tool works the moment the route exists; wire() is idempotent, so a later copyAsset +
+     scripts() injection never double-binds and the inline block can be removed then. -->
+<div class="crumbs"><a href="/">Home</a> › Tools › Apple Pay Instant Transfer Fee Calculator</div>
+  <h1>Apple Pay Instant Transfer Fee Calculator</h1>
+  <p class="lead-answer">Apple Cash instant transfers to an eligible debit card cost a <strong>1.5% fee with a $0.25 minimum and a $15 maximum</strong> — a $100 instant transfer costs <strong>$1.50</strong> and <strong>$98.50</strong> arrives — while the standard transfer to your bank account is <strong>free</strong> and takes 1–3 business days, per Apple's official support page, verified 2026-12-31.</p>
+  <p class="hero-sub">Type an amount and every line recomputes as you type: the 1.5% rate, the $0.25 minimum, the $15 maximum, and the money that actually reaches you — instant to a debit card or free to a bank account.</p>
+  <div style="margin:10px 0 18px"><span class="page-badge">✓ Rates verified 2026-12-31 — <a href="/methodology/">how we verify</a></span></div>
+
+  <section class="card calc-card" aria-label="Apple Pay instant transfer fee calculator" data-calculator="applepay" data-method="instant">
+    <div style="font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:var(--ink-3); margin-bottom:10px">Inputs — your Apple Cash amount and transfer speed</div>
+    <div class="calc-grid">
+      <div class="field"><label for="ap-amt">Amount to transfer</label>
+        <input class="inp" id="ap-amt" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="100.00" data-in="amount"></div>
+      <div class="field"><label for="ap-method">Transfer method</label>
+        <select class="inp" id="ap-method" data-in="method">
+          <option value="instant" selected>Instant transfer to debit card — 1.5% (min $0.25, max $15)</option>
+          <option value="standard">Standard transfer to bank account — free, 1–3 business days</option>
+        </select></div>
+    </div>
+    <div class="result-card">
+      <div class="result-head">
+        <strong style="font-size:14px" id="ap-head" data-out="head">Results — $100.00 instant to debit card</strong>
+        <span class="chip-verify">Verified 2026-12-31 ↗</span>
+      </div>
+      <table class="fee-lines">
+        <thead><tr><th>Fee line</th><th style="width:110px">Amount</th></tr></thead>
+        <tbody>
+          <tr><td class="c-name">Instant transfer fee <span id="ap-rate" data-out="rate">1.50%</span> ($0.25 minimum · $15 maximum) <span class="srcline">— <a href="https://support.apple.com/en-us/HT207881" target="_blank" rel="noopener">Apple: transfer money in Apple Cash to your bank account or debit card (official)</a><span class="chip-verify">Verified 2026-12-31 ↗</span></span></td><td class="c-amt fee-amt" id="ap-fee-pct" data-out="fee-pct">−$1.50</td></tr>
+          <tr><td class="c-name">Minimum / maximum adjustment <span class="srcline">— the $0.25 floor or the $15 cap, whichever applies</span></td><td class="c-amt fee-amt" id="ap-adj" data-out="adj">—</td></tr>
+          <tr class="fee-total"><td class="c-name fee-total-lbl">Transfer fee total</td><td class="c-amt fee-total-amt" id="ap-fee" data-out="fee">−$1.50</td></tr>
+        </tbody>
+      </table>
+      <div class="net-row"><span class="lbl">You receive</span><span class="val"><span id="ap-net" data-out="net">$98.50</span> <small>of <span id="ap-net-base" data-out="net-base">$100.00</span></small></span></div>
+    </div>
+    <p class="errline">Found an error? <a href="mailto:contact@sellfeecalculator.com">Report it</a> — we re-check against the official page and log the fix.</p>
+  </section>
+
+  <div class="geo-answer">
+    <span class="k">Quick answer</span>
+    An instant transfer of Apple Cash to an eligible debit card costs <strong>1.5% (minimum $0.25, maximum $15)</strong> — a $100 transfer costs $1.50 and $98.50 arrives within minutes — while the standard transfer to a US bank account is <strong>free</strong> and arrives in 1–3 business days, per Apple's official support page, verified 2026-12-31. <a href="https://support.apple.com/en-us/HT207881" target="_blank" rel="noopener">Apple: Apple Cash transfers (official) ↗</a>
+  </div>
+
+  <h2>Apple Cash transfer rates, line by line</h2>
+  <p>Apple prices an instant transfer as <span class="num">fee = min(max(amount × 1.5%, $0.25), $15)</span>. The percentage scales with the amount, the $0.25 floor takes over on small transfers — anything up to about $17 pays the minimum — and the $15 cap freezes the fee from $1,000 upward. The standard transfer to a bank account runs the same move without the fee: $0.00, arriving in 1–3 business days. Every rate below is anchored to Apple's own support page:</p>
+  <div class="tbl-wrap"><table class="data num">
+    <thead><tr><th>Transfer method</th><th>Fee</th><th>Minimum</th><th>Maximum</th><th>Arrives</th><th>Official source</th><th>Verified</th></tr></thead>
+    <tbody>
+      <tr><td>Instant transfer to eligible debit card</td><td>1.5%</td><td>$0.25</td><td>$15.00</td><td>within minutes</td><td><a href="https://support.apple.com/en-us/HT207881" target="_blank" rel="noopener">Apple: transfer money in Apple Cash (official) ↗</a></td><td><span class="chip-verify">2026-12-31 ↗</span></td></tr>
+      <tr><td>Standard transfer to bank account</td><td>Free ($0.00)</td><td>—</td><td>—</td><td>1–3 business days</td><td><a href="https://support.apple.com/en-us/HT207881" target="_blank" rel="noopener">Apple: transfer money in Apple Cash (official) ↗</a></td><td><span class="chip-verify">2026-12-31 ↗</span></td></tr>
+    </tbody>
+  </table></div>
+  <p class="note"><span class="srcline">Source (all rows): <a href="https://support.apple.com/en-us/HT207881" target="_blank" rel="noopener">Apple: transfer money in Apple Cash to your bank account or debit card (official) ↗</a> · <span class="chip-verify">Verified 2026-12-31 ↗</span></span></p>
+
+  <h2>Worked examples, line by line</h2>
+  <p>The examples run the exact math the calculator performs (integer cents, half-up per fee line), instant-transfer rates:</p>
+  <p><strong>Worked example — $100 instant transfer to a debit card.</strong> Rate fee: 1.5% × $100.00 = $1.50. Minimum/maximum adjustment: none ($1.50 sits between the $0.25 floor and the $15 cap). Fee total <strong>$1.50</strong> — you receive <strong>$98.50</strong> of $100.00, typically within minutes.</p>
+  <div class="tbl-wrap"><table class="data num">
+    <thead><tr><th>Transfer</th><th>Instant fee (1.5%, min $0.25, max $15)</th><th>You receive</th><th>Standard to bank (1–3 days)</th></tr></thead>
+    <tbody>
+      <tr><td>$10.00</td><td>$0.25 (the minimum)</td><td>$9.75</td><td>Free — $10.00</td></tr>
+      <tr><td>$50.00</td><td>$0.75</td><td>$49.25</td><td>Free — $50.00</td></tr>
+      <tr><td>$100.00</td><td>$1.50</td><td>$98.50</td><td>Free — $100.00</td></tr>
+      <tr><td>$500.00</td><td>$7.50</td><td>$492.50</td><td>Free — $500.00</td></tr>
+      <tr><td>$1,000.00</td><td>$15.00 (1.5% reaches the cap)</td><td>$985.00</td><td>Free — $1,000.00</td></tr>
+      <tr><td>$2,000.00</td><td>$15.00 (capped)</td><td>$1,985.00</td><td>Free — $2,000.00</td></tr>
+    </tbody>
+  </table></div>
+  <p>Read the two ends of the table like brackets: below about $17 the $0.25 minimum is what you pay — a $10 instant transfer costs $0.25, which is 2.5% of the amount, not 1.5% — and from $1,000 upward the $15 cap freezes the fee, so a $2,000 instant transfer costs the same $15 as a $1,000 one. Between the brackets the 1.5% rate is exactly what the name promises.</p>
+
+  <h2>Apple Pay vs Apple Cash: where the fee actually lives</h2>
+  <p>Tapping to pay in a store or online with Apple Pay costs you nothing — Apple adds no consumer fee to Apple Pay purchases. The instant transfer fee belongs to <strong>Apple Cash</strong>: when you move an Apple Cash balance out to an eligible debit card ("instant transfer"), Apple charges 1.5% with the $0.25 minimum and the $15 maximum priced above; moving it to a linked bank account the standard way is free. This page prices that transfer-out step — the one point in the flow where a fee appears.</p>
+
+  <h2>Instant transfer vs other ways the money moves</h2>
+  <p>If the same $100 arrives as a PayPal goods &amp; services payment instead, receiving it costs $2.99 at PayPal's current 2.99% rate with no minimum and no cap — the <a href="/paypal-fee-calculator/">PayPal fee calculator</a> prices every published PayPal channel, including checkout and cross-border surcharges. And when the rate you pay appears on no published table — a negotiated processor contract, an invoicing surcharge — the <a href="/payment-processing-fee-calculator/">payment processing fee calculator</a> takes any percentage-plus-fixed-fee stack as input.</p>
+
+  <div class="cta-compare">
+    <div><div class="t">Getting paid through PayPal too?</div>
+    <div class="d">Every published PayPal channel priced from the official fee table — G&amp;S, checkout, QR, cross-border.</div></div>
+    <a class="btn" href="/paypal-fee-calculator/">PayPal fee calculator →</a>
+  </div>
+  <div class="cta-compare" style="background:var(--surface); border-color:var(--line-strong)">
+    <div><div class="t" style="color:var(--ink)">Have a negotiated processor rate?</div>
+    <div class="d">Type any percentage + fixed fee in and see the fee lines and net payout recompute live.</div></div>
+    <a class="btn btn-ghost" href="/payment-processing-fee-calculator/">Payment processing fee calculator →</a>
+  </div>
+
+  <h2>FAQ</h2>
+  <section class="faq">
+    <details open><summary>What is the Apple Pay instant transfer fee?</summary><p>Apple Cash instant transfers to an eligible debit card cost 1.5% of the transfer amount, with a $0.25 minimum and a $15 maximum — a $100 transfer pays $1.50 and $98.50 arrives, typically within minutes. Per Apple's official support page, verified 2026-12-31.</p></details>
+    <details><summary>When does the $0.25 minimum apply?</summary><p>On small transfers: anything up to about $17 pays the $0.25 minimum rather than a pure 1.5% — a $10 instant transfer costs $0.25, which is 2.5% of the amount. The calculator above applies the minimum automatically as you type.</p></details>
+    <details><summary>How do I avoid the Apple Cash instant transfer fee?</summary><p>Use the standard transfer: moving Apple Cash to a linked US bank account is free and arrives in 1–3 business days. The 1.5% fee (min $0.25, max $15) buys only speed — minutes instead of days.</p></details>
+    <details><summary>Is there a cap on the instant transfer fee?</summary><p>Yes — $15. The cap binds from $1,000 upward: a $2,000 instant transfer still costs $15, not $30, per Apple's official fee schedule.</p></details>
+    <details><summary>Does Apple charge to send Apple Cash to another person?</summary><p>No — sending and receiving Apple Cash person-to-person in Messages or Wallet carries no fee. The 1.5% instant fee applies only when you move your balance out to a debit card, and standard bank transfers are free. <a href="https://www.apple.com/apple-cash/" target="_blank" rel="noopener">Apple: Apple Cash (official) ↗</a></p></details>
+    <details><summary>Is this Apple Pay instant transfer fee calculator free?</summary><p>Yes — free, no account, and every keystroke is computed in your browser; nothing you type leaves the page.</p></details>
+  </section>
+
+  <p class="errline">Found an error? <a href="mailto:contact@sellfeecalculator.com">Report it</a> — we re-check against the official page and log the fix.</p>
+
+  <script>
+  /* Inline copy of src/js/apple-pay-instant-transfer-fee-calculator.js (same UMD module,
+   * same wire()) — ships inline so the tool works without build-side asset wiring. wire()
+   * is idempotent, so if the build later injects the hashed module on this route the two
+   * copies can never double-bind; remove this block when copyAsset + injection land. */
+  (function (root, factory) {
+    if (typeof module === 'object' && module.exports) module.exports = factory();
+    else root.SfcApplePayInstant = factory();
+  })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+    'use strict';
+
+    /* published US Apple Cash transfer rates (fee bounds in cents) */
+    const RATE = { rate: 0.015, minCents: 25, maxCents: 1500 };
+
+    const toCents = (d) => Math.round(Number(d) * 100 + Number.EPSILON);
+    const hu = (c) => Math.floor(c + 0.5);
+    const fmt = (cents) => (cents < 0 ? '-$' : '$') + (Math.abs(cents) / 100).toFixed(2);
+    const fmtPct = (p) => {
+      const v = Number(p);
+      return (isFinite(v) ? v : 0).toFixed(2) + '%';
+    };
+
+    /* pure math, cents in / cents out: fee = min(max(amount × 1.5%, 25¢), $15).
+     * A 'standard' bank transfer is free; a zero amount transfers nothing, so no fee. */
+    function calc(amountCents, method) {
+      const amount = Math.max(0, Math.round(Number(amountCents) || 0));
+      const instant = method !== 'standard';
+      const pctFeeCents = hu(amount * RATE.rate);
+      let feeCents = 0;
+      let adjCents = 0;
+      if (instant && amount > 0) {
+        feeCents = Math.min(Math.max(pctFeeCents, RATE.minCents), RATE.maxCents);
+        adjCents = feeCents - pctFeeCents;
+      }
+      return {
+        amountCents: amount,
+        method: instant ? 'instant' : 'standard',
+        rate: RATE.rate,
+        ratePercent: RATE.rate * 100,
+        minCents: RATE.minCents,
+        maxCents: RATE.maxCents,
+        pctFeeCents: pctFeeCents,
+        adjCents: adjCents,
+        feeCents: feeCents,
+        netCents: amount - feeCents,
+      };
+    }
+
+    function wire(doc) {
+      const d = doc || (typeof document !== 'undefined' ? document : null);
+      if (!d) return;
+      const rootEl = d.querySelector('[data-calculator="applepay"]');
+      if (!rootEl || rootEl.dataset.sfcApWired) return; // idempotent: never double-bind
+      rootEl.dataset.sfcApWired = '1';
+
+      /* inputs: amount (#ap-amt) / transfer method (#ap-method).
+       * amount uses sfcMoney (main.js) — IME-safe, wires its own input events;
+       * the plain fallback keeps the tool working if main.js is absent. */
+      const amountEl = rootEl.querySelector('[data-in="amount"]');
+      const methodEl = rootEl.querySelector('[data-in="method"]');
+
+      let getAmount = function () { return 0; };
+      if (amountEl) {
+        if (typeof window !== 'undefined' && window.sfcMoney) {
+          const money = window.sfcMoney(amountEl, recalc);
+          getAmount = function () { return money.value; };
+        } else {
+          getAmount = function () { const n = parseFloat(amountEl.value); return Number.isFinite(n) ? n : 0; };
+          amountEl.addEventListener('input', recalc);
+        }
+      }
+      const getMethod = function () { return methodEl && methodEl.value === 'standard' ? 'standard' : 'instant'; };
+      if (methodEl) {
+        methodEl.addEventListener('change', recalc);
+        methodEl.addEventListener('input', recalc);
+      }
+
+      /* outputs: the fee-line data-outs defined above */
+      const out = {
+        head: rootEl.querySelector('[data-out="head"]'),
+        rate: rootEl.querySelector('[data-out="rate"]'),
+        pct: rootEl.querySelector('[data-out="fee-pct"]'),
+        adj: rootEl.querySelector('[data-out="adj"]'),
+        total: rootEl.querySelector('[data-out="fee"]'),
+        net: rootEl.querySelector('[data-out="net"]'),
+        netBase: rootEl.querySelector('[data-out="net-base"]'),
+      };
+
+      let armed = false, completed = false, lastResultAt = 0;
+      const KEY = 'apple_pay_instant'; // same site-event shape calculator.js emits
+
+      function recalc() {
+        const r = calc(toCents(getAmount()), getMethod());
+
+        if (out.rate) out.rate.textContent = r.method === 'instant' ? fmtPct(r.ratePercent) : 'free';
+        if (out.pct) out.pct.textContent = (r.method === 'instant' && r.amountCents > 0) ? '−' + fmt(r.pctFeeCents) : '$0.00';
+        if (out.adj) out.adj.textContent = r.adjCents === 0 ? '—' : (r.adjCents > 0 ? '+' + fmt(r.adjCents) : '−' + fmt(-r.adjCents));
+        if (out.total) out.total.textContent = r.feeCents === 0 ? '$0.00' : '−' + fmt(r.feeCents);
+        if (out.net) out.net.textContent = fmt(r.netCents);
+        if (out.netBase) out.netBase.textContent = fmt(r.amountCents);
+        if (out.head) {
+          out.head.textContent = 'Results — ' + fmt(r.amountCents) + ' ' + (r.method === 'instant' ? 'instant to debit card' : 'standard to bank account');
+        }
+
+        if (r.amountCents > 0) {
+          const now = Date.now();
+          if (!completed) {
+            completed = true;
+            if (window.sfcTrack) window.sfcTrack('calc_completed', { calculator: KEY });
+          } else if (armed && now - lastResultAt > 10000) {
+            lastResultAt = now;
+            if (window.sfcTrack) window.sfcTrack('calculator_result', { calculator: KEY });
+          }
+        }
+      }
+
+      function armUse() {
+        if (armed) return;
+        armed = true;
+        if (window.sfcTrack) window.sfcTrack('calculator_used', { calculator: KEY });
+      }
+      rootEl.addEventListener('input', armUse, { passive: true });
+      rootEl.addEventListener('change', armUse);
+
+      recalc(); // first render matches the page's static worked example ($100 instant)
+    }
+
+    /* auto-wire on include: this inline copy and any build-injected module bind the tool
+     * exactly once via the dataset guard above. */
+    if (typeof document !== 'undefined') {
+      const boot = function () { wire(document); };
+      document.readyState === 'loading'
+        ? document.addEventListener('DOMContentLoaded', boot)
+        : boot();
+    }
+
+    return { RATE, calc, toCents, fmt, fmtPct, wire };
+  });
+  </script>
