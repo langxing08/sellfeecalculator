@@ -1,0 +1,136 @@
+<div class="crumbs"><a href="/">Home</a> › Tools › eBay Calculator</div>
+  <h1>eBay Calculator</h1>
+  <p class="lead-answer">eBay takes <strong>13.6% of the total amount of the sale in most categories</strong> — item price plus the shipping you charge the buyer plus sales tax — plus <strong>$0.40 per order</strong> on orders over $10.00 ($0.30 at $10.00 or less), so a $100 sale keeps $86.00 after fees — per eBay's official selling fees page, verified {{VERIFIED_PRETTY}}.</p>
+  <p class="hero-sub">The general eBay calculator: type a sale price, get the exact fee stack and your net payout on one input. For the full category tier table, the seller-performance surcharges and Store-subscription rates, the dedicated eBay fee calculator goes deeper on the same engine.</p>
+  <div style="margin:10px 0 18px"><span class="page-badge">✓ Rates verified {{VERIFIED_PRETTY}} · {{VERSION}} — <a href="/methodology/">how we verify</a></span></div>
+
+  <section class="card calc-card" aria-label="Calculator" data-calculator="ebay">
+    <div class="calc-grid">
+      <div class="field"><label for="ebc-price">Item price</label>
+        <input class="inp" id="ebc-price" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="100.00" data-in="price"></div>
+      <div class="field"><label for="ebc-ship">Shipping charged to the buyer <span class="hint">added to the fee base</span></label>
+        <input class="inp" id="ebc-ship" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="0.00" data-in="shipping"></div>
+      <div class="field span2"><label for="ebc-cat">Category</label>
+        <select class="inp" id="ebc-cat" data-in="category">
+          <option value="most" selected>Most categories — 13.6% to $7,500, then 2.35%</option>
+          <option value="collectible_cards">Trading cards &amp; CCG (comics, sports, non-sport) — 13.25%</option>
+          <option value="coins">Coins &amp; paper money — 13.25%</option>
+          <option value="books_media">Books, movies &amp; music — 15.3%</option>
+          <option value="bullion">Bullion — 13.6% to $7,500, then 7%</option>
+          <option value="womens_bags">Women's handbags — 15% to $2,000, then 9%</option>
+          <option value="jewelry">Jewelry &amp; watches — 15% to $5,000, then 9%</option>
+          <option value="watches_pa">Watches, parts &amp; accessories — 15% / 6.5% / 3%</option>
+          <option value="guitars">Guitars &amp; basses — 6.7% (insertion-fee-free)</option>
+          <option value="athletic_shoes">Athletic shoes — 8% at $150+ (per-order fee waived)</option>
+          <option value="heavy_equipment">Heavy equipment &amp; food trucks — 3% to $15,000, then 0.5%</option>
+          <option value="nft">NFTs — 5% flat</option>
+        </select></div>
+    </div>
+    <div class="calc-grid">
+      <div class="field span2" style="display:flex; align-items:center; gap:10px; margin-bottom:0">
+        <input type="checkbox" id="ebc-ins" data-check="insertion" style="width:18px;height:18px;accent-color:var(--keep)">
+        <label for="ebc-ins" style="margin:0; font-size:13.5px">Listing is beyond the 250 free listings <span class="hint">adds the $0.35 insertion fee</span></label>
+      </div>
+      <div class="field span2" style="display:flex; align-items:center; gap:10px; margin-bottom:0">
+        <input type="checkbox" id="ebc-intl" data-surcharge="international-fee" style="width:18px;height:18px;accent-color:var(--keep)">
+        <label for="ebc-intl" style="margin:0; font-size:13.5px">International buyer <span class="hint">adds the 1.65% international fee</span></label>
+      </div>
+      <div class="field span2" style="display:flex; align-items:center; gap:10px; margin-bottom:0">
+        <input type="checkbox" id="ebc-pp" data-check="paypal-compare" style="width:18px;height:18px;accent-color:var(--keep)">
+        <label for="ebc-pp" style="margin:0; font-size:13.5px">Show the off-eBay PayPal comparison <span class="hint">informational — never added to the eBay total</span></label>
+      </div>
+    </div>
+    <div class="result-card">
+      <div class="result-head">
+        <strong style="font-size:14px" data-result-head>Results</strong>
+        <span class="chip-verify">Verified {{VERIFIED_AT}} ↗</span>
+      </div>
+      <table class="fee-lines">
+        <thead><tr><th>Fee line</th><th style="width:110px">Amount</th></tr></thead>
+        <tbody>
+          <tr><td class="c-name">Final value fee — most categories 13.6% (≤ $7,500.00 tier) <span class="srcline">— <a href="https://www.ebay.com/help/selling/fees-credits-invoices/selling-fees?id=4822" target="_blank" rel="noopener">eBay: selling fees (official)</a><span class="chip-verify">Verified {{VERIFIED_AT}} ↗</span></span></td><td class="c-amt fee-amt">−$13.60</td></tr>
+          <tr><td class="c-name">Per-order fee (order &gt; $10.00) <span class="srcline">— <a href="https://www.ebay.com/help/selling/fees-credits-invoices/selling-fees?id=4822" target="_blank" rel="noopener">official source</a><span class="chip-verify">Verified {{VERIFIED_AT}} ↗</span></span></td><td class="c-amt fee-amt">−$0.40</td></tr>
+          <tr><td class="c-name">Insertion fee <span class="srcline">— <a href="https://www.ebay.com/help/selling/fees-credits-invoices/selling-fees?id=4822" target="_blank" rel="noopener">official source</a><span class="chip-verify">Verified {{VERIFIED_AT}} ↗</span> <span class="note">250 free listings/month, then $0.35</span></span></td><td class="c-amt">$0.00</td></tr>
+          <tr><td class="c-name">Payment processing — inside the final value fee <span class="srcline">— <a href="https://www.ebay.com/help/selling/fees-credits-invoices/selling-fees?id=4822" target="_blank" rel="noopener">official source</a><span class="chip-verify">Verified {{VERIFIED_AT}} ↗</span> <span class="note">eBay managed payments — no separate PayPal or card fee</span></span></td><td class="c-amt">$0.00</td></tr>
+        <tr class="fee-total"><td class="c-name fee-total-lbl">Fees total</td><td class="c-amt fee-total-amt">−$14.00</td></tr>
+        </tbody>
+      </table>
+      <div class="net-row"><span class="lbl">You keep</span><span class="val">$86.00 <small>of $100.00</small></span></div>
+    </div>
+    <div class="fx-box" data-paypal-note style="display:none"></div>
+    <div class="cta-compare">
+      <div><div class="t">Need every category tier and surcharge?</div>
+      <div class="d">The dedicated eBay fee calculator adds the full 12-category tier table, the seller-performance surcharges and Store-subscription rates on the same engine.</div></div>
+      <a class="btn" href="/ebay-fee-calculator/">eBay fee calculator →</a>
+    </div>
+    <div class="cta-compare">
+      <div><div class="t">One hub, every marketplace</div>
+      <div class="d">The homepage is the calculator hub — eBay, Etsy, Poshmark, Mercari, Amazon, PayPal and more, every rate sourced and dated.</div></div>
+      <a class="btn btn-ghost" href="/">Calculator hub →</a>
+    </div>
+    <p class="errline">Found an error? <a href="mailto:contact@sellfeecalculator.com">Report it</a></p>
+  </section>
+
+  <h2>What this eBay calculator computes — the fee stack, line by line</h2>
+  <p>The tool runs the same fee engine as every calculator on this site: integer-cents math, each fee line rounded half-up on its own and then summed, and every line in the result carries its official source and verification date. The rates come from the versioned rate library this site builds on ({{VERSION}}), captured from eBay's official selling fees page. On one standard US eBay order:</p>
+  <div class="tbl-wrap"><table class="data num">
+    <thead><tr><th>Fee line</th><th>Rule (2026)</th><th>Source</th></tr></thead>
+    <tbody>
+      <tr><td>Final value fee — most categories</td><td>13.6% of the total amount of the sale up to $7,500.00 per item, then 2.35% on the portion above</td><td><a href="https://www.ebay.com/help/selling/fees-credits-invoices/selling-fees?id=4822" target="_blank" rel="noopener">eBay: selling fees ↗</a> <span class="chip-verify">{{VERIFIED_AT}} ↗</span></td></tr>
+      <tr><td>Per-order fee</td><td>$0.40 per order on orders over $10.00; $0.30 on orders of $10.00 or less</td><td><a href="https://www.ebay.com/help/selling/fees-credits-invoices/selling-fees?id=4822" target="_blank" rel="noopener">eBay: selling fees ↗</a> <span class="chip-verify">{{VERIFIED_AT}} ↗</span></td></tr>
+      <tr><td>Insertion fee (optional)</td><td>$0.35 per listing beyond the 250 free listings each month</td><td><a href="https://www.ebay.com/help/selling/fees-credits-invoices/selling-fees?id=4822" target="_blank" rel="noopener">eBay: selling fees ↗</a> <span class="chip-verify">{{VERIFIED_AT}} ↗</span></td></tr>
+      <tr><td>International fee (optional)</td><td>1.65% when a US-registered seller's buyer is outside the US</td><td><a href="https://www.ebay.com/help/selling/fees-credits-invoices/selling-fees?id=4822" target="_blank" rel="noopener">eBay: selling fees ↗</a> <span class="chip-verify">{{VERIFIED_AT}} ↗</span></td></tr>
+      <tr><td>Payment processing</td><td>$0.00 as a separate line — it is already inside the final value fee (eBay managed payments)</td><td><a href="https://www.ebay.com/help/selling/fees-credits-invoices/selling-fees?id=4822" target="_blank" rel="noopener">eBay: selling fees ↗</a> <span class="chip-verify">{{VERIFIED_AT}} ↗</span></td></tr>
+      <tr><td>New seller surcharge (conditional)</td><td>an extra 15% of the total amount of the sale while the account is new — documented below, never added by default, because it depends on account status rather than the order</td><td><a href="https://www.ebay.com/help/selling/fees-credits-invoices/selling-fees?id=4822" target="_blank" rel="noopener">eBay: selling fees ↗</a> <span class="chip-verify">{{VERIFIED_AT}} ↗</span></td></tr>
+    </tbody>
+  </table></div>
+  <p>Category rates run from 5% (NFTs) to 15.3% (books, movies &amp; music) — the category dropdown above switches the rate and any tier breakpoint automatically, and the full 12-row tier table lives on the <a href="/ebay-fee-calculator/">eBay fee calculator</a>. These are US rates; the UK and Australia run their own country calculators on the same engine.</p>
+
+  <h2>Worked example: a $100 sale, step by step</h2>
+  <p>The default numbers in the calculator above — item price $100.00, no shipping, most categories:</p>
+  <div class="tbl-wrap"><table class="data num">
+    <thead><tr><th>Step</th><th>Math</th><th>Amount</th></tr></thead>
+    <tbody>
+      <tr><td>Final value fee</td><td>13.6% × $100.00</td><td>−$13.60</td></tr>
+      <tr><td>Per-order fee</td><td>order &gt; $10.00 → flat $0.40</td><td>−$0.40</td></tr>
+      <tr><td>Payment processing</td><td>already inside the final value fee — no extra line</td><td>$0.00</td></tr>
+      <tr><td>Fees total</td><td>$13.60 + $0.40</td><td>−$14.00</td></tr>
+      <tr><td>You keep</td><td>$100.00 − $14.00</td><td>$86.00</td></tr>
+    </tbody>
+  </table></div>
+  <p>Three more price points on the same category, computed by the same engine: a $25.00 sale takes $3.80 in fees and keeps $21.20; a $150.00 sale takes $20.80 and keeps $129.20; an $8,000.00 sale crosses the $7,500.00 breakpoint — $1,020.00 at 13.6% plus $11.75 at 2.35% plus $0.40 — and keeps $6,967.85. Type any of them into the calculator above and it reproduces every line.</p>
+  <p class="note"><span class="srcline">Source (all figures): <a href="https://www.ebay.com/help/selling/fees-credits-invoices/selling-fees?id=4822" target="_blank" rel="noopener">eBay: selling fees (official) ↗</a> · <span class="chip-verify">Verified {{VERIFIED_PRETTY}} ↗</span></span></p>
+
+  <h2>How to use this eBay calculator</h2>
+  <p>Three inputs, one exact answer — the fee table rebuilds line by line as you type:</p>
+  <ol>
+    <li><strong>Type your item price</strong> and the shipping you charge the buyer (shipping joins the fee base eBay bills on).</li>
+    <li><strong>Pick your category</strong> if it is not a standard item — the rate and any tier breakpoint switch automatically.</li>
+    <li><strong>Tick what applies</strong> — a listing beyond the 250 free monthly listings, an international buyer, or the off-eBay PayPal comparison.</li>
+  </ol>
+  <p>The result card shows every fee line with its official source, the fees total, and what you keep — free, no account, and the math never leaves your browser.</p>
+
+  <h2>The new seller surcharge: an extra 15% while the account is new</h2>
+  <p>On top of the standard stack, eBay adds a <strong>15% surcharge on the total amount of the sale</strong> for new accounts — roughly the first 30 days of selling — and for low-volume new sellers. The surcharge rides the same fee base as the final value fee (item price + buyer-paid shipping + sales tax), so on the $100 example above it would add $15.00 on top of the $14.00 standard fees. Whether it applies depends on your account status, not on the order — so the calculator documents it here instead of adding it: if you are inside your first 30 days, add 15% of the total amount of the sale to the fees total above. Per eBay's official selling fees page, verified {{VERIFIED_PRETTY}}.</p>
+
+  <h2>eBay calculator or eBay fee calculator — which one do you need?</h2>
+  <p>Both run the same engine on the same verified rates. This page is the general <strong>eBay calculator</strong>: one order, the standard fee stack, net payout. The <a href="/ebay-fee-calculator/">eBay fee calculator</a> is the category deep-dive — all twelve category tiers, the Below Standard and "item not as described" surcharges, and Store-subscription rates. And because fees are only half the math, the <a href="/ebay-profit-calculator/">eBay profit calculator</a> takes the same fee lines, subtracts your item cost and shipping label, and shows profit, margin and break-even.</p>
+
+  <h2>Methodology and sources</h2>
+  <p>Every rate on this page is captured from eBay's official selling fees page (help id 4822) into the versioned, dated rate library this site builds on — currently <span class="num">{{VERSION}}</span> — where each rule carries its own official URL and verification date, and <a href="/changelog/">the changelog</a> records every change between versions. The calculator runs entirely in your browser; nothing you type leaves the page. We publish no rate we cannot pin to an official page — see <a href="/methodology/">the full methodology</a> for the capture process.</p>
+
+  <div class="ad-slot" data-slot="after-content"></div>
+
+  <h2>FAQ</h2>
+  <section class="faq">
+    <details open><summary>What is this eBay calculator?</summary><p>A free tool that prices one eBay order on your exact numbers: type an item price (and the shipping you charge, if any), and it computes the final value fee, the per-order fee, the optional insertion and international fees, the fees total and your net payout. It runs entirely in your browser on the same verified, source-linked rate library as every calculator on this site.</p></details>
+    <details><summary>How much does eBay take per sale?</summary><p>13.6% of the total amount of the sale in most categories (up to $7,500.00 per item, then 2.35% on the portion above), plus $0.40 per order on orders over $10.00 ($0.30 at $10.00 or less). On a $100 sale that is $14.00 in fees and $86.00 kept.</p></details>
+    <details><summary>Does the calculator include shipping and sales tax?</summary><p>Buyer-paid shipping is part of eBay's fee base — enter what you charge for shipping and it joins the calculation. Sales tax that eBay collects from the buyer also belongs to the official base, but it is a pass-through the seller does not set, so the calculator models item price plus shipping only.</p></details>
+    <details><summary>Does eBay charge a payment processing fee?</summary><p>No separate one. Since eBay managed payments, payment processing is already inside the final value fee — the result shows it as an explicit $0.00 line so nothing is stacked twice. PayPal fees only apply to money you receive off eBay.</p></details>
+    <details><summary>What is the new seller surcharge?</summary><p>An extra 15% of the total amount of the sale that eBay adds while the account is new — roughly the first 30 days of selling — and for low-volume new sellers. It depends on your account status rather than the order, so the calculator documents it instead of adding it: if it applies to you, add 15% of the sale on top of the fees total above.</p></details>
+    <details><summary>Is this the same as the eBay fee calculator?</summary><p>Same engine and same verified rates — this page is the general one-input version, while the <a href="/ebay-fee-calculator/">eBay fee calculator</a> adds the full category tier table, the seller-performance surcharges and Store-subscription rates.</p></details>
+    <details><summary>Are these rates current for 2026?</summary><p>Yes — every rate is captured from eBay's official selling fees page into a versioned, dated library (current set verified {{VERIFIED_PRETTY}}, {{VERSION}}), and <a href="/changelog/">the changelog</a> lists every change with its version.</p></details>
+    <details><summary>Is this eBay calculator free?</summary><p>Yes — free, no account, no signup, and the math never leaves your browser.</p></details>
+  </section>
+
+  <p class="errline">Found an error? <a href="mailto:contact@sellfeecalculator.com">Report it</a> — we re-check against the official page and log the fix.</p>
