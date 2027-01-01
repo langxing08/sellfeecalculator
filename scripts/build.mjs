@@ -79,7 +79,7 @@ function copyAsset(kind, name) {
   assets[name] = '/assets/' + out;
   return out;
 }
-['site.css', 'main.js', 'calculator.js', 'compare.js', 'history.js', 'waitlist.js', 'events.js', 'analytics.js', 'engine.js', 'geo.js', 'paypal-fx.js', 'amazon-fba.js', 'amazon-seller-central-calculator.js', 'amazon-fulfillment-calculator.js', 'vinted-calculator.js', 'payment-processing-calculator.js', 'ebay-calculator.js'].forEach(f => copyAsset('js', f));
+['site.css', 'main.js', 'calculator.js', 'compare.js', 'history.js', 'waitlist.js', 'events.js', 'analytics.js', 'engine.js', 'geo.js', 'paypal-fx.js', 'amazon-fba.js', 'amazon-seller-central-calculator.js', 'amazon-fulfillment-calculator.js', 'vinted-calculator.js', 'payment-processing-calculator.js', 'ebay-calculator.js', 'credit-card-fee-calculator.js'].forEach(f => copyAsset('js', f));
 try {
   copyFileSync(path.join(ROOT, 'public', 'favicon.svg'), path.join(DIST, 'favicon.svg')); assets['favicon.svg'] = '/favicon.svg';
 } catch { }
@@ -241,6 +241,18 @@ const routes = [
    * drives the tool without build-side asset wiring; a later copyAsset + scripts()
    * injection can never double-bind it. lm0 stamps the first sitemap lastmod. */
   { r: '/apple-pay-instant-transfer-fee-calculator/', body: 'apple-pay-instant-transfer-fee-calculator.html', title: 'Apple Pay Instant Transfer Fee Calculator – 1.5% (Min $0.25), Bank Transfer Free', desc: 'Free Apple Pay instant transfer fee calculator: type an Apple Cash amount and get the 1.5% instant transfer fee (minimum $0.25, maximum $15) and what arrives on your debit card — standard bank transfers are free in 1–3 business days. Official sources, verified 2026-12-31.', nav: null, wa: true, crumb: ['Tools', 'Apple Pay Instant Transfer Fee Calculator'], lm0: '2026-12-31' },
+  /* credit-card-fee-calculator: /credit-card-fee-calculator/ — the "credit card fee
+   * calculator" tool page (seller/merchant side). Typical card rates 2.9%–3.5% by
+   * network (Visa / Mastercard / AmEx / Discover), per-transaction fixed fee, higher
+   * keyed-in/manual-entry rate, international card surcharge — rates are page literals
+   * with their official source + verification date on the page (no feerates namespace).
+   * calc:false — its dedicated module credit-card-fee-calculator.js owns the wiring
+   * (its data-cccalc markup never passes calculator.js's fixed whitelist), same
+   * pattern as /payment-processing-fee-calculator/. lm0 stamps the first sitemap
+   * lastmod. Title/desc are unique — it must not reuse the PayPal/Square/
+   * payment-processing pages' titles (no keyword cannibalization; canonical is
+   * emitted from r.r as usual). */
+  { r: '/credit-card-fee-calculator/', body: 'credit-card-fee-calculator.html', title: 'Credit Card Fee Calculator – Network Rates, Fixed Fees & Surcharges', desc: 'Free credit card fee calculator for sellers: enter a transaction amount and get the processing fee and net payout by card network — Visa, Mastercard, AmEx and Discover — with typical rates of 2.9%–3.5%, per-transaction fixed fees, higher keyed-in card rates and international card surcharges, every rate source-linked and dated.', nav: null, wa: true, crumb: ['Tools', 'Credit Card Fee Calculator'], lm0: '2026-12-31' },
   { r: '/ebay-1099-k/', body: 'ebay-1099-k.html', title: 'eBay 1099-K Thresholds 2026 – $600 Rumor vs Real Rules', desc: 'For 2025 and 2026 the federal 1099-K threshold is over $20,000 AND 200 transactions. The $600 rule was repealed — you still report income without a 1099-K.', nav: 'ebay-1099-k', crumb: ['Taxes', 'eBay 1099-K'] },
   { r: '/etsy-1099-k/', body: 'etsy-1099-k.html', title: 'Etsy 1099-K Thresholds 2026 – $600 Rumor vs Real Rules', desc: 'Does Etsy send a 1099-K? The real 2026 federal threshold is $20,000 AND 200 transactions, not $600. What counts, where to find it, what you owe either way.', nav: null, crumb: ['Taxes', 'Etsy 1099-K'] },
   { r: '/poshmark-1099/', body: 'poshmark-1099.html', title: 'Poshmark 1099 Thresholds 2026 – Forms, Limits, Real Rules', desc: 'When does Poshmark send a 1099-K? The 2026 federal threshold is $20,000 and 200 transactions, not $600. Limits, forms, state rules, what you report anyway.', nav: null, crumb: ['Taxes', 'Poshmark 1099-K'] },
@@ -554,12 +566,18 @@ function scripts(r) {
    * bootstrap (explicit $0 managed-payments line, off-eBay PayPal comparison) on the
    * shared engine; calculator.js is skipped on this route (see above). */
   const ebc = r.r === '/ebay-calculator/' ? '<script src="' + assets['ebay-calculator.js'] + '"></script>' : '';
+  /* credit-card-fee-calculator: the new page's dedicated module — owns the whole tool
+   * bootstrap (network/processor rate picker with Visa/Mastercard/AmEx/Discover
+   * differences, fixed fee, manual-entry surcharge, international card surcharge);
+   * its data-cccalc markup never passes calculator.js's fixed whitelist, so the
+   * route ships calc:false and this module owns the wiring (same pattern as ppc). */
+  const ccc = r.r === '/credit-card-fee-calculator/' ? '<script src="' + assets['credit-card-fee-calculator.js'] + '"></script>' : '';
   const hist = toolish ? '<script src="' + assets['history.js'] + '"></script>' : '';
   const fx = r.fx ? '<script src="' + assets['paypal-fx.js'] + '"></script>' : '';
   return `
 <script>window.__SFC_PROD_HOST__=${JSON.stringify(cfg.prodHost)};window.__SFC_VERSION__=${JSON.stringify(cfg.version)};</script>
 ${feesInline}${engine}
-<script src="${assets['main.js']}"></script>${calc}${ebc}${afba}${ascc}${affc}${asfc}${asfec}${vinted}${ppc}${cmp}${hist}${fx}
+<script src="${assets['main.js']}"></script>${calc}${ebc}${afba}${ascc}${affc}${asfc}${asfec}${vinted}${ppc}${ccc}${cmp}${hist}${fx}
 <script src="${assets['waitlist.js']}"></script>
 <script src="${assets['events.js']}"></script>
 <script src="${assets['geo.js']}"></script>
@@ -782,6 +800,7 @@ const REL_CARDS = {
   ebayau:    { p: '/ebay-fee-calculator/au/', n: 'eBay Australia', d: 'ebay.com.au fees in A$' },
   etsyuk:    { p: '/etsy-fee-calculator/uk/', n: 'Etsy UK', d: '4% + £0.20 · +0.48% reg fee' },
   cards:     { p: '/ebay-fee-calculator/trading-cards/', n: 'Trading cards', d: '13.25% cards tier ladder' },
+  ccf:       { p: '/credit-card-fee-calculator/', n: 'Credit card fees', d: '2.9%–3.5% by network + fixed fee' },
 };
 const RELATED = {
   '/ebay-1099-k/':                  ['tiktok', 'grailed', 'stockx'],
@@ -792,7 +811,7 @@ const RELATED = {
   '/etsy-fees-vs-shopify/':         ['tiktok', 'depop', 'stockx'],
   '/etsy-pricing-template/':        ['tiktok', 'whatnot', 'depop'],
   '/mercari-fee-calculator/':       ['tiktok', 'whatnot', 'stockx'],
-  '/paypal-fee-calculator/':        ['grailed', 'stockx', 'whatnot'],
+  '/paypal-fee-calculator/':        ['grailed', 'stockx', 'whatnot', 'ccf'],
   '/poshmark-1099/':                ['whatnot', 'stockx', 'depop'],
   '/poshmark-fee-calculator/':      ['tiktok', 'grailed', 'stockx'],
   '/shopify-fee-calculator/':       ['tiktok', 'grailed', 'whatnot'],
@@ -810,6 +829,12 @@ const RELATED = {
   '/ebay-vs-poshmark-vs-mercari/':  ['tiktok'],
   '/etsy-fee-calculator/':          ['depop'],
   '/ebay-fee-calculator/trading-cards/': ['tiktok'],
+  /* credit-card-fee-calculator: the existing payment pages interlink the new page
+   * via these related-card slots (data-only — no existing page copy is touched;
+   * the new page links back from its own body). Square and payment-processing
+   * previously had no related-card block; each gets the single ccf card. */
+  '/square-fee-calculator/':        ['ccf'],
+  '/payment-processing-fee-calculator/': ['ccf'],
 };
 function relatedBlock(route, body) {
   const keys = RELATED[route];
@@ -978,7 +1003,15 @@ function bodyLinkGate(route, body) {
    * their budgets: /poshmark-fee-calculator/ 12 of 12, /mercari-fee-calculator/
    * 11 of 11, /depop-fee-calculator/ 11 of 11, /ebay-vs-poshmark-vs-mercari/ 10
    * of the default article cap — no overrides needed there. */
-  const LINK_LIMIT_OVERRIDES = { '/ebay-fee-calculator/': 15, '/': 28, '/ebay-profit-calculator/': 11, '/compare/': 17, '/etsy-fee-calculator/': 15, '/paypal-fee-calculator/': 15, '/amazon-fee-calculator/': 14, '/tiktok-shop-fee-calculator/': 11, '/ebay-1099-k/': 11, '/poshmark-fee-calculator/': 12, '/mercari-fee-calculator/': 11, '/depop-fee-calculator/': 11, '/grailed-fee-calculator/': 11, '/seller-fee-calculator/': 13 };
+  /* 增长 (credit-card-fee-calculator 接线): the RELATED data structure gains one
+   * /credit-card-fee-calculator/ related card on /paypal-fee-calculator/ plus new
+   * single-card entries on /square-fee-calculator/ and /payment-processing-fee-
+   * calculator/ — the change acceptance requires the existing payment pages to
+   * interlink the new page. /paypal-fee-calculator/ sat exactly at its budget of
+   * 15, so the budget is raised to match (15 → 16) instead of dropping a body
+   * link, same as every prior budget move above; /square-fee-calculator/ and
+   * /payment-processing-fee-calculator/ stay under the default article cap. */
+  const LINK_LIMIT_OVERRIDES = { '/ebay-fee-calculator/': 15, '/': 28, '/ebay-profit-calculator/': 11, '/compare/': 17, '/etsy-fee-calculator/': 15, '/paypal-fee-calculator/': 16, '/amazon-fee-calculator/': 14, '/tiktok-shop-fee-calculator/': 11, '/ebay-1099-k/': 11, '/poshmark-fee-calculator/': 12, '/mercari-fee-calculator/': 11, '/depop-fee-calculator/': 11, '/grailed-fee-calculator/': 11, '/seller-fee-calculator/': 13 };
   const limit = LINK_LIMIT_OVERRIDES[route] ?? ((route === '/' || route === '/compare/') ? 15 : 10);
   if (hrefs.length > limit) {
     console.error(`BUILD FAIL (R22b link gate): ${route} has ${hrefs.length} distinct in-body internal links (limit ${limit}): ${hrefs.join(' ')}`);
@@ -1181,6 +1214,7 @@ const LLMS_GROUPS = [
     ['/payment-processing-fee-calculator/', 'Payment Processing Fee Calculator'],
     ['/square-fee-calculator/', 'Square Fee Calculator'],
     ['/apple-pay-instant-transfer-fee-calculator/', 'Apple Pay Instant Transfer Fee Calculator'],
+    ['/credit-card-fee-calculator/', 'Credit Card Fee Calculator'],
     ['/compare/', 'All Platform Comparison'],
   ] },
   { h: 'Tax & tools', pages: [
