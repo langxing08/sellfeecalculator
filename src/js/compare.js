@@ -30,6 +30,8 @@
     const gs = function (sel) { const el = root.querySelector('[data-in="' + sel + '"]'); return el ? el.value : null; };
     return {
       price: g('price'), shipping: g('shipping'), cost: g('cost'),
+      costEbay: g('cost-ebay'), costPoshmark: g('cost-poshmark'),
+      costMercari: g('cost-mercari'), costDepop: g('cost-depop'),
       ebayCategory: gs('category') || 'most',
       whatnotCategory: whatnotCatFor[gs('category')] || 'sports',
       whatnotTier: gs('whatnot-tier') || 'standard',
@@ -55,11 +57,20 @@
 
   function computeAll(inp) {
     const rows = [];
+    // Item cost: the resale4 vs-page has one optional cost input per platform; the
+    // full compare page keeps its single shared cost field. Blank / $0 ⇒ cost 0 ⇒
+    // payout = net payout and every default (label, tag, ranking) is unchanged.
+    const costCents = function (v) { const c = FeeEngine.toCents(v || 0); return c > 0 ? c : 0; };
+    const perCost = PRESET_ROWS
+      ? { 'eBay': costCents(inp.costEbay), 'Poshmark': costCents(inp.costPoshmark), 'Mercari': costCents(inp.costMercari), 'Depop': costCents(inp.costDepop) }
+      : null;
+    const rowCost = function (platform) { return perCost ? perCost[platform] : FeeEngine.toCents(inp.cost || 0); };
     const push = function (platform, sub, calc, extra) {
       if (PRESET_ROWS && !PRESET_ROWS[platform]) return; // preset: skip off-preset platforms
       let r;
       try { r = FeeEngine.calc(calc.platform, FEES, calc.inputs); } catch (e) { console.error(e); return; }
-      rows.push({ platform: platform, sub: sub, result: r, extra: extra || {}, payout: r.netProceeds - FeeEngine.toCents(inp.cost || 0) });
+      const cost = rowCost(platform);
+      rows.push({ platform: platform, sub: sub, result: r, extra: extra || {}, cost: cost, payout: r.netProceeds - cost });
     };
     push('eBay', 'category tier applies', { platform: 'ebay', inputs: { price: inp.price, shipping: inp.shipping, category: inp.ebayCategory } }, { link: '/ebay-fee-calculator/' });
     push('Etsy', 'category tier applies', { platform: 'etsy', inputs: { price: inp.price, shipping: inp.shipping, offsiteAds: false } }, { link: '/etsy-fee-calculator/' });
@@ -79,6 +90,7 @@
         rows.push({
           platform: 'Your own store', sub: 'Shopify Basic · subscription amortized', result: os,
           extra: { link: '/shopify-fee-calculator/', ownStore: true },
+          cost: FeeEngine.toCents(inp.cost || 0),
           payout: os.netProceeds - FeeEngine.toCents(inp.cost || 0),
         });
       } catch (e) { console.error(e); }
@@ -100,6 +112,10 @@
       if (!(inp.price > 0)) { list.innerHTML = '<p class="hist-empty">' + EMPTY_MSG + '</p>'; return; }
       const rows = computeAll(inp);
       rows.sort(function (a, b) { return sortBy === 'payout' ? b.payout - a.payout : a.result.feesTotal - b.result.feesTotal; });
+      // With any item cost entered, the payout sort IS the real-profit sort (net − cost);
+      // say so on the button. With no cost anywhere, the default label stays as shipped.
+      const costActive = rows.some(function (r) { return r.cost > 0; });
+      if (sortBtns[0]) sortBtns[0].textContent = costActive ? 'Sort: Real profit ↓' : 'Sort: Net payout ↓';
       // R14c: own-store row below its break-even order count sinks to the bottom (outline §5)
       const osIdx = rows.findIndex(function (r) { return r.extra.ownStore && r.result.belowBreakeven; });
       if (osIdx !== -1) rows.push(rows.splice(osIdx, 1)[0]);
@@ -125,12 +141,16 @@
           : '';
         return '<div class="plat-row' + (r.extra.ownStore && r.result.belowBreakeven ? ' dimmed' : '') + '" id="cmp-' + (r.extra.ownStore ? 'ownstore' : r.platform.toLowerCase()) + '">' +
           '<div class="plat-main"><div class="plat-rank' + (i === 0 ? ' top' : '') + '">' + (i + 1) + '</div>' +
-          '<div><div class="plat-name">' + nameHtml + (i === 0 ? ' <span class="promo-tag" style="color:var(--keep-deep);background:var(--keep-bg);border-color:#c6dfd0">best payout</span>' : '') + '</div>' +
+          '<div><div class="plat-name">' + nameHtml + (i === 0 ? ' <span class="promo-tag" style="color:var(--keep-deep);background:var(--keep-bg);border-color:#c6dfd0">' + (costActive ? 'best profit' : 'best payout') + '</span>' : '') + '</div>' +
           '<div class="plat-sub">' + subHtml + '</div>' + hint + '</div>' +
-          '<div class="plat-nums"><div class="payout">' + fm(r.payout) + '</div><div class="fees">fees −' + fm(r.result.feesTotal) + '</div></div></div>' +
+          '<div class="plat-nums"><div class="payout">' + fm(r.payout) + '</div><div class="fees">fees −' + fm(r.result.feesTotal) + '</div>' + (r.cost > 0 ? '<div class="fees">item cost −' + fm(r.cost) + '</div>' : '') + '</div></div>' +
           '<details class="plat-detail" data-platform="' + (r.extra.ownStore ? 'ownstore' : r.platform.toLowerCase()) + '"><summary><span class="chev">›</span> Fee breakdown</summary>' +
           '<div class="inner">' + note + promo + lines + buyer +
           '<div class="line-item" style="border-top:1px solid var(--line);margin-top:4px;padding-top:8px"><span class="li-l" style="color:var(--ink);font-weight:600">You keep</span><span class="li-a" style="color:var(--keep-deep)">' + fm(r.result.netProceeds) + '</span></div>' +
+          (r.cost > 0
+            ? '<div class="line-item"><span class="li-l">Item cost (your input)</span><span class="li-a">-' + fm(r.cost) + '</span></div>' +
+              '<div class="line-item" style="border-top:1px solid var(--line);margin-top:4px;padding-top:8px"><span class="li-l" style="color:var(--ink);font-weight:600">Real profit (You keep − item cost)</span><span class="li-a" style="color:var(--keep-deep)">' + fm(r.result.netProceeds - r.cost) + '</span></div>'
+            : '') +
           '</div></details></div>';
       }).join('');
       Array.from(list.querySelectorAll('details.plat-detail')).forEach(function (d) {
