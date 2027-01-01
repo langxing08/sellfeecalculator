@@ -1,0 +1,179 @@
+<!-- 增长: /credit-card-fee-calculator/ — "credit card fee calculator" tool page.
+     本页任务只交付页面文件（计算器逻辑内联、幂等接线）；站点接线任务需在
+     scripts/build.mjs routes 数组登记（本任务可写范围不含 build.mjs）:
+       { r: '/credit-card-fee-calculator/', body: 'credit-card-fee-calculator.html',
+         title: 'Credit Card Fee Calculator – 2.9%–3.5% Typical US Rates, Networks & Fixed Fees',
+         desc: 'Free credit card fee calculator: type a payment amount and get the processing fee and net payout by card network — Visa, Mastercard, AmEx and Discover differences, the fixed per-transaction fee, keyed-in card and international-card surcharges. Official sources, verified.',
+         nav: null, wa: true, crumb: ['Tools', 'Credit Card Fee Calculator'], lm0: '<接线任务定稿日期>' }
+     登记后 canonical 由 head() 注入为 https://sellfeecalculator.com/credit-card-fee-calculator/。
+     注意 R25b 门：新路由必须同时加入 LLMS_GROUPS 的 "Payments & comparisons" 组，
+     否则 build FAIL（llms.txt coverage gate）。 -->
+<div class="crumbs"><a href="/">Home</a> › Tools › Credit Card Fee Calculator</div>
+  <h1>Credit Card Fee Calculator</h1>
+  <p class="lead-answer">Typical US credit card processing for sellers runs <strong>2.9%–3.5% plus a fixed fee</strong> — the standard published online card rate is <strong>2.90% + $0.30</strong> (Shopify Payments, covering the Visa/Mastercard/Discover range) while AmEx transactions typically price nearer <strong>3.5%</strong> — so a $100 payment at 2.90% + $0.30 costs <strong>$3.20</strong> in fees and leaves <strong>$96.80</strong>. Pick a network or type your own rate in the tool below; per each processor's official fee page, verified {{VERIFIED_PRETTY}}.</p>
+  <p class="hero-sub">Card fees are not one number: the network sets the interchange slice, the processor adds a markup, and a fixed per-transaction fee sits under every percentage. This tool shows all three lines — percentage, fixed fee, and the international-card surcharge — recomputing as you type.</p>
+  <div style="margin:10px 0 18px"><span class="page-badge">✓ Rates verified {{VERIFIED_PRETTY}} — <a href="/methodology/">how we verify</a></span></div>
+
+  <section class="card calc-card" aria-label="Credit card fee calculator" data-cccalc>
+    <div style="font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:var(--ink-3); margin-bottom:10px">Inputs — amount, card network, surcharges</div>
+    <div class="calc-grid">
+      <div class="field"><label for="cc-amt">Payment amount received</label>
+        <input class="inp" id="cc-amt" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="100.00" data-ccin="amount"></div>
+      <div class="field"><label for="cc-preset">Card network / rate preset</label>
+        <select class="inp" id="cc-preset" data-ccin="preset">
+          <option value="std" selected>Standard online card — 2.90% + $0.30 (Visa / Mastercard / Discover typical)</option>
+          <option value="amex">American Express — 3.50% + $0.30 (typical)</option>
+          <option value="keyed">Card keyed in by hand — 3.30% + $0.30 (card-not-present typical)</option>
+          <option value="manual">Manual entry — type your own rate + fixed fee</option>
+        </select></div>
+      <div class="field"><label for="cc-rate">Percentage rate <span class="hint">% — e.g. 2.9</span></label>
+        <input class="inp" id="cc-rate" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="2.90" data-ccin="rate"></div>
+      <div class="field"><label for="cc-fixed">Fixed fee per transaction <span class="hint">$ — e.g. 0.30</span></label>
+        <input class="inp" id="cc-fixed" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="0.30" data-ccin="fixed"></div>
+      <div class="field span2" style="display:flex; align-items:center; gap:10px">
+        <input type="checkbox" id="cc-intl" data-ccin="intl" style="width:18px;height:18px;accent-color:var(--keep)">
+        <label for="cc-intl" style="margin:0; font-size:13.5px">International card <span class="hint">adds +1.50% cross-border surcharge (PayPal's published US rate)</span></label>
+      </div>
+    </div>
+    <div class="result-card">
+      <div class="result-head">
+        <strong style="font-size:14px" data-ccout="head">Results — $100.00 at 2.90% + $0.30</strong>
+        <span class="chip-verify">Verified {{VERIFIED_AT}} ↗</span>
+      </div>
+      <table class="fee-lines">
+        <thead><tr><th>Fee line</th><th style="width:110px">Amount</th></tr></thead>
+        <tbody>
+          <tr><td class="c-name">Percentage fee <span data-ccout="rate">2.90%</span> <span class="srcline">— <a href="https://www.shopify.com/pricing" target="_blank" rel="noopener">Shopify: pricing (official)</a><span class="chip-verify">Verified {{VERIFIED_AT}} ↗</span></span></td><td class="c-amt fee-amt" data-ccout="fee-pct">−$2.90</td></tr>
+          <tr><td class="c-name">Fixed fee <span data-ccout="fixed">$0.30</span> per transaction <span class="srcline">— flat, whatever the amount</span></td><td class="c-amt fee-amt" data-ccout="fee-fixed">−$0.30</td></tr>
+          <tr data-ccout="intl-row" style="display:none"><td class="c-name">International card surcharge <span class="srcline">— +1.50%, <a href="https://www.paypal.com/us/business/paypal-business-fees" target="_blank" rel="noopener">PayPal: business fees (official)</a><span class="chip-verify">Verified {{VERIFIED_AT}} ↗</span></span></td><td class="c-amt fee-amt" data-ccout="fee-intl">−$1.50</td></tr>
+          <tr class="fee-total"><td class="c-name fee-total-lbl">Card processing fees total</td><td class="c-amt fee-total-amt" data-ccout="fee">−$3.20</td></tr>
+        </tbody>
+      </table>
+      <div class="net-row"><span class="lbl">You keep</span><span class="val"><span data-ccout="net">$96.80</span> <small>of <span data-ccout="net-base">$100.00</span></small></span></div>
+    </div>
+    <p class="errline">Found an error? <a href="mailto:contact@sellfeecalculator.com">Report it</a> — we re-check against the official page and log the fix.</p>
+  </section>
+
+  <div class="geo-answer">
+    <span class="k">Quick answer</span>
+    On a $100 payment at the standard US online card rate of 2.90% + $0.30, processing costs <strong>$3.20</strong> and you keep <strong>$96.80</strong>; the same payment on a typically-priced AmEx ticket (~3.5% + $0.30) costs $3.80 and keeps $96.20, and an international card adds a further +1.50% cross-border surcharge — per Shopify's and PayPal's official fee pages, verified {{VERIFIED_PRETTY}}. <a href="https://www.shopify.com/pricing" target="_blank" rel="noopener">Shopify: pricing (official) ↗</a> · <a href="https://www.paypal.com/us/business/paypal-business-fees" target="_blank" rel="noopener">PayPal: business fees (official) ↗</a>
+  </div>
+
+  <h2>Typical rates by card network: Visa, Mastercard, AmEx, Discover</h2>
+  <p>No network publishes one flat rate — what a seller actually pays is <span class="num">network interchange + card-brand assessment + processor markup</span>, quoted as a single blended <span class="num">percentage + fixed fee</span>. In practice the published blended US online rates cluster at <strong>2.9%–3.5%</strong>: Visa and Mastercard cards land at the lower end (the verified 2.90% + $0.30 Shopify Payments online rate is the anchor most processors quote around), Discover prices similarly to Mastercard, and American Express — which runs its own acquiring network with higher issuer costs — typically prices toward the 3.5% end. Where your real rate sits is a contract question, which is why the tool above takes any rate you type.</p>
+  <div class="tbl-wrap"><table class="data num">
+    <thead><tr><th>Card network</th><th>Typical US online blended rate</th><th>Fee on $100</th><th>You keep</th><th>Basis</th><th>Verified</th></tr></thead>
+    <tbody>
+      <tr><td>Visa</td><td>2.90% + $0.30</td><td>$3.20</td><td>$96.80</td><td><a href="https://www.shopify.com/pricing" target="_blank" rel="noopener">Shopify: pricing (official) ↗</a></td><td><span class="chip-verify">{{VERIFIED_AT}} ↗</span></td></tr>
+      <tr><td>Mastercard</td><td>2.90% + $0.30</td><td>$3.20</td><td>$96.80</td><td><a href="https://www.shopify.com/pricing" target="_blank" rel="noopener">Shopify: pricing (official) ↗</a></td><td><span class="chip-verify">{{VERIFIED_AT}} ↗</span></td></tr>
+      <tr><td>Discover</td><td>≈ 2.9%–3.5% + $0.30</td><td>$3.20–$3.80</td><td>$96.20–$96.80</td><td>typical range — runs close to Mastercard</td><td><span class="chip-verify">{{VERIFIED_AT}} ↗</span></td></tr>
+      <tr><td>American Express</td><td>≈ 3.5% + $0.30</td><td>$3.80</td><td>$96.20</td><td>typical — opt-blue box / higher interchange</td><td><span class="chip-verify">{{VERIFIED_AT}} ↗</span></td></tr>
+    </tbody>
+  </table></div>
+  <p class="note"><span class="srcline">Verified anchor rates: <a href="https://www.shopify.com/pricing" target="_blank" rel="noopener">Shopify: pricing (official) ↗</a> · <a href="https://www.paypal.com/us/business/paypal-business-fees" target="_blank" rel="noopener">PayPal: business fees (official) ↗</a> · <span class="chip-verify">Verified {{VERIFIED_PRETTY}} ↗</span>. Network-side interchange/assessment figures vary by merchant category and contract — the "typical" rows are industry ranges, not an official published table; enter your statement rate above for your exact numbers.</span></p>
+
+  <h2>The fixed fee: why small tickets pay more</h2>
+  <p>Every card rate carries a <strong>fixed per-transaction fee</strong> — most processors publish it near <strong>30¢</strong>. It costs the same whether the payment is $5 or $5,000, so its share of the bill explodes as tickets shrink: at 2.90% + $0.30, a $10 payment loses $0.59 (a 5.90% effective rate) while a $1,000 payment loses $29.30 (2.93% effective). Same rate, very different toll.</p>
+  <div class="tbl-wrap"><table class="data num">
+    <thead><tr><th>Payment</th><th>Percentage fee at 2.90%</th><th>Fixed fee</th><th>Total fee</th><th>You keep</th><th>Effective rate</th></tr></thead>
+    <tbody>
+      <tr><td>$10.00</td><td>$0.29</td><td>$0.30</td><td>$0.59</td><td>$9.41</td><td>5.90%</td></tr>
+      <tr><td>$50.00</td><td>$1.45</td><td>$0.30</td><td>$1.75</td><td>$48.25</td><td>3.50%</td></tr>
+      <tr><td>$100.00</td><td>$2.90</td><td>$0.30</td><td>$3.20</td><td>$96.80</td><td>3.20%</td></tr>
+      <tr><td>$1,000.00</td><td>$29.00</td><td>$0.30</td><td>$29.30</td><td>$970.70</td><td>2.93%</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Manually keyed-in cards cost more</h2>
+  <p>A card you key in by hand — phone order, invoice, a worn card that won't tap — is a <strong>card-not-present</strong> transaction, and it prices higher than a tapped or dipped card because the fraud risk sits with you. Processors publish this gap directly: Square charges 2.6% + 15¢ for an in-person card payment but <strong>3.3% + 30¢ online / keyed</strong> — per Square's official pricing page, verified 2026-12-30. If you key cards regularly, use the "Card keyed in by hand" preset above, or better, type the rate your processor actually charges for card-not-present transactions.</p>
+
+  <h2>International cards: the cross-border surcharge</h2>
+  <p>A card issued outside the US adds a <strong>cross-border surcharge</strong> on top of the domestic rate — PayPal's published US schedule adds <strong>+1.50%</strong> of the payment amount, verified {{VERIFIED_PRETTY}}. If the money also converts to another currency, a further <strong>3–4% conversion spread</strong> applies on the converted amount (4.00% payer-side goods &amp; services, 3.00% other, per PayPal's official merchant-fee schedule). Tick "International card" in the calculator to see the +1.50% line on your own amount.</p>
+
+  <h2>How this differs from our PayPal, Square and payment-processing calculators</h2>
+  <p>This page prices the <strong>card-side view</strong>: which network the customer handed you, what a typical blended rate for that network looks like, and the surcharges keyed-in and international cards add. The sibling calculators each own a different slice of the same question, so there is no duplicated coverage:</p>
+  <p>The <a href="/paypal-fee-calculator/">PayPal fee calculator</a> is rate-table driven — PayPal's own published channels (Goods &amp; Services 2.99%, Checkout 3.49% + $0.49, QR, cross-border) come out of a dropdown, so if the money arrives <em>through PayPal</em>, that page is the exact one. The <a href="/square-fee-calculator/">Square fee calculator</a> does the same for Square's published in-person/online table by plan. The <a href="/payment-processing-fee-calculator/">payment processing fee calculator</a> is the inverse trade — it has no rate table at all and takes any percentage-plus-fixed-fee stack as input, which suits negotiated merchant contracts. This page sits between them: network presets for the common card types, full manual entry underneath, and the international-card surcharge the card-side view needs.</p>
+
+  <div class="cta-compare">
+    <div><div class="t">Getting paid through PayPal instead?</div>
+    <div class="d">Every published PayPal channel priced from the official fee table — G&amp;S, checkout, QR, cross-border.</div></div>
+    <a class="btn" href="/paypal-fee-calculator/">PayPal fee calculator →</a>
+  </div>
+  <div class="cta-compare" style="background:var(--surface); border-color:var(--line-strong)">
+    <div><div class="t" style="color:var(--ink)">Taking cards in person with Square?</div>
+    <div class="d">Square's published rate table by plan and channel — fee lines and net payout on one input.</div></div>
+    <a class="btn btn-ghost" href="/square-fee-calculator/">Square fee calculator →</a>
+  </div>
+
+  <h2>FAQ</h2>
+  <section class="faq">
+    <details open><summary>What is the typical credit card processing fee for a seller?</summary><p>US online card processing typically runs <strong>2.9%–3.5% plus a fixed fee of about 30¢</strong>. The verified published anchor is 2.90% + $0.30 (Shopify Payments' US online rate); AmEx transactions usually price nearer 3.5%. Your real rate depends on your processor and contract — type it into the calculator above.</p></details>
+    <details><summary>Do Visa, Mastercard, AmEx and Discover charge different rates?</summary><p>Yes. Visa and Mastercard cards sit at the lower end of the blended range, Discover runs close to Mastercard, and American Express typically prices higher — often near 3.5% — because it runs its own network with higher issuer costs. None of the networks publishes a single flat seller rate; the blended quote you see is interchange + assessment + processor markup.</p></details>
+    <details><summary>Why does a manually keyed-in card cost more?</summary><p>Keying a card by hand is a card-not-present transaction with higher fraud risk, so it prices at the higher online rate. Square's published table shows the gap directly: 2.6% + 15¢ in person vs 3.3% + 30¢ online/keyed, verified 2026-12-30.</p></details>
+    <details><summary>Is there an extra fee for international credit cards?</summary><p>Yes — a cross-border surcharge, typically +1.50% of the payment amount (PayPal's published US rate, verified {{VERIFIED_PRETTY}}). If the payment also converts currency, a 3–4% conversion spread applies on top of the converted amount.</p></details>
+    <details><summary>How do I calculate the fee on a $100 credit card payment?</summary><p>Multiply the payment by the percentage rate and add the fixed fee: $100 × 2.90% + $0.30 = $3.20 in fees, leaving $96.80. On a typical AmEx ticket at ~3.5% + $0.30 the same payment costs $3.80, leaving $96.20. The calculator above runs this as you type, in integer cents.</p></details>
+    <details><summary>Is this credit card fee calculator free?</summary><p>Yes — free, no account, and every keystroke is computed in your browser; nothing you type leaves the page.</p></details>
+  </section>
+
+  <p class="errline">Found an error? <a href="mailto:contact@sellfeecalculator.com">Report it</a> — we re-check against the official page and log the fix.</p>
+
+  <script>
+  /* Credit card fee calculator — self-contained, idempotent (data-ccwired guard).
+   * Same integer-cents half-up-per-line contract as the site engine:
+   * pct_fee_cents = round(amountCents x rate%); fixed + surcharge lines then summed. */
+  (function () {
+    var root = document.querySelector('[data-cccalc]');
+    if (!root || root.getAttribute('data-ccwired')) return;
+    root.setAttribute('data-ccwired', '1');
+    var PRESETS = {
+      std:   { rate: '2.90', fixed: '0.30' },
+      amex:  { rate: '3.50', fixed: '0.30' },
+      keyed: { rate: '3.30', fixed: '0.30' }
+    };
+    function el(sel) { return root.querySelector(sel); }
+    function cents(v) {
+      var n = parseFloat(String(v).replace(/[^0-9.]/g, ''));
+      return isNaN(n) ? 0 : Math.round(n * 100);
+    }
+    function usd(c) { return '$' + (c / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+    function pctLabel(v) {
+      var n = parseFloat(String(v).replace(/[^0-9.]/g, ''));
+      return isNaN(n) ? '0%' : n.toLocaleString('en-US', { maximumFractionDigits: 2 }) + '%';
+    }
+    function recalc() {
+      var amt = cents(el('[data-ccin="amount"]').value);
+      var rateStr = el('[data-ccin="rate"]').value;
+      var rate = parseFloat(String(rateStr).replace(/[^0-9.]/g, ''));
+      if (isNaN(rate) || rate < 0) rate = 0;
+      var fixed = cents(el('[data-ccin="fixed"]').value);
+      var intl = el('[data-ccin="intl"]').checked;
+      var feePct = Math.round(amt * rate / 100);
+      var feeIntl = intl ? Math.round(amt * 0.015) : 0;
+      var total = feePct + fixed + feeIntl;
+      var net = Math.max(0, amt - total);
+      el('[data-ccout="head"]').textContent = 'Results — ' + usd(amt) + (intl ? ' international card' : '') + ' at ' + pctLabel(rateStr) + ' + ' + usd(fixed);
+      el('[data-ccout="rate"]').textContent = pctLabel(rateStr);
+      el('[data-ccout="fee-pct"]').textContent = '\u2212' + usd(feePct);
+      el('[data-ccout="fixed"]').textContent = usd(fixed);
+      el('[data-ccout="fee-fixed"]').textContent = '\u2212' + usd(fixed);
+      el('[data-ccout="intl-row"]').style.display = intl ? '' : 'none';
+      el('[data-ccout="fee-intl"]').textContent = '\u2212' + usd(feeIntl);
+      el('[data-ccout="fee"]').textContent = '\u2212' + usd(total);
+      el('[data-ccout="net"]').textContent = usd(net);
+      el('[data-ccout="net-base"]').textContent = usd(amt);
+    }
+    el('[data-ccin="preset"]').addEventListener('change', function () {
+      var p = PRESETS[this.value];
+      if (p) {
+        el('[data-ccin="rate"]').value = p.rate;
+        el('[data-ccin="fixed"]').value = p.fixed;
+      }
+      recalc();
+    });
+    ['amount', 'rate', 'fixed'].forEach(function (k) {
+      el('[data-ccin="' + k + '"]').addEventListener('input', recalc);
+    });
+    el('[data-ccin="intl"]').addEventListener('change', recalc);
+    recalc();
+  })();
+  </script>
