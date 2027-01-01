@@ -231,6 +231,16 @@ const routes = [
    * calc:false — same shape as /payment-processing-fee-calculator/ (its dedicated module
    * wiring lands with the calculator-logic task). lm0 stamps the first sitemap lastmod. */
   { r: '/square-fee-calculator/', body: 'square-fee-calculator.html', title: 'Square Fee Calculator – 2.6% + 15¢ In-Person, 3.3% + 30¢ Online', desc: 'Square fee calculator: Free plan 2.6% + 15¢ in-person and 3.3% + 30¢ online, Plus 2.5% + 15¢ / 2.9% + 30¢, Premium 2.4% + 15¢ / 2.9% + 30¢ — fee and seller net payout on one input, rates from squareup.com/us/en/pricing.', nav: null, wa: true, crumb: ['Tools', 'Square Fee Calculator'], lm0: '2026-12-30' },
+  /* 增长 12-31 (task_dfdc6bbeedcc49ff8ff3): /apple-pay-instant-transfer-fee-calculator/ —
+   * the "apple pay instant transfer fee calculator" tool page. Apple Cash is not a
+   * feerates platform, so the rates are page literals (verified 2026-12-31 against
+   * support.apple.com/en-us/HT207881): instant transfer to an eligible debit card 1.5%
+   * (minimum $0.25, maximum $15); standard transfer to a bank account free, 1–3
+   * business days. calc:false — the page ships an inline copy of its dedicated module
+   * (src/js/apple-pay-instant-transfer-fee-calculator.js) whose idempotent wire()
+   * drives the tool without build-side asset wiring; a later copyAsset + scripts()
+   * injection can never double-bind it. lm0 stamps the first sitemap lastmod. */
+  { r: '/apple-pay-instant-transfer-fee-calculator/', body: 'apple-pay-instant-transfer-fee-calculator.html', title: 'Apple Pay Instant Transfer Fee Calculator – 1.5% (Min $0.25), Bank Transfer Free', desc: 'Free Apple Pay instant transfer fee calculator: type an Apple Cash amount and get the 1.5% instant transfer fee (minimum $0.25, maximum $15) and what arrives on your debit card — standard bank transfers are free in 1–3 business days. Official sources, verified 2026-12-31.', nav: null, wa: true, crumb: ['Tools', 'Apple Pay Instant Transfer Fee Calculator'], lm0: '2026-12-31' },
   { r: '/ebay-1099-k/', body: 'ebay-1099-k.html', title: 'eBay 1099-K Thresholds 2026 – $600 Rumor vs Real Rules', desc: 'For 2025 and 2026 the federal 1099-K threshold is over $20,000 AND 200 transactions. The $600 rule was repealed — you still report income without a 1099-K.', nav: 'ebay-1099-k', crumb: ['Taxes', 'eBay 1099-K'] },
   { r: '/etsy-1099-k/', body: 'etsy-1099-k.html', title: 'Etsy 1099-K Thresholds 2026 – $600 Rumor vs Real Rules', desc: 'Does Etsy send a 1099-K? The real 2026 federal threshold is $20,000 AND 200 transactions, not $600. What counts, where to find it, what you owe either way.', nav: null, crumb: ['Taxes', 'Etsy 1099-K'] },
   { r: '/poshmark-1099/', body: 'poshmark-1099.html', title: 'Poshmark 1099 Thresholds 2026 – Forms, Limits, Real Rules', desc: 'When does Poshmark send a 1099-K? The 2026 federal threshold is $20,000 and 200 transactions, not $600. Limits, forms, state rules, what you report anyway.', nav: null, crumb: ['Taxes', 'Poshmark 1099-K'] },
@@ -1170,6 +1180,7 @@ const LLMS_GROUPS = [
     ['/seller-fee-calculator/', 'Seller Fee Calculator (eBay, Etsy, Poshmark & Mercari)'],
     ['/payment-processing-fee-calculator/', 'Payment Processing Fee Calculator'],
     ['/square-fee-calculator/', 'Square Fee Calculator'],
+    ['/apple-pay-instant-transfer-fee-calculator/', 'Apple Pay Instant Transfer Fee Calculator'],
     ['/compare/', 'All Platform Comparison'],
   ] },
   { h: 'Tax & tools', pages: [
