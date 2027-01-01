@@ -9,7 +9,16 @@
     <div class="calc-grid">
       <div class="field"><label for="v-price">Sale price <span class="hint">item only, no shipping</span></label>
         <input class="inp" id="v-price" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="50.00" data-in="price"></div>
+      <div class="field"><label for="v-cost-ebay">Item cost (eBay) <span class="hint">what you paid, optional</span></label>
+        <input class="inp" id="v-cost-ebay" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="0.00" data-in="cost-ebay"></div>
+      <div class="field"><label for="v-cost-poshmark">Item cost (Poshmark) <span class="hint">what you paid, optional</span></label>
+        <input class="inp" id="v-cost-poshmark" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="0.00" data-in="cost-poshmark"></div>
+      <div class="field"><label for="v-cost-mercari">Item cost (Mercari) <span class="hint">what you paid, optional</span></label>
+        <input class="inp" id="v-cost-mercari" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="0.00" data-in="cost-mercari"></div>
+      <div class="field"><label for="v-cost-depop">Item cost (Depop) <span class="hint">what you paid, optional</span></label>
+        <input class="inp" id="v-cost-depop" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="0.00" data-in="cost-depop"></div>
     </div>
+    <p class="note" style="margin:0 0 2px">Optional per-platform item cost: leave blank or enter $0 and nothing changes — payouts only, sorted by net payout. Enter what you paid on any platform and its payout becomes real profit (net payout − item cost); rows re-rank by profit and the sort button switches to Sort: Real profit ↓.</p>
     <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-top:4px">
       <strong style="font-size:14px">Same item — four platforms, four payouts</strong>
       <span class="seg" role="group" aria-label="Sort">
