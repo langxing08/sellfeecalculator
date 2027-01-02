@@ -79,7 +79,7 @@ function copyAsset(kind, name) {
   assets[name] = '/assets/' + out;
   return out;
 }
-['site.css', 'main.js', 'calculator.js', 'compare.js', 'history.js', 'waitlist.js', 'events.js', 'analytics.js', 'engine.js', 'geo.js', 'paypal-fx.js', 'amazon-fba.js', 'amazon-seller-central-calculator.js', 'amazon-fulfillment-calculator.js', 'vinted-calculator.js', 'payment-processing-calculator.js', 'ebay-calculator.js', 'credit-card-fee-calculator.js'].forEach(f => copyAsset('js', f));
+['site.css', 'main.js', 'calculator.js', 'compare.js', 'history.js', 'waitlist.js', 'events.js', 'analytics.js', 'engine.js', 'geo.js', 'paypal-fx.js', 'amazon-fba.js', 'amazon-seller-central-calculator.js', 'amazon-fulfillment-calculator.js', 'vinted-calculator.js', 'payment-processing-calculator.js', 'ebay-calculator.js', 'credit-card-fee-calculator.js', 'ebay-motors-calculator.js'].forEach(f => copyAsset('js', f));
 try {
   copyFileSync(path.join(ROOT, 'public', 'favicon.svg'), path.join(DIST, 'favicon.svg')); assets['favicon.svg'] = '/favicon.svg';
 } catch { }
@@ -203,6 +203,19 @@ const routes = [
    * on this route in scripts() below so the two never double-drive the same
    * data-calculator="ebay" root. lm0 stamps the first sitemap lastmod. */
   { r: '/ebay-calculator/', body: 'ebay-calculator.html', title: 'eBay Calculator – Fees & Net Payout on One Input (Free)', desc: 'Free eBay calculator: type a sale price and get the exact eBay fees — the 13.6% final value fee in most categories plus $0.40 per order — fees total and net payout. Worked example, FAQ, every rate from the official fee page.', nav: null, calc: true, wa: true, crumb: ['Tools', 'eBay Calculator'], lm0: '2026-12-31' },
+  /* 增长 (车辆挂牌费专页): /how-much-does-ebay-charge-to-sell-car/ — the "how much
+   * does ebay charge to sell a car" page with the Motors vehicle listing-fee tool.
+   * Rates are page literals verified 2027-01-02 against eBay's official Motors fees
+   * page (vehicles have no feerates namespace): a $34 all-inclusive listing fee at a
+   * listing price ≤ $15,000 / $79 above, no final value fee on a completed vehicle
+   * sale (the "$300 flat sale fee" is outdated, never a current rate), plus a 2.8%
+   * handling fee on a buyer deposit deducted from the deposit payout; the legacy
+   * $19/$34/$79 package pricing applies only to auto-relist listings created before
+   * 2026-04-15. calc:false — its dedicated bootstrap ebay-motors-calculator.js owns
+   * the wiring (the page's data-calculator="ebay-motors" markup never passes
+   * calculator.js's fixed whitelist), same pattern as ppc/ccc. lm0 stamps the first
+   * sitemap lastmod. */
+  { r: '/how-much-does-ebay-charge-to-sell-car/', body: 'how-much-does-ebay-charge-to-sell-car.html', title: 'How Much Does eBay Charge to Sell a Car? – $34/$79 Listing Fee Calculator', desc: 'How much does eBay charge to sell a car? A flat all-inclusive listing fee — $34 at a listing price of $15,000 or less, $79 above — and no final value fee when the vehicle sells; a buyer deposit adds a 2.8% processing fee, deducted from the deposit. Free Motors fee calculator, official source, verified 2027-01-02.', nav: null, wa: true, crumb: ['Tools', 'eBay Car Selling Fees'], lm0: '2027-01-02' },
   /* 每日增长 2026-12-11: /final-value-fee-calculator/ — dedicated "final value fee calculator"
    * head-term page on the standard eBay engine (data-calculator="ebay" via calculator.js —
    * no dedicated bootstrap needed). lm0 stamps the first sitemap lastmod. */
@@ -572,12 +585,18 @@ function scripts(r) {
    * its data-cccalc markup never passes calculator.js's fixed whitelist, so the
    * route ships calc:false and this module owns the wiring (same pattern as ppc). */
   const ccc = r.r === '/credit-card-fee-calculator/' ? '<script src="' + assets['credit-card-fee-calculator.js'] + '"></script>' : '';
+  /* 车辆挂牌费专页: the Motors page's dedicated module — $34/$79 all-inclusive
+   * listing-fee tiers + 2.8% deposit handling fee, module constants verified
+   * 2027-01-02 against the official Motors fees page (no feerates namespace).
+   * calc:false on this route — the module owns the tool wiring, same pattern
+   * as ppc/ccc. */
+  const emc = r.r === '/how-much-does-ebay-charge-to-sell-car/' ? '<script src="' + assets['ebay-motors-calculator.js'] + '"></script>' : '';
   const hist = toolish ? '<script src="' + assets['history.js'] + '"></script>' : '';
   const fx = r.fx ? '<script src="' + assets['paypal-fx.js'] + '"></script>' : '';
   return `
 <script>window.__SFC_PROD_HOST__=${JSON.stringify(cfg.prodHost)};window.__SFC_VERSION__=${JSON.stringify(cfg.version)};</script>
 ${feesInline}${engine}
-<script src="${assets['main.js']}"></script>${calc}${ebc}${afba}${ascc}${affc}${asfc}${asfec}${vinted}${ppc}${ccc}${cmp}${hist}${fx}
+<script src="${assets['main.js']}"></script>${calc}${ebc}${afba}${ascc}${affc}${asfc}${asfec}${vinted}${ppc}${ccc}${emc}${cmp}${hist}${fx}
 <script src="${assets['waitlist.js']}"></script>
 <script src="${assets['events.js']}"></script>
 <script src="${assets['geo.js']}"></script>
@@ -1011,7 +1030,14 @@ function bodyLinkGate(route, body) {
    * 15, so the budget is raised to match (15 → 16) instead of dropping a body
    * link, same as every prior budget move above; /square-fee-calculator/ and
    * /payment-processing-fee-calculator/ stay under the default article cap. */
-  const LINK_LIMIT_OVERRIDES = { '/ebay-fee-calculator/': 15, '/': 28, '/ebay-profit-calculator/': 11, '/compare/': 17, '/etsy-fee-calculator/': 15, '/paypal-fee-calculator/': 16, '/amazon-fee-calculator/': 14, '/tiktok-shop-fee-calculator/': 11, '/ebay-1099-k/': 11, '/poshmark-fee-calculator/': 12, '/mercari-fee-calculator/': 11, '/depop-fee-calculator/': 11, '/grailed-fee-calculator/': 11, '/seller-fee-calculator/': 13 };
+  /* 增长 (ebay-motors 车辆专页接线): /ebay-fee-calculator/ and /ebay-fees-vs-own-website/
+   * each gain one /how-much-does-ebay-charge-to-sell-car/ in-body link — the change
+   * acceptance requires it. /ebay-fee-calculator/ sat exactly at its budget of 15, and
+   * /ebay-fees-vs-own-website/ at the default article cap of 10 (8 body links + the
+   * whatnot/stockx related cards); both budgets are raised to match (15 → 16 and
+   * 10 → 11) instead of dropping a body link, same as every prior budget move above.
+   * The new page renders 4 distinct in-body links — under the default article cap. */
+  const LINK_LIMIT_OVERRIDES = { '/ebay-fee-calculator/': 16, '/ebay-fees-vs-own-website/': 11, '/': 28, '/ebay-profit-calculator/': 11, '/compare/': 17, '/etsy-fee-calculator/': 15, '/paypal-fee-calculator/': 16, '/amazon-fee-calculator/': 14, '/tiktok-shop-fee-calculator/': 11, '/ebay-1099-k/': 11, '/poshmark-fee-calculator/': 12, '/mercari-fee-calculator/': 11, '/depop-fee-calculator/': 11, '/grailed-fee-calculator/': 11, '/seller-fee-calculator/': 13 };
   const limit = LINK_LIMIT_OVERRIDES[route] ?? ((route === '/' || route === '/compare/') ? 15 : 10);
   if (hrefs.length > limit) {
     console.error(`BUILD FAIL (R22b link gate): ${route} has ${hrefs.length} distinct in-body internal links (limit ${limit}): ${hrefs.join(' ')}`);
@@ -1185,6 +1211,7 @@ const LLMS_GROUPS = [
     ['/final-value-fee-calculator/', 'Final Value Fee Calculator'],
     ['/ebay-store-fees/', 'eBay Store Fees'],
     ['/ebay-fee-calculator/trading-cards/', 'Trading Cards Fee Calculator'],
+    ['/how-much-does-ebay-charge-to-sell-car/', 'eBay Car Selling Fees (Motors)'],
   ] },
   { h: 'Other marketplaces', pages: [
     ['/etsy-fee-calculator/', 'Etsy Fee Calculator'],
